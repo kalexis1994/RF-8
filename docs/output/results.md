@@ -1,6 +1,6 @@
 # RF-8 0.18.0 output verification
 
-[Circuit assumptions and sources](circuit_model.md) · [Network tests](../../src/output_stage/tests.rs) · [Frequency tests](../../src/output_stage/frequency_tests.rs) · [Processor tests](../../src/output_stage/processor_tests.rs)
+[0.19.0 evidence and tests](hardware_evidence.md) · [Circuit assumptions and sources](circuit_model.md) · [Network tests](../../src/output_stage/tests.rs) · [Frequency tests](../../src/output_stage/frequency_tests.rs) · [Processor tests](../../src/output_stage/processor_tests.rs)
 
 All results below are simulations. The [Roland service drawing](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=19)
 supplies the wiring and component values. No loaded output traces from

@@ -14,6 +14,7 @@ mod patch_state;
 mod performance;
 mod rc_feedback;
 mod voice;
+mod white_noise;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
 pub use controller_noise::NoiseCalibration;
 pub use envelope::{EnvelopeCalibration, EnvelopeTiming};

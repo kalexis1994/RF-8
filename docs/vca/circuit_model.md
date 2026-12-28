@@ -108,5 +108,7 @@ The identical linear pole contributions can be evaluated per voice.
 From 0.18.0 the [jack board](../output/circuit_model.md) receives
 signed bus volts before decimation. It applies IC1 limits separately
 to A–D and E–H and routes the result to the volume and phones circuits.
-IC29 overload, transistor leakage, temperature-dependent offsets and
-switch feedthrough still require measurements.
+From 0.19.0 the [IC29 overload solver](../output/hardware_evidence.md)
+uses the equations above during linear intervals and integrates slew
+and rail holds separately. Measured swing, recovery, transistor leakage,
+temperature-dependent offsets and switch feedthrough remain open.

@@ -1,6 +1,6 @@
 # JP-8 audio output stage
 
-[Verification](results.md) · [Panel board B](../../src/output_stage.rs) · [Passive loads](../../src/output_stage/network.rs) · [Amplifier response](../../src/output_stage/driver.rs)
+[Hardware evidence and overload](hardware_evidence.md) · [Verification](results.md) · [Panel board B](../../src/output_stage.rs) · [Passive loads](../../src/output_stage/network.rs) · [Amplifier response](../../src/output_stage/driver.rs)
 
 ## Routing and scope
 
@@ -33,8 +33,9 @@ Split and Dual require a different switch state, VR2 and two part engines.
 ## Current sums and the volume law
 
 The [voice output](../../src/amplifier/output.rs) includes the TP6
-load from R166 and the 68 kΩ summing input. Its exact two-pole update
-already includes IC1's 47 kΩ / 22 pF feedback. Output is now in
+load from R166 and the 68 kΩ summing input. It integrates IC29 slew,
+linear response and rail holds together with IC1's 47 kΩ / 22 pF
+feedback. Each voice contributes a signal in
 signed bus volts. Sum the four contributions on each side and apply
 each IC1 half's swing and slew limits separately before connecting
 the two 15 kΩ resistors R39/R40. The common source has open-circuit
@@ -112,7 +113,8 @@ state from the drive to obtain the coupled signal. All four monitor
 paths continuously fill independent FIR histories. Only the selected
 path needs a dot product at host rate.
 
-RF-8 keeps the previous host limiter after decimation. Use a single
+The optional [Lynx reference](hardware_evidence.md) adds residual
+voltage to Mix and XLR after decimation, before host gain and limiting. Use a single
 fixed voltage scale such that one 3 Vpp TP6 source, full Volume and a
 10 kΩ direct Mix load yield a low-frequency peak of 0.32 before limiting.
 The separate digital phones monitor gain follows Volume so the control

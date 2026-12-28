@@ -74,7 +74,7 @@ fn version_ten_programs_preserve_both_board_choices_and_default_to_follow() {
             assert!(synth.set_parameter(LOWER_NOISE_BOARD as u32, lower));
             let mut state = [0; 4 + 4 * PARAMETER_COUNT];
             assert_eq!(synth.save_state(&mut state), Some(state.len()));
-            assert_eq!(&state[..4], b"RF8\x0d");
+            assert_eq!(&state[..4], b"RF8\x0e");
             assert_eq!(&state[4..240], &previous[4..]);
             let mut recalled = Rf8Processor::default();
             assert!(recalled.load_state(&state));

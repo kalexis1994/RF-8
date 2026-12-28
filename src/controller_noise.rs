@@ -78,7 +78,7 @@ pub(crate) struct NoiseFrame {
 #[derive(Default)]
 pub struct ControllerNoise {
     pub calibration: NoiseCalibration,
-    random_state: u64,
+    source: crate::white_noise::WhiteNoise,
     circuit: Circuit,
     nodes: Nodes,
     remaining: f64,
@@ -95,15 +95,7 @@ impl ControllerNoise {
     fn excitation(&mut self, group: usize) -> f64 {
         // Distinct Weyl increments followed by the SplitMix64 finalizer.
         let increment = [0x9e37_79b9_7f4a_7c15, 0xd1b5_4a32_d192_ed03][group];
-        self.random_state = self.random_state.wrapping_add(increment);
-        let mut bits = self.random_state;
-        bits = (bits ^ (bits >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        bits = (bits ^ (bits >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-        bits ^= bits >> 31;
-        // Four centered uniforms, normalized to unit variance.
-        let pairs = (bits & 0x0000_ffff_0000_ffff) + ((bits >> 16) & 0x0000_ffff_0000_ffff);
-        let sum = (pairs as u32) + ((pairs >> 32) as u32);
-        (f64::from(sum) - 131070.) * (1.7320508075688772 / 65536.)
+        self.source.next(increment)
     }
 
     pub fn sample(

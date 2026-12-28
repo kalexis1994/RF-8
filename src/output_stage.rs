@@ -5,6 +5,9 @@ mod frequency_tests;
 mod network;
 #[cfg(test)]
 mod processor_tests;
+mod residual;
+#[cfg(test)]
+mod residual_tests;
 #[cfg(test)]
 mod tests;
 
@@ -32,6 +35,7 @@ pub(crate) struct Circuit {
     phones_feedback: Pole,
     inverter: Pole,
     coupling: Pole,
+    residual: Option<residual::Reference>,
     monitor_gain: f32,
 }
 
@@ -62,6 +66,8 @@ impl Circuit {
             // Unity inverter, noise gain two, 8 MHz gain-bandwidth proxy.
             inverter: Pole::new(seconds, 2. / (std::f64::consts::TAU * 8e6)),
             coupling: Pole::new(seconds, loads.xlr_seconds),
+            residual: (settings[OUTPUT_NOISE] > 0.5)
+                .then(|| residual::Reference::new(&loads, rate)),
             loads,
             monitor_gain,
         }
@@ -76,6 +82,7 @@ pub(crate) struct Board {
     reverse: Response,
     balanced: Response,
     phones: Response,
+    residual: residual::Noise,
     histories: [Decimator; 4],
 }
 
@@ -119,7 +126,11 @@ impl Board {
                 history.push(voltage as f32);
             }
         }
-        let signal = self.histories[circuit.jack as usize].output() * circuit.monitor_gain;
+        let volts = self.histories[circuit.jack as usize].output();
+        let residual = self
+            .residual
+            .sample(circuit.jack, circuit.residual.as_ref());
+        let signal = (volts + residual) * circuit.monitor_gain;
         signal / (1. + signal * signal).sqrt()
     }
 }

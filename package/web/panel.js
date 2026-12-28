@@ -14,6 +14,7 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "output-noise": ["Off", "Lynx ref"],
   "output-jack": ["Mix", "Line", "XLR", "Phones"],
   "line-pad": ["0 dB", "−20 dB"],
   "phones-level": ["Low", "Medium", "High"],

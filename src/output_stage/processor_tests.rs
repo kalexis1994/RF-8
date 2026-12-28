@@ -13,10 +13,10 @@ fn v12_recall_keeps_all_earlier_controls_and_rejects_bad_loads_atomically() {
         assert!(synth.set_parameter(OUTPUT_JACK as u32, 2.));
         assert!(synth.load_state(&old), "{id}");
         assert_eq!(synth.parameters, expected);
-        assert_eq!(&synth.parameters[61..], &[0., 0., 1., 10., 600., 8.]);
-        let mut state = [0; 272];
-        assert_eq!(synth.save_state(&mut state), Some(272));
-        assert_eq!(&state[..4], b"RF8\x0d");
+        assert_eq!(&synth.parameters[61..67], &[0., 0., 1., 10., 600., 8.]);
+        let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(synth.save_state(&mut state), Some(state.len()));
+        assert_eq!(&state[..4], b"RF8\x0e");
         assert_eq!(&state[4..248], &old[4..]);
         assert!(!synth.load_state(&state[..248]));
         for i in OUTPUT_JACK..PARAMETER_COUNT {

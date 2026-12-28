@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.18.0 reads states v1 through v13 and writes v13.
+a new Rust implementation. Version 0.19.0 reads states v1 through v14 and writes v14.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 67 controls across eight sections.
+internal arpeggiator. The panel exposes 68 controls across eight sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -207,6 +207,13 @@ Medium, 10 kΩ line, 600 Ω XLR and 8 Ω phones. The loaded volume law
 changes intermediate levels. Match playback levels when comparing
 versions. Whole mode sends the same signal to both stereo channels.
 
+State v14 adds **Output Noise** at index 67. **Lynx ref** approximates
+one owner's recording-chain noise on Mix and XLR. Use 12 kΩ and 0 dB
+for Mix or 24000 Ω for XLR to reproduce the reference loads. Volume at
+zero still mutes. Factory programs and migrated states start with **Off**.
+The voice output now models IC29 slew and voltage limits before summing.
+
+[Hardware evidence and 0.19.0 tests](docs/output/hardware_evidence.md) ·
 [Output schematic and assumptions](docs/output/circuit_model.md) ·
 [Connector response and tests](docs/output/results.md)
 
@@ -226,7 +233,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.18.0.rfplugin
+rackforge-store pack package RF-8-0.19.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

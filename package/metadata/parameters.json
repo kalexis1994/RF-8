@@ -1449,6 +1449,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 67,
+      "id": "output-noise",
+      "name": "Output Noise",
+      "page": "output",
+      "order": 67,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

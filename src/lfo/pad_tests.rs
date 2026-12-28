@@ -77,7 +77,7 @@ fn previous_patches_load_with_an_inactive_pad_and_keep_their_values() {
         assert_eq!(&instrument.parameters[53..58], &[0., 0., 1., 0., 0.]);
         let mut saved = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(instrument.save_state(&mut saved), Some(saved.len()));
-        assert_eq!(&saved[..4], b"RF8\x0d");
+        assert_eq!(&saved[..4], b"RF8\x0e");
         assert_eq!(&saved[4..216], &previous[4..]);
         saved[232..236].copy_from_slice(&0.5f32.to_le_bytes());
         assert!(!instrument.load_state(&saved));

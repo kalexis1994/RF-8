@@ -23,7 +23,7 @@ See the [oscillator experiments](vco/thermal_and_reset.md),
 | 6 | p. 28 §§18–19 | 3 V peak-to-peak level target and small gate-induced DC shift | The [TP6 tests](vca/results.md) check gain at both taps and null a simulated gate offset. Measure LM-39 and TP6 together on a documented unit. |
 | 7 | p. 28 §20 | [ENV 1 at TP8 and ENV 2 at TP7](envelopes/results.md) | Measure 10%, 50%, 90% and peak times with the documented gate, then early release and retrigger. Track the nominal 5 s and trim 6 s cases separately. |
 | 8 | p. 29 §§21–24 | LFO delay, pitch modulation, filter depth and noise | The [controller checks](lfo/results.md) cover the 4 s onset, two-octave pitch excursion, TP5 midpoint and noise sampling. The [noise checks](noise/results.md) cover TP4 level, range, gain regulation and TR7 routing. Verify TP8, LM-26, IC3, C90 and acquisition on hardware. |
-| 9 | p. 19 and owner’s manual pp. 4–5 | Mix, Upper/Lower, differential XLR and phones | [Output stage tests](output/results.md) check the loaded Volume law, switches, coupling and limits. Measure simultaneous BJ1 and BJ2 outputs with known loads. |
+| 9 | p. 19 and owner’s manual pp. 4–5 | Mix, Upper/Lower, differential XLR and phones | [Output stage tests](output/results.md) check the loaded Volume law, switches, coupling and limits. [Output evidence](output/hardware_evidence.md) covers one noise report and IC29 overload estimates. Capture simultaneous BJ1 and BJ2 signals with known loads, grounding and meter settings. |
 | 10 | p. 29 §26 and owner's manual pp. 24–25 | FSK and memory | Use authorized data dumps. Change one slider at a time, preserve raw bytes and require encode/decode round trips before writing banks. |
 
 ## Measurement protocol
