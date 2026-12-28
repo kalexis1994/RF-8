@@ -56,6 +56,12 @@ those near 128.22 and 130.11 Hz by 1.89 Hz and those near 256.44
 and 260.21 Hz by 3.77 Hz. Increasing separation is consistent with
 beating. Exclude this pair from LFO rate calibration.
 
+## Filter calibration
+
+The [VCF comparison](vcf/legowelt_calibration.md) tests the two slopes
+on three SawFiltered sweeps and three static pulses. It includes the
+RF-8 settings, checks on reserved takes and reproduction commands.
+
 ## Checks against RF-8 0.21.0
 
 These are comparisons to different patches in similar registers. The

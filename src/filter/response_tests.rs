@@ -4,47 +4,9 @@ use super::*;
 use crate::parameters::*;
 use std::f64::consts::TAU;
 
-#[derive(Clone, Copy)]
-struct Phasor(f64, f64);
-
-impl Phasor {
-    fn multiply(self, rhs: Self) -> Self {
-        Self(
-            self.0 * rhs.0 - self.1 * rhs.1,
-            self.0 * rhs.1 + self.1 * rhs.0,
-        )
-    }
-    fn inverse(self) -> Self {
-        let squared = self.0 * self.0 + self.1 * self.1;
-        Self(self.0 / squared, -self.1 / squared)
-    }
-    fn add_scaled_to_unity(self, factor: f64) -> Self {
-        Self(1. + factor * self.0, factor * self.1)
-    }
-    fn db(self) -> f64 {
-        20. * self.0.hypot(self.1).log10()
-    }
-}
-
-fn analog_response(hz: f64, highpass: f64, feedback: f64, steep: bool) -> Phasor {
-    let low = |pole| Phasor(1., hz / pole).inverse();
-    let high = |pole: f64| Phasor(1., -pole / hz).inverse();
-    let first = 1000. * (2. + 68000. / 560.) / (1. + 68000. / 560. + 68000. / 150000.);
-    let second = low(first).multiply(low(1000.));
-    let fourth = second.multiply(low(1000.)).multiply(low(1000.));
-    let load = 1. / (1. / 10000. + 1. / 101500.);
-    let compensation = high(1. / (TAU * 1e-7 * (150000. + load)))
-        .add_scaled_to_unity(feedback * load / (150000. + load) * 150. / 68.);
-    let denominator = fourth
-        .multiply(high(1. / (TAU * 0.47e-6 * 101500.)))
-        .add_scaled_to_unity(feedback);
-    let tap = if steep { fourth } else { second };
-    high(highpass)
-        .multiply(compensation)
-        .multiply(tap)
-        .multiply(denominator.inverse())
-        .multiply(high(1. / (TAU * 1e-6 * 100470.)))
-}
+#[path = "linear_response.rs"]
+mod linear_response;
+use linear_response::{Phasor, analog_response};
 
 fn measured_response(hz: f64, highpass: f64, feedback: f64, steep: bool) -> Phasor {
     let coefficients = FilterCoefficients::new(48000.);
@@ -83,7 +45,7 @@ fn both_taps_match_the_continuous_response_in_gain_and_phase() {
             (4000., 0., 0.),
             (4000., 600., 3.2),
         ] {
-            let reference = analog_response(hz, highpass, feedback, steep);
+            let reference = analog_response(hz, 1000., highpass, feedback, steep);
             let observed = measured_response(hz, highpass, feedback, steep);
             let error = observed.multiply(reference.inverse());
             worst_db = worst_db.max(error.db().abs());
@@ -111,7 +73,7 @@ fn intermediate_resonance_matches_the_closed_loop_on_both_taps() {
             let feedback = frame.resonance * frame.resonance_limit;
             for steep in [false, true] {
                 let measured = measured_response(1000., 0., feedback, steep).db();
-                let reference = analog_response(1000., 0., feedback, steep).db();
+                let reference = analog_response(1000., 1000., 0., feedback, steep).db();
                 println!("Early {early}, slider {slider}, steep {steep}, 1 kHz {measured:.4} dB");
                 assert!((measured - reference).abs() < 0.04);
                 if steep {
