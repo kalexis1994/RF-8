@@ -1,5 +1,7 @@
 //! One continuously running module controller per group of four voices.
 mod calibration;
+#[cfg(test)]
+mod calibration_tests;
 mod circuit;
 mod diodes;
 #[cfg(test)]

@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.14.0 reads states v1 through v10 and writes v10.
+a new Rust implementation. Version 0.15.0 reads states v1 through v11 and writes v11.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 59 controls across seven sections.
+internal arpeggiator. The panel exposes 60 controls across seven sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -51,10 +51,17 @@ LOW selects a separate inverter while sample and hold keeps receiving
 white noise. To hear the modulation alone, select a pitched waveform on
 VCO-1, move the mixer fully towards it and try S&H with vibrato.
 
-Factory programs and states v1–v9 select Late. The noise sequence and
-sample and hold response have changed, so earlier patches may sound different.
+**E–H Noise Board** defaults to **Follow**, which uses the same revision
+for both groups. Select **Early** or **Late** here to override the second
+group alone. Hold four notes and play a fifth to compare the controllers.
+The common sample and hold still listens to the first group.
+
+Factory programs and states v1–v9 select Late. State v10 retains its
+board choice. All older states load with Follow. The revised BA662
+feedback changes LOW noise and sample and hold on Late boards.
 
 [Controller schematics and assumptions](docs/noise/circuit_model.md) ·
+[Hardware evidence and calibration](docs/noise/hardware_evidence.md) ·
 [TP4 simulation and measurements still needed](docs/noise/results.md)
 
 ## Filter model
@@ -171,7 +178,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.14.0.rfplugin
+rackforge-store pack package RF-8-0.15.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

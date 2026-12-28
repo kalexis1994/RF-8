@@ -176,11 +176,17 @@ impl Performance {
                 .advance_internal(parameters, sample_rate_hz);
             self.apply_gate(gate);
         }
-        let early = parameters[NOISE_BOARD] > 0.5;
+        let upper_early = parameters[NOISE_BOARD] > 0.5;
+        let lower_early = match parameters[LOWER_NOISE_BOARD] as u8 {
+            1 => false,
+            2 => true,
+            _ => upper_early,
+        };
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
-        let noise: [_; 2] = std::array::from_fn(|group| {
-            self.noise_sources[group].sample(&coefficients.noise, early, low, group)
-        });
+        let noise = [
+            self.noise_sources[0].sample(&coefficients.noise, upper_early, low, 0),
+            self.noise_sources[1].sample(&coefficients.noise, lower_early, low, 1),
+        ];
         let modulation_frame = self.lfo.advance_with_noise(
             parameters,
             &coefficients.lfo,

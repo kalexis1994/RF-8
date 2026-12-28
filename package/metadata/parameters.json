@@ -1276,6 +1276,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 59,
+      "id": "lower-noise-board",
+      "name": "E–H Noise Board",
+      "page": "osc",
+      "order": 59,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

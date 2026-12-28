@@ -285,7 +285,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x0a");
+    assert_eq!(&bytes[..4], b"RF8\x0b");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);

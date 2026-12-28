@@ -1,6 +1,6 @@
 # JP-8 module controller noise
 
-[Simulation results](results.md) · [Controller clock](../../src/controller_noise.rs) · [Circuit](../../src/controller_noise/circuit.rs) · [Sample and hold](../lfo/circuit_model.md)
+[Hardware evidence and calibration](hardware_evidence.md) · [Simulation results](results.md) · [Controller clock](../../src/controller_noise.rs) · [Circuit](../../src/controller_noise/circuit.rs) · [Sample and hold](../lfo/circuit_model.md)
 
 ## Hardware evidence
 
@@ -91,12 +91,15 @@ leakage is ignored. A nominal IC3 RMS of 0.66754 V gives an estimated
 equilibrium near −0.86212 V by averaging diode current over the sum of
 four uniforms and balancing R215. The model starts at this bias.
 
-The TR33/R33 control current and BA662 response use a local gain slope
-of −4 per volt around unity, bounded to 0–6. This provisional law absorbs
-the unknown device parameters and the R34/C6 feedback behavior. The
-model omits individual bias currents, offset, slew and power-up settling.
-The ±12 V output limits approximate headroom. Input density and gain
-cannot be identified separately from the service voltage alone.
+The TR33/R33 bias control uses a provisional fractional slope of −4
+per volt near the reference point, bounded to 0–6 times nominal current.
+The BA662 drives R47 (470 kΩ) through a nonlinear differential pair.
+[R34 and C6](hardware_evidence.md#why-the-low-level-changed) close a
+separate feedback loop with a gain-dependent pole. Input and buffer
+offsets are independently configurable. The ±12 V output limits
+approximate headroom. The model omits detailed current-mirror errors,
+slew and power-up settling. Input density and gain cannot be identified
+separately from the service voltage alone.
 
 C86 and R44 (1 µF and 47 kΩ) remove DC ahead of IC4. The feedback
 network sets both the voltage gain and bandwidth.
@@ -120,10 +123,11 @@ beyond the rails. TR7 is upstream of this protection. SW1 remains open
 in normal operation. The simulation omits service grounding and loading
 from cable, voice inputs and measuring probes.
 
-Use [NoiseCalibration](../../src/controller_noise/calibration.rs) with
-`Rf8Processor::set_noise_calibration` to supply independent TR8 amplitude
-ratios and early VR1 resistances in A–D and E–H order. The 0–4 source
+[NoiseCalibration](../../src/controller_noise/calibration.rs) supports
+separate TR8, VR1 and IC3 profiles in A–D and E–H order. The 0–4 source
 ratio bound is a numerical guard. These settings survive resets and
-patch recall. Patch state v10 appends only the board choice at index 58.
-Earlier states and factory programs select Late. Noise sequences and
-sample-and-hold values change from 0.13.0.
+patch recall. State v10 added Noise Board at index 58. State v11 adds
+E–H Noise Board at index 59 with Follow, Late and Early encoded as 0,
+1 and 2. Earlier states follow the first controller. The common Whole-mode
+sample and hold always uses A–D. Mixed revisions affect the noise path
+alone. See [replacement and level matching](hardware_evidence.md).

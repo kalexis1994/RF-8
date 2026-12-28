@@ -2,7 +2,7 @@ use super::*;
 use crate::{Rf8Processor, parameters::*};
 use rackforge_plugin_sdk::Processor;
 
-fn rms(
+pub(super) fn rms(
     board: &mut ControllerNoise,
     rates: &NoiseCoefficients,
     early: bool,
@@ -56,7 +56,8 @@ fn service_level_bandwidth_and_controller_independence() {
             "early={early} TP4 RMS {rms:.5?} V, peaks {peak:.4?} V, difference ratio {tilt:.6}, cross product {correlation:.6}"
         );
         assert!((0.79..0.86).contains(&rms[0]));
-        assert!((0.45..1.6).contains(&rms[1]));
+        let expected_low = if early { 0.624 } else { 0.728 };
+        assert!((rms[1] - expected_low).abs() < 0.035);
         assert!(tilt < 0.04 && peak[1] < 5.);
         assert!(correlation.abs() < 0.01);
     }
@@ -157,16 +158,16 @@ fn previous_programs_use_the_revised_board_and_invalid_states_are_atomic() {
         assert_eq!(synth.parameters, parameters);
         assert_eq!(synth.parameters[NOISE_BOARD], 0.);
         assert!(synth.set_parameter(NOISE_BOARD as u32, 1.));
-        let mut state = [0; 240];
-        assert_eq!(synth.save_state(&mut state), Some(240));
-        assert_eq!(&state[..4], b"RF8\x0a");
+        let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(synth.save_state(&mut state), Some(state.len()));
+        assert_eq!(&state[..4], b"RF8\x0b");
         assert_eq!(&state[4..236], &previous[4..]);
         assert!(synth.set_parameter(NOISE_BOARD as u32, 0.));
         assert!(synth.load_state(&state));
         let recalled = synth.parameters;
         assert_eq!(recalled[NOISE_BOARD], 1.);
         for invalid in [f32::NAN, -1., 0.5, 2.] {
-            state[236..].copy_from_slice(&invalid.to_le_bytes());
+            state[236..240].copy_from_slice(&invalid.to_le_bytes());
             assert!(!synth.load_state(&state));
             assert_eq!(synth.parameters, recalled);
         }

@@ -1,6 +1,9 @@
-//! Module controller sheets 11 and 36. Voltages are referred to the
-//! service-adjusted output so the unknown TR8 density cancels.
-use super::{NoiseCalibration, TICK_SECONDS, regulator::Regulator};
+//! Module controller sheets 11 and 36. Infer the shared nominal TR8
+//! excitation from the early board service adjustment.
+use super::{
+    NoiseCalibration, TICK_SECONDS,
+    regulator::{self, GainControl, Regulator},
+};
 
 const TARGET_RMS: f64 = 5. / 6.;
 const NORMAL_OHMS: f64 = 1. / (1. / 100e3 + 1. / 1.8e6);
@@ -16,6 +19,15 @@ pub(super) struct EarlyPreamp {
 impl EarlyPreamp {
     pub(super) fn nominal() -> Self {
         Self::new(23.5e3)
+    }
+
+    pub(super) fn broadband_gain(self) -> f64 {
+        let first = Pole::tl082(FIRST_GAIN);
+        // The second stage receives correlated samples from the first.
+        let product = (1. - first.step) * (1. - self.bandwidth.step);
+        let cascade_rms =
+            first.rms() * self.bandwidth.rms() * ((1. + product) / (1. - product)).sqrt();
+        cascade_rms * FIRST_GAIN * self.gain
     }
 
     pub(super) fn new(trim_ohms: f64) -> Self {
@@ -69,30 +81,28 @@ pub(super) struct Components {
     normal: Pole,
     low: Pole,
     discharge: Pole,
-    early_drive: f64,
-    late_drive: f64,
+    pub(super) source_rms: f64,
+    nominal_amps: f64,
 }
 
 impl Default for Components {
     fn default() -> Self {
-        let first_stage = Pole::tl082(FIRST_GAIN);
-        let nominal = EarlyPreamp::nominal();
-        // The second stage receives correlated samples from the first.
-        let product = (1. - first_stage.step) * (1. - nominal.bandwidth.step);
-        let cascade_rms =
-            first_stage.rms() * nominal.bandwidth.rms() * ((1. + product) / (1. - product)).sqrt();
         let normal = Pole::new(NORMAL_OHMS * 68e-12);
+        // Use one TR8 density for both boards. Infer late bias from the
+        // service-matched NORMAL level, before coupling and OTA curvature.
+        let source_rms = TARGET_RMS / EarlyPreamp::nominal().broadband_gain();
+        let buffer_rms = TARGET_RMS / (normal.rms() * NORMAL_OHMS / 47e3);
         Self {
             input: Pole::new(15e3 * 1e-6),
             output: Pole::new(100e3 * 1e-6),
-            first_stage,
+            first_stage: Pole::tl082(FIRST_GAIN),
             early_pink: Pole::new(220e3 * 10e-9),
             late_coupling: Pole::new(47e3 * 1e-6),
             normal,
             low: Pole::new(1.8e6 * 1e-9),
             discharge: Pole::new(100e3 * 68e-12),
-            early_drive: TARGET_RMS / (cascade_rms * FIRST_GAIN * nominal.gain),
-            late_drive: TARGET_RMS / (normal.rms() * NORMAL_OHMS / 47e3),
+            source_rms,
+            nominal_amps: regulator::nominal_bias_amps(buffer_rms / source_rms),
         }
     }
 }
@@ -105,6 +115,7 @@ pub(super) struct Nodes {
 
 #[derive(Default)]
 pub(super) struct Circuit {
+    source_volts: f64,
     input_bias: f64,
     output_bias: f64,
     first_output: f64,
@@ -126,10 +137,9 @@ impl Circuit {
         low: bool,
     ) -> (f64, f64) {
         // IC3's two inversions preserve the polarity of the excitation.
-        let first = parts.first_stage.low_pass(
-            &mut self.first_output,
-            parts.early_drive * FIRST_GAIN * input,
-        );
+        let first = parts
+            .first_stage
+            .low_pass(&mut self.first_output, FIRST_GAIN * input);
         let ac = preamp.coupling.high_pass(&mut self.early_c86, first);
         let white = preamp
             .bandwidth
@@ -142,8 +152,8 @@ impl Circuit {
         (if low { pink.clamp(-12., 12.) } else { white }, white)
     }
 
-    fn late(&mut self, parts: &Components, input: f64, low: bool) -> f64 {
-        let buffer = self.regulator.amplify(parts.late_drive * input);
+    fn late(&mut self, parts: &Components, trim: GainControl, input: f64, low: bool) -> f64 {
+        let buffer = self.regulator.amplify(input, parts.nominal_amps, trim);
         let current = -parts.late_coupling.high_pass(&mut self.late_c86, buffer) / 47e3;
         // TR4 opens the C2 branch in NORMAL. R31 stays across C96 in LOW.
         if low {
@@ -162,13 +172,16 @@ impl Circuit {
         early: bool,
         low: bool,
     ) -> Nodes {
+        let white = excitation * profile.source_ratio * parts.source_rms;
+        self.source_volts =
+            (1. - profile.source_step) * self.source_volts + profile.source_step * white;
         let input = parts
             .input
-            .high_pass(&mut self.input_bias, excitation * profile.source_ratio);
+            .high_pass(&mut self.input_bias, self.source_volts);
         let (selected, sample_hold) = if early {
             self.early(parts, profile.preamp, input, low)
         } else {
-            let output = self.late(parts, input, low);
+            let output = self.late(parts, profile.control, input, low);
             let limited = output.clamp(-12., 12.);
             (limited, limited)
         };
@@ -213,11 +226,11 @@ mod tests {
             c2: 1.,
             ..Default::default()
         };
-        circuit.late(&parts, 1., false);
+        circuit.late(&parts, GainControl::default(), 1e-3, false);
         assert_eq!(circuit.c2, 1.);
         let normal = circuit.c96;
         assert!(normal < 0.);
-        circuit.late(&parts, 0., true);
+        circuit.late(&parts, GainControl::default(), 0., true);
         assert!((circuit.c96 / normal - (-TICK_SECONDS / 6.8e-6).exp()).abs() < 1e-12);
         assert!(circuit.c2 < 1.);
     }
