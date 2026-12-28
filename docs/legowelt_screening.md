@@ -38,7 +38,7 @@ mixture or a chord can also form a periodic waveform.
 | Synth SawFiltered3, 1, 2 | 131.05, 262.45 and 526.03 Hz with 5.30, 4.20 and 4.25 s regions | Compare spectrum by register. Different settings or beating could account for the differences |
 | Synth Cat Like 1, 2 Buzzy, 3 Short Attack, 5 Thick | Periods near 65.5 Hz with RMS rises of 460, 305, 5 and 25 ms | Whole-sound attacks at similar pitch. The short attack may be trimmed |
 | Synth ExtremeJupiPWM and ExtremeJupiPWM2 | Both have an H2 power fraction cycle near 0.94 Hz. The second exceeds the pitch span limit | Check slow harmonic motion. The source could include beating |
-| Synth PWM long 1 | 6.95 s near 130.81 Hz | Compare PWM motion over multiple cycles |
+| Synth PWM long 1–3 | About 130.8 pulse cycles per second | [Separate vibrato from width recovery and slow PWM](lfo/pwm_calibration.md) |
 | FX NoisePercussion1–3 | Aperiodic, approximately half a second each | Noise burst color only. No stationary raw noise reference |
 | Synth SimplePulse1–3 | 241, 307 and 15 near-rail samples | Exclude from nonlinearity fits |
 | Synth Sawnorm1–3 | Multiple strong non-octave components | Avoid treating these as isolated sawtooth outputs |
@@ -49,6 +49,12 @@ the first and last windows above 5% of maximum summed harmonic power.
 Subtract the mean H2 fraction, taper and find the strongest spectral
 component above 0.4 Hz. The 5th–95th percentile fractions are 0.078–0.568
 and 0.072–0.543 respectively. The limited duration constrains resolution.
+
+Follow-up spectra of ExtremeJupiPWM and ExtremeJupiPWM2 show two
+harmonic series. Peaks near 64.11 and 65.05 Hz separate by 0.94 Hz,
+those near 128.22 and 130.11 Hz by 1.89 Hz and those near 256.44
+and 260.21 Hz by 3.77 Hz. Increasing separation is consistent with
+beating. Exclude this pair from LFO rate calibration.
 
 ## Checks against RF-8 0.21.0
 
@@ -88,8 +94,9 @@ cargo run --locked --release --example screen_captures -- local/references/Legow
 cargo run --locked --release --example compare_program -- 35 48 4000 target/brass "local/references/Legowelt_JP8/Synth Splashy Bright Brass one note 1.wav"
 ```
 
-Use the full selection to repeat the survey. The retained subset has
-40 shortlisted clips and 16 secondary checks. Recordings, inventory,
+Use the full selection to repeat the survey. The initial retained subset had
+40 shortlisted clips and 16 secondary checks. The PWM follow-up adds
+further references outside that selection. Recordings, inventory,
 hashes and paired traces stay outside Git.
 
 The screen measures mean-removed 150 ms frames at 50 ms intervals.

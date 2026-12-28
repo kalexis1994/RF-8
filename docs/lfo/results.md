@@ -5,6 +5,9 @@ controller poles, sample-and-hold edge and auxiliary performance controls.
 
 [Circuit and assumptions](circuit_model.md) · [Numerical checks](../../src/lfo/measurements.rs) · [Transient checks](../../src/lfo/transient_tests.rs) · [Processor checks](../../src/lfo/processor_tests.rs)
 
+See the [Legowelt pulse and vibrato comparison](pwm_calibration.md)
+for output measurements with continuous and scanned controls.
+
 ## Nominal and service settings
 
 [Roland's specification](https://support.roland.com/hc/en-us/articles/201945109-JUPITER-8-Technical-Specifications)
