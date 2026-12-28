@@ -1,7 +1,7 @@
 use crate::parameters::*;
 pub fn encode(parameters: &Parameters, output: &mut [u8]) -> Option<usize> {
     let buffer = output.get_mut(..4 + PARAMETER_COUNT * 4)?;
-    buffer[..4].copy_from_slice(b"RF8\x01");
+    buffer[..4].copy_from_slice(b"RF8\x02");
     for (destination, value) in buffer[4..]
         .as_chunks_mut::<4>()
         .0
@@ -13,10 +13,16 @@ pub fn encode(parameters: &Parameters, output: &mut [u8]) -> Option<usize> {
     Some(buffer.len())
 }
 pub fn decode(data: &[u8]) -> Option<Parameters> {
-    if data.len() != 4 + PARAMETER_COUNT * 4 || &data[..4] != b"RF8\x01" {
+    const LEGACY_COUNT: usize = 36;
+    let count = match data.get(..4)? {
+        b"RF8\x01" => LEGACY_COUNT,
+        b"RF8\x02" => PARAMETER_COUNT,
+        _ => return None,
+    };
+    if data.len() != 4 + count * 4 {
         return None;
     }
-    let mut parameters = [0.; PARAMETER_COUNT];
+    let mut parameters = FACTORY_PROGRAMS[0].1;
     for (index, source) in data[4..].as_chunks::<4>().0.iter().enumerate() {
         let value = f32::from_le_bytes(*source);
         if !(MINIMUM[index]..=MAXIMUM[index]).contains(&value)

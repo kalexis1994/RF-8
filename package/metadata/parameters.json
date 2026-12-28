@@ -230,10 +230,10 @@
       "order": 9,
       "kind": {
         "type": "float",
-        "minimum": 0.06,
-        "maximum": 0.94,
+        "minimum": 0,
+        "maximum": 1,
         "default": 0.48,
-        "step": 0.01
+        "step": 0.001
       },
       "flags": {
         "automatable": true,
@@ -778,6 +778,132 @@
         "type": "float",
         "minimum": 0,
         "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 36,
+      "id": "oscillator-two-low-range",
+      "name": "Low range",
+      "page": "osc",
+      "order": 36,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 37,
+      "id": "low-base-hz",
+      "name": "Low Hz at 8′",
+      "page": "osc",
+      "order": 37,
+      "kind": {
+        "type": "float",
+        "minimum": 0.25,
+        "maximum": 20,
+        "default": 2,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 38,
+      "id": "master-tune-hz",
+      "name": "Tune Hz",
+      "page": "osc",
+      "order": 38,
+      "kind": {
+        "type": "float",
+        "minimum": 428,
+        "maximum": 452,
+        "default": 440,
+        "step": 0.1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 39,
+      "id": "pitch-envelope-depth",
+      "name": "Env I pitch",
+      "page": "motion",
+      "order": 39,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 40,
+      "id": "pitch-modulation-target",
+      "name": "Pitch target",
+      "page": "motion",
+      "order": 40,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 41,
+      "id": "pwm-source",
+      "name": "PWM source",
+      "page": "motion",
+      "order": 41,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
         "default": 0,
         "step": 1
       },

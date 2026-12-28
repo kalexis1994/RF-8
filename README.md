@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.2.0 starts a separate state format.
+a new Rust implementation. Version 0.3.0 reads 0.2.0 parameters and writes state v2.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 36 controls across six sections.
+internal arpeggiator. The panel exposes 42 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -16,6 +16,18 @@ holds non-arpeggiated notes and pitch bend spans roughly two semitones either wa
 Each voice mixes two oscillators before a high-pass and a resonant four-stage
 filter with selectable outputs. Envelope II drives amplitude. The filter
 can follow either envelope. All eight factory sounds were designed for RF-8.
+
+## Oscillator model
+
+Try **Alloy Sync** for VCO-1 resetting VCO-2. For slow cross modulation,
+select VCO-2 Low, set its range and fine controls to zero, disable sync,
+select Pulse and listen to VCO-1 while raising Cross Modulation. The LOW
+base defaults to a provisional 2 Hz. Existing programs retain their parameter
+values and can sound different with the revised oscillator model.
+
+[Voice board derivation](docs/vco/circuit_model.md) ·
+[Measurements and limits](docs/vco/results.md) ·
+[Public projects](docs/vco/public_projects.md)
 
 ## Build and verify
 
@@ -33,7 +45,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.2.0.rfplugin
+rackforge-store pack package RF-8-0.3.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

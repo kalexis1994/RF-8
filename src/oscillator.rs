@@ -1,93 +1,160 @@
-use crate::parameters::*;
-// Quadratic edge correction at both sides of a phase wrap.
-fn edge_correction(phase: f32, phase_step: f32) -> f32 {
-    if phase < phase_step {
-        let distance = phase / phase_step - 1.;
-        -distance * distance
-    } else if phase > 1. - phase_step {
-        let distance = (phase - 1.) / phase_step + 1.;
-        distance * distance
-    } else {
-        0.
-    }
+//! JP-8 module board, selector voltages before the audio mix.
+mod decimator;
+mod integrator;
+mod pitch;
+mod tables {
+    include!(concat!(env!("OUT_DIR"), "/oscillator_tables.rs"));
 }
+#[cfg(test)]
+mod measurements;
 
-fn waveform(mode: u8, phase: f32, phase_step: f32, pulse_width: f32, noise: f32) -> f32 {
-    match mode {
-        0 => 1. - 4. * (phase - 0.5).abs(),
-        1 => 2. * phase - 1. - edge_correction(phase, phase_step),
-        2 => {
-            let falling_phase = if phase < pulse_width {
-                phase - pulse_width + 1.
-            } else {
-                phase - pulse_width
-            };
-            (if phase < pulse_width { 1. } else { -1. }) + edge_correction(phase, phase_step)
-                - edge_correction(falling_phase, phase_step)
-        }
-        _ => noise,
-    }
-}
+use crate::parameters::*;
+use decimator::Decimator;
+use integrator::{Integrator, RESET_VOLTS, Tap};
+pub use pitch::PitchPath;
+use pitch::{MINIMUM_DUTY, PitchMemory, SUBSTEPS, charging_current, frequency_hz, key_voltage};
 
 #[derive(Default, Clone, Copy)]
 pub struct OscillatorPair {
-    phase: [f32; 2],
-    noise_state: u32,
+    master: Integrator,
+    slave: Integrator,
+    pitch: [PitchMemory; 2],
+    sine_feedback_volts: f64,
+    decimator: Decimator,
 }
-impl OscillatorPair {
-    pub fn for_key(key: u8) -> Self {
+
+#[derive(Clone, Copy)]
+pub struct Modulation {
+    pub lfo: f32,
+    pub bend_octaves: f32,
+    pub vibrato_octaves: f32,
+    pub noise_volts: f32,
+}
+
+struct Controls {
+    targets: [f64; 2],
+    first_tap: Tap,
+    second_tap: Tap,
+    synchronized: bool,
+    balance: f64,
+}
+
+impl Controls {
+    fn read(
+        parameters: &Parameters,
+        path: &PitchPath,
+        key: u8,
+        envelope: f32,
+        modulation: Modulation,
+    ) -> Self {
+        let movement = match parameters[PWM_SOURCE] as u8 {
+            1 => 0.,
+            2 => -envelope,
+            _ => modulation.lfo,
+        };
+        let duty = (parameters[PULSE_WIDTH] as f64
+            + movement as f64 * parameters[PULSE_WIDTH_MODULATION] as f64 * 0.5)
+            .clamp(MINIMUM_DUTY, 1. - MINIMUM_DUTY);
+        let first_tap = match parameters[OSCILLATOR_ONE_WAVEFORM] as u8 {
+            0 => Tap::Triangle,
+            1 => Tap::Ramp,
+            2 => Tap::Pulse(duty),
+            _ => Tap::Pulse(0.5),
+        };
+        let second_tap = match parameters[OSCILLATOR_TWO_WAVEFORM] as u8 {
+            0 => Tap::SineJunction,
+            1 => Tap::Ramp,
+            2 => Tap::Pulse(duty),
+            _ => Tap::Noise(modulation.noise_volts as f64),
+        };
+        let modulation_volts =
+            (modulation.vibrato_octaves + 3. * envelope * parameters[PITCH_ENVELOPE_DEPTH]) as f64;
+        let routing = parameters[PITCH_MODULATION_TARGET] as u8;
+        let bend = modulation.bend_octaves as f64;
+        let first = key_voltage(key, 12. * parameters[OSCILLATOR_ONE_OCTAVE] as f64) + bend;
+        let range = parameters[OSCILLATOR_TWO_SEMITONES] as f64;
+        let second = if parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5 {
+            // Independent LOW tuning is exposed until its factory offset is measured.
+            pitch::REFERENCE_VOLTS
+                + (parameters[LOW_BASE_HZ] as f64 / path.reference_hz).log2()
+                + range / 12.
+        } else {
+            key_voltage(key, range) + bend
+        };
         Self {
-            phase: [0., 0.23],
-            noise_state: 0x815d13 ^ key as u32,
+            targets: [
+                first + if routing == 2 { 0. } else { modulation_volts },
+                second + path.fine_volts + if routing == 1 { 0. } else { modulation_volts },
+            ],
+            first_tap,
+            second_tap,
+            synchronized: parameters[OSCILLATOR_SYNC] > 0.5,
+            balance: parameters[OSCILLATOR_MIX] as f64,
         }
     }
+}
+
+impl OscillatorPair {
     pub fn mix(
         &mut self,
         parameters: &Parameters,
-        frequency_ratios: [f32; 2],
-        base_phase_step: f32,
-        lfo: f32,
+        path: &PitchPath,
+        key: u8,
+        envelope: f32,
+        modulation: Modulation,
     ) -> f32 {
-        let width = (parameters[PULSE_WIDTH] + lfo * parameters[PULSE_WIDTH_MODULATION] * 0.4)
-            .clamp(0.04, 0.96);
-        let step_two = (base_phase_step * frequency_ratios[1]).min(0.44);
-        let [phase_one, phase_two] = self.phase;
-        self.noise_state ^= self.noise_state << 13;
-        self.noise_state ^= self.noise_state >> 17;
-        self.noise_state ^= self.noise_state << 5;
-        let second_signal = if parameters[OSCILLATOR_TWO_WAVEFORM] == 0. {
-            (phase_two * std::f32::consts::TAU).sin()
-        } else {
-            waveform(
-                parameters[OSCILLATOR_TWO_WAVEFORM] as u8,
-                phase_two,
-                step_two,
-                width,
-                self.noise_state as i32 as f32 / 2147483648.,
-            )
-        };
-        let step_one = (base_phase_step
-            * frequency_ratios[0]
-            * (1. + parameters[CROSS_MODULATION] * second_signal * 0.98))
-            .clamp(1e-7, 0.44);
-        let first_signal = if parameters[OSCILLATOR_ONE_WAVEFORM] == 3. {
-            waveform(2, phase_one, step_one, 0.5, 0.)
-        } else {
-            waveform(
-                parameters[OSCILLATOR_ONE_WAVEFORM] as u8,
-                phase_one,
-                step_one,
-                width,
-                0.,
-            )
-        };
-        self.phase = [
-            (phase_one + step_one).fract(),
-            (phase_two + step_two).fract(),
-        ];
-        if parameters[OSCILLATOR_SYNC] > 0.5 && phase_one + step_one >= 1. {
-            self.phase[1] = (phase_one + step_one - 1.) / step_one * step_two;
+        let controls = Controls::read(parameters, path, key, envelope, modulation);
+        for _ in 0..SUBSTEPS {
+            let signal = self.advance(&controls, path);
+            self.decimator.push(signal as f32);
         }
-        first_signal + (second_signal - first_signal) * parameters[OSCILLATOR_MIX]
+        self.decimator.output()
+    }
+
+    fn advance(&mut self, controls: &Controls, path: &PitchPath) -> f64 {
+        let slave_voltage = self.pitch[1].advance(controls.targets[1], path.settling_fraction);
+        let slave_current = charging_current(frequency_hz(slave_voltage, path.reference_hz));
+        let slave_sweep = self.slave.advance(slave_current, path.substep_seconds);
+
+        // Predict the modulator without sync to break the feedback loop.
+        // Correct its charge and audio area at the master's actual reset time.
+        let predicted = slave_sweep.mean(controls.second_tap);
+        let cross_volts = match controls.second_tap {
+            Tap::SineJunction => predicted + 10. * self.sine_feedback_volts,
+            _ => predicted,
+        };
+        let master_target = controls.targets[0] + path.cross_gain * cross_volts;
+        let master_voltage = self.pitch[0].advance(master_target, path.settling_fraction);
+        let master_current = charging_current(frequency_hz(master_voltage, path.reference_hz));
+        let master_sweep = self.master.advance(master_current, path.substep_seconds);
+        let first_volts = master_sweep.mean(controls.first_tap);
+        let second_volts = if controls.synchronized {
+            self.slave
+                .synchronized_mean(slave_sweep, master_sweep, controls.second_tap)
+        } else {
+            predicted
+        };
+
+        // IC13A: non-inverting stage with 100k || 100pF over 10k.
+        let junction = if matches!(controls.second_tap, Tap::SineJunction) {
+            second_volts
+        } else if controls.synchronized {
+            let mut observer = self.slave;
+            observer.synchronized_mean(slave_sweep, master_sweep, Tap::SineJunction)
+        } else {
+            slave_sweep.mean(Tap::SineJunction)
+        };
+        let prior = self.sine_feedback_volts;
+        self.sine_feedback_volts += (junction - prior) * path.shaper_fraction;
+        let second_audio = match controls.second_tap {
+            Tap::SineJunction => junction + 5. * (prior + self.sine_feedback_volts),
+            Tap::Noise(_) => second_volts,
+            _ => second_volts - RESET_VOLTS * 0.5,
+        };
+        let first_audio = first_volts - RESET_VOLTS * 0.5;
+        (first_audio + controls.balance * (second_audio - first_audio)) / 5.
     }
 }
+
+#[cfg(test)]
+mod numerical_reference;

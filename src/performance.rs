@@ -9,6 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     arpeggiator: Arpeggiator,
     random_state: u32,
+    noise_states: [u32; 2],
     sample_and_hold: f32,
     sustain_pedal: bool,
     voice_sequence: u64,
@@ -24,7 +25,7 @@ impl Performance {
             .iter_mut()
             .min_by_key(|voice| (voice.active, voice.gate, voice.age))
             .unwrap();
-        *voice = Voice::start(key, self.voice_sequence);
+        voice.start(key, self.voice_sequence);
     }
     fn release(&mut self) {
         for voice in &mut self.voices {
@@ -144,21 +145,23 @@ impl Performance {
             self.sample_and_hold = self.draw_random() as i32 as f32 / 2147483648.;
         }
         self.lfo_phase = (self.lfo_phase + parameters[LFO_RATE_HZ] / sample_rate_hz).fract();
-        let pitch_ratio = ((self.pitch_bend_semitones
-            + (parameters[VIBRATO_DEPTH] + self.modulation_wheel) * modulator)
-            / 12.)
-            .exp2();
+        let vibrato_octaves = (parameters[VIBRATO_DEPTH] + self.modulation_wheel) * modulator / 12.;
+        let mut noise_volts = [0.; 2];
+        for (part, state) in self.noise_states.iter_mut().enumerate() {
+            *state = state
+                .wrapping_mul(1_664_525)
+                .wrapping_add(1_013_904_223 + 2 * part as u32);
+            noise_volts[part] = (*state as i32 as f32) * (5. / 2147483648.);
+        }
         let mut sum = 0.;
-        for voice in &mut self.voices {
-            if voice.active {
-                sum += voice.render_sample(
-                    parameters,
-                    coefficients,
-                    sample_rate_hz,
-                    modulator,
-                    pitch_ratio,
-                );
-            }
+        for (index, voice) in self.voices.iter_mut().enumerate() {
+            let modulation = crate::oscillator::Modulation {
+                lfo: modulator,
+                bend_octaves: self.pitch_bend_semitones / 12.,
+                vibrato_octaves,
+                noise_volts: noise_volts[index / 4],
+            };
+            sum += voice.render_sample(parameters, coefficients, sample_rate_hz, modulation);
         }
         let mixed_signal = sum * parameters[OUTPUT_LEVEL] * 0.32;
         mixed_signal / (1. + mixed_signal * mixed_signal).sqrt()

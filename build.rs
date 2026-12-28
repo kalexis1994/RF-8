@@ -1,5 +1,7 @@
 //! Validate host metadata and compile named parameter indices and programs.
 //! No JSON parsing or string lookup is needed in the audio callback.
+#[path = "build_support/oscillator_tables.rs"]
+mod oscillator_tables;
 use serde_json::Value;
 use std::{env, fmt::Write, fs, path::PathBuf};
 
@@ -64,6 +66,14 @@ fn main() {
         writeln!(source, "({id:?}, {values:?}),").unwrap();
     }
     source.push_str("];\n");
+    println!("cargo:rerun-if-changed=build_support/oscillator_tables.rs");
+    let mut tables = String::new();
+    oscillator_tables::write_tables(&mut tables);
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("oscillator_tables.rs"),
+        tables,
+    )
+    .unwrap();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");
     fs::write(output, source).unwrap();
 }

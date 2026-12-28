@@ -14,6 +14,9 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "oscillator-two-low-range": ["Normal", "Low"],
+  "pitch-modulation-target": ["Both", "VCO I", "VCO II"],
+  "pwm-source": ["LFO", "Manual", "Env I"],
   "oscillator-one-waveform": ["Triangle", "Saw", "Pulse", "Square"],
   "oscillator-two-waveform": ["Sine", "Saw", "Pulse", "Noise"],
   "arp-clock": ["DIN", "CC119", "Local"],

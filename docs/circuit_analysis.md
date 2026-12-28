@@ -64,8 +64,8 @@ ideal W = 1 / 12 volt per semitone
 That last number is a converter step at 1 V/octave. It does not specify
 oscillator drift or total pitch error. Startup allows two passes while a
 manual tune uses one. Model persistent per-oscillator errors before adding
-temperature drift. The present voice starts at deterministic phases and
-uses an ideal 440 Hz reference.
+temperature drift. The nominal model quantizes note and range and
+defaults to a 440 Hz reference. Oscillators run between notes.
 
 [Owner's manual, pp. 16–18](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=16)
 distinguishes triangle and fixed square on VCO 1 from sine and noise on
@@ -73,13 +73,12 @@ VCO 2. Both offer saw and variable pulse. The second oscillator's low range
 removes keyboard tracking and provides slow modulation. Cross modulation
 runs from oscillator 2 to oscillator 1. Synchronization runs the other way.
 
-The Rust version uses phase accumulators, quadratic step corrections for
-saw and pulse, linear cross modulation and a fractional phase reset. It still
-needs low range, measured shaper asymmetry, reset polarity and discontinuity
-correction during sync. The current 0.98 modulation factor is provisional.
-It cannot reproduce the three-octave calibration excursion in section 10.
-The noise generator is currently per voice. The controller schematic puts
-noise upstream of the individual voice boards.
+The [Rust oscillator model](vco/circuit_model.md) tracks nominal capacitor
+charge, integrates the selected waveform across fractional resets and
+preserves saw and pulse DC on the X-MOD route. Controller noise is shared
+in groups of four. The [results](vco/results.md) separate numerical checks
+from open measurements, including shaper symmetry, LOW tuning and TP4
+polarity. See also the [comparison projects](vco/public_projects.md).
 
 ### Mixer, high-pass and resonant filter
 

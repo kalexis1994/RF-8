@@ -204,3 +204,21 @@ fn extreme_controls_remain_finite_at_low_sample_rates() {
         render(&mut processor, &[]);
     }
 }
+
+#[test]
+fn legacy_state_restores_existing_controls_and_defaults_new_ones() {
+    let mut processor = Rf8Processor::default();
+    let defaults = FACTORY_PROGRAMS[0].1;
+    for &(_, values) in FACTORY_PROGRAMS {
+        let mut legacy = b"RF8\x01".to_vec();
+        for value in &values[..36] {
+            legacy.extend(value.to_le_bytes());
+        }
+        processor.set_parameter(MASTER_TUNE_HZ as u32, 442.);
+        assert!(processor.load_state(&legacy));
+        assert_eq!(&processor.parameters[..36], &values[..36]);
+        assert_eq!(&processor.parameters[36..], &defaults[36..]);
+        legacy[3] = 2;
+        assert!(!processor.load_state(&legacy));
+    }
+}
