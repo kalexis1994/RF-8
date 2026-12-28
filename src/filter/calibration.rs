@@ -1,0 +1,95 @@
+use super::{MAXIMUM_RESONANCE, network::*};
+
+/// A physical voice profile, independent of the selected patch.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FilterCalibration {
+    tune_ratio: f64,
+    pub(crate) tracking_scale: f64,
+    pub(super) feedback_gain: f64,
+    pole_rates: [f64; 4],
+    pub(super) highpass_rate: f64,
+}
+
+impl Default for FilterCalibration {
+    fn default() -> Self {
+        Self {
+            tune_ratio: 1.,
+            tracking_scale: 1.,
+            feedback_gain: MAXIMUM_RESONANCE,
+            pole_rates: [FIRST_RATE_RATIO, 1., 1., 1.],
+            highpass_rate: 1.,
+        }
+    }
+}
+
+impl FilterCalibration {
+    /// Equivalent settings of VR20, VR16 and VR14. Feedback above four
+    /// is reserved for experiments with the workshop oscillation procedure.
+    pub fn from_service_trims(
+        tune_cents: f64,
+        tracking_scale: f64,
+        feedback_gain: f64,
+    ) -> Option<Self> {
+        if !(-1200.0..=1200.).contains(&tune_cents)
+            || !(0.5..=1.5).contains(&tracking_scale)
+            || !(0.0..=4.5).contains(&feedback_gain)
+        {
+            return None;
+        }
+        Some(Self {
+            tune_ratio: (tune_cents / 1200.).exp2(),
+            tracking_scale,
+            feedback_gain,
+            ..Self::default()
+        })
+    }
+
+    /// Enter C45A followed by C47A, C48A, C50A and C49A in signal order.
+    /// The accepted range bounds the solver and is not a parts tolerance.
+    pub fn with_capacitances_pf(mut self, highpass: f64, poles: [f64; 4]) -> Option<Self> {
+        if !(340.0..=1360.).contains(&highpass) || !poles.iter().all(|c| (120.0..=480.).contains(c))
+        {
+            return None;
+        }
+        // At fixed bias, integrator rate is gm * divider / capacitance.
+        self.highpass_rate = HIGH_PASS_FARADS / (highpass * 1e-12);
+        self.pole_rates = poles.map(|pf| POLE_FARADS / (pf * 1e-12));
+        self.pole_rates[0] *= FIRST_RATE_RATIO;
+        Some(self)
+    }
+
+    pub(super) fn steps(self, circuit: Circuit, hz: f64) -> [f64; 4] {
+        let shared_rate = circuit.prewarp(hz * self.tune_ratio);
+        self.pole_rates.map(|ratio| shared_rate * ratio)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn rejects_invalid_measurements_and_scales_individual_poles() {
+        for (tune, tracking, gain) in [(f64::NAN, 1., 3.8), (0., f64::INFINITY, 4.), (0., 1., 4.6)]
+        {
+            assert!(FilterCalibration::from_service_trims(tune, tracking, gain).is_none());
+        }
+        let baseline = FilterCalibration::default();
+        assert!(baseline.with_capacitances_pf(0., [240.; 4]).is_none());
+        assert!(
+            baseline
+                .with_capacitances_pf(680., [240., f64::NAN, 240., 240.])
+                .is_none()
+        );
+        let profile = baseline
+            .with_capacitances_pf(340., [240., 240., 480., 240.])
+            .unwrap();
+        let circuit = Circuit::new(1. / 192000.);
+        let expected = baseline.steps(circuit, 440.);
+        let measured = profile.steps(circuit, 440.);
+        assert!((profile.highpass_rate - 2.).abs() < 1e-12);
+        for index in 0..4 {
+            let ratio = if index == 2 { 0.5 } else { 1. };
+            assert!((measured[index] / expected[index] - ratio).abs() < 1e-12);
+        }
+    }
+}

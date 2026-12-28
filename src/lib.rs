@@ -2,12 +2,13 @@
 mod arpeggiator;
 mod controller_noise;
 mod envelope;
+mod filter;
 mod oscillator;
 mod parameters;
 mod patch_state;
 mod performance;
-mod resonant_filter;
 mod voice;
+pub use filter::FilterCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
 use performance::Performance;
@@ -33,6 +34,13 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Set eight independent filter profiles in physical voice order A..H.
+    pub fn set_filter_calibration(&mut self, profiles: [FilterCalibration; 8]) {
+        for (voice, profile) in self.performance.voices.iter_mut().zip(profiles) {
+            voice.filter.calibration = profile;
+        }
+    }
+
     /// Set board calibration in A..H order, VCO-1 then VCO-2.
     /// This belongs to the instrument and survives patch and transport resets.
     pub fn set_oscillator_calibration(&mut self, calibration: [[OscillatorCalibration; 2]; 8]) {

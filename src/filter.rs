@@ -1,0 +1,72 @@
+//! One complete JP-8 audio filter path per physical voice, TP4 to VCA input.
+mod calibration;
+pub use calibration::FilterCalibration;
+mod cascade;
+mod controls;
+mod network;
+mod transconductance;
+pub(crate) use controls::{FilterCoefficients, FilterFrame, Panel};
+use network::*;
+
+// VR14 production trim. The service tuning procedure uses a higher gain.
+const MAXIMUM_RESONANCE: f64 = 3.83;
+
+#[derive(Default, Clone, Copy)]
+pub(crate) struct VoiceFilter {
+    pub calibration: FilterCalibration,
+    highpass_memory: f64,
+    feed_memory: f64,
+    cascade: cascade::Cascade,
+    output_memory: [f64; 2],
+}
+
+impl VoiceFilter {
+    pub fn process(
+        &mut self,
+        input: [f64; crate::oscillator::SUBSTEPS],
+        circuit: Circuit,
+        frame: FilterFrame,
+        cutoff_hz: f64,
+    ) -> [f64; crate::oscillator::SUBSTEPS] {
+        // Resolve rapid returns of the feedback loop at high cutoff.
+        let subdivide = circuit.seconds * cutoff_hz > 0.04;
+        let circuit = if subdivide {
+            Circuit::new(circuit.seconds * 0.5)
+        } else {
+            circuit
+        };
+        let steps = self.calibration.steps(circuit, cutoff_hz);
+        let highpass_step = circuit.prewarp(frame.highpass_hz) * self.calibration.highpass_rate;
+        let resonance = frame.resonance * self.calibration.feedback_gain;
+        let mut step = |sample| {
+            let volts = transconductance::highpass(
+                &mut self.highpass_memory,
+                sample * TP4_PEAK_VOLTS,
+                highpass_step,
+            );
+            let feed = FEED_GAIN * circuit.feed.highpass(&mut self.feed_memory, volts);
+            let taps = self
+                .cascade
+                .advance(volts, feed, steps, resonance, circuit.feedback);
+            let shallow = circuit.output.highpass(&mut self.output_memory[0], taps[0]);
+            let steep = circuit.output.highpass(&mut self.output_memory[1], taps[1]);
+            let selected = if frame.four_pole { steep } else { shallow };
+            selected / (TP4_PEAK_VOLTS * SOURCE_GAIN)
+        };
+        input.map(|sample| {
+            let first = step(sample);
+            if subdivide {
+                0.5 * (first + step(sample))
+            } else {
+                first
+            }
+        })
+    }
+}
+
+#[cfg(test)]
+mod nonlinear_reference;
+#[cfg(test)]
+mod response_tests;
+#[cfg(test)]
+mod service_tests;

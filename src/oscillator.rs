@@ -15,10 +15,11 @@ mod tables {
 mod measurements;
 
 use crate::parameters::*;
-use decimator::Decimator;
+pub(crate) use decimator::Decimator;
 use integrator::{Integrator, RESET_VOLTS, Tap};
 pub use pitch::PitchPath;
-use pitch::{MINIMUM_DUTY, PitchMemory, SUBSTEPS, charging_current, frequency_hz};
+pub(crate) use pitch::SUBSTEPS;
+use pitch::{MINIMUM_DUTY, PitchMemory, charging_current, frequency_hz};
 
 #[derive(Default, Clone, Copy)]
 pub struct OscillatorPair {
@@ -29,7 +30,6 @@ pub struct OscillatorPair {
     pitch: [PitchMemory; 2],
     sine: waveform_conversion::SineStage,
     triangle: waveform_conversion::TriangleStage,
-    decimator: Decimator,
 }
 
 #[derive(Clone, Copy)]
@@ -112,7 +112,7 @@ impl OscillatorPair {
         key: u8,
         envelope: f32,
         modulation: Modulation,
-    ) -> f32 {
+    ) -> [f64; SUBSTEPS] {
         let controls = Controls::read(
             &self.calibration,
             parameters,
@@ -121,11 +121,7 @@ impl OscillatorPair {
             envelope,
             modulation,
         );
-        for _ in 0..SUBSTEPS {
-            let signal = self.advance(&controls, path);
-            self.decimator.push(signal as f32);
-        }
-        self.decimator.output()
+        std::array::from_fn(|_| self.advance(&controls, path))
     }
 }
 

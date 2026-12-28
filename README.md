@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.5.0 reads states v1 through v3 and writes v3.
+a new Rust implementation. Version 0.6.0 reads states v1 through v3 and writes v3.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
@@ -38,6 +38,21 @@ silence. All three controls default to zero for existing and factory programs.
 [Measurements and limits](docs/vco/refinement_results.md) ·
 [Public projects](docs/vco/public_projects.md)
 
+## Filter model
+
+Version 0.6.0 changes how saved programs sound. It keeps their 45 parameter
+values and state format. The high-pass slider opens fully at zero. The
+resonance loop always listens to pole four. Changing slope switches the
+listening point between poles two and four without clearing the filter.
+
+For a comparison, load **Cobalt**, set filter envelope and LFO depth to zero,
+raise resonance and sweep cutoff slowly on a sustained note. Switch between
+the two slopes. At full panel resonance a sharp edge rings and dies away.
+The service oscillation trim is available to the Rust test harness.
+
+[Filter circuit and sources](docs/vcf/circuit_model.md) ·
+[Calibration and measured simulation results](docs/vcf/results.md)
+
 ## Build and verify
 
 Use Rust 1.98.0 with the wasm32-unknown-unknown target and a sibling checkout
@@ -54,7 +69,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.5.0.rfplugin
+rackforge-store pack package RF-8-0.6.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -68,7 +83,7 @@ play a built package.
 - [Performance](src/performance.rs) assigns voices and handles MIDI. The
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
-  [envelopes](src/envelope.rs) and [filter](src/resonant_filter.rs).
+  [envelopes](src/envelope.rs) and [filter](src/filter.rs).
 - [Parameter metadata](package/metadata/parameters.json) defines parameter
   IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
   use those IDs. [The Rust build script](build.rs) validates them against the

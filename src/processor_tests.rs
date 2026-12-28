@@ -311,3 +311,31 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     assert!(neutral.load_preset("alloy"));
     assert_ne!(actual.as_slice(), render(&mut neutral, &notes));
 }
+
+#[test]
+fn filter_profiles_follow_physical_voices_across_resets() {
+    let mut instrument = Rf8Processor::default();
+    let profiles = std::array::from_fn(|index| {
+        let delta = index as f64 - 3.5;
+        FilterCalibration::from_service_trims(delta, 1. + delta * 0.001, 3.8 + delta * 0.01)
+            .unwrap()
+            .with_capacitances_pf(680. + delta, [240. + delta, 239., 241., 240.])
+            .unwrap()
+    });
+    instrument.set_filter_calibration(profiles);
+    assert!(instrument.prepare(48000., 4096, 0, 1));
+    assert!(instrument.load_preset("alloy"));
+    let events: Vec<_> = (54..66)
+        .map(|key| midi_event(0, [0x90, key, 110]))
+        .collect();
+    let mut nominal = Rf8Processor::default();
+    assert!(nominal.load_preset("alloy"));
+    assert_ne!(
+        render(&mut instrument, &events),
+        render(&mut nominal, &events)
+    );
+    render(&mut instrument, &[midi_event(0, [0xb0, 120, 0])]);
+    for (voice, profile) in instrument.performance.voices.iter().zip(profiles) {
+        assert_eq!(voice.filter.calibration, profile);
+    }
+}

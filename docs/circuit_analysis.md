@@ -85,17 +85,16 @@ polarity. See also the [comparison projects](vco/public_projects.md).
 [Owner's manual, pp. 19–20](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=19)
 describes a proportional blend with equal contributions at center. The
 high-pass precedes the resonant filter. The documented low end of the HPF
-control passes the input unchanged. RF-8 currently retains a 15 Hz corner.
+control passes the input unchanged. RF-8 bypasses the variable HPF at zero.
 
 IC27A on the module board is an IR3109. The [Electric Druid redraw](https://electricdruid.net/roland-filter-designs-with-the-ir3109-or-as3109/)
 clarifies why both slopes can share a four-stage state. The output selector
-chooses the second or fourth tap. RF-8 integrates four one-poles with a
-trapezoidal update, solves the linear feedback loop from the fourth stage,
-then selects the output. Switching slope leaves integrator memory intact.
-The next model needs OTA input compression, resonance-loop gain, limiting,
-CV-to-cutoff scaling and measured output loading. The present feedback limit
-keeps the linear model below self-oscillation. The workshop's resonant tuning
-procedure therefore cannot yet be reproduced.
+chooses the second or fourth tap. RF-8 now integrates the OTA cascade,
+BA662 feedback, input compensation and coupling capacitors before decimation.
+See the [circuit derivation](vcf/circuit_model.md) and [workshop experiments](vcf/results.md).
+The panel trim produces decaying resonance. A separate native calibration
+can drive the filter into oscillation. Actual chip curves, control tapers
+and loaded outputs still need measurements.
 
 ### Envelope, key follow and amplifier
 

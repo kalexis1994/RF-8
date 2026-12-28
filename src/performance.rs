@@ -8,6 +8,7 @@ use crate::{
 pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
+    panel: crate::filter::Panel,
     arpeggiator: Arpeggiator,
     random_state: u32,
     noise_sources: [crate::controller_noise::ControllerNoise; 2],
@@ -24,6 +25,7 @@ fn vibrato_octaves(panel_semitones: f32, wheel: f32, waveform: f32) -> f32 {
 
 impl Performance {
     pub fn reset(&mut self) {
+        let filters = self.voices.each_ref().map(|voice| voice.filter.calibration);
         let calibration = self
             .voices
             .each_ref()
@@ -33,6 +35,9 @@ impl Performance {
             ..Self::default()
         };
         self.set_calibration(calibration);
+        for (voice, profile) in self.voices.iter_mut().zip(filters) {
+            voice.filter.calibration = profile;
+        }
     }
 
     pub fn set_calibration(&mut self, calibration: [[crate::OscillatorCalibration; 2]; 8]) {
@@ -178,6 +183,9 @@ impl Performance {
                 group,
             );
         }
+        let filter = self
+            .panel
+            .advance(parameters, &coefficients.filter, modulator);
         let drift = self.thermal.advance(&coefficients.thermal);
         let mut sum = 0.;
         for (index, voice) in self.voices.iter_mut().enumerate() {
@@ -188,7 +196,7 @@ impl Performance {
                 vibrato_octaves,
                 noise_volts: noise_volts[index / 4],
             };
-            sum += voice.render_sample(parameters, coefficients, sample_rate_hz, modulation);
+            sum += voice.render_sample(parameters, coefficients, filter, modulation);
         }
         let mixed_signal = sum * parameters[OUTPUT_LEVEL] * 0.32;
         mixed_signal / (1. + mixed_signal * mixed_signal).sqrt()
