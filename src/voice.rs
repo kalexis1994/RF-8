@@ -7,6 +7,7 @@ use crate::{
 // Recomputed on edits, outside the per-voice loop. Time knobs use exponential
 // interpolation. Decay and release reach 1% of the initial error at time T.
 pub struct VoiceCoefficients {
+    pub noise: crate::controller_noise::NoiseCoefficients,
     envelopes: [[f32; 4]; 2],
     highpass_gain: f32,
     pitch_path: PitchPath,
@@ -24,6 +25,7 @@ impl VoiceCoefficients {
             ]
         };
         Self {
+            noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz),
             envelopes: [
                 rates([
                     ENVELOPE_ONE_ATTACK,
@@ -53,7 +55,7 @@ pub struct Voice {
     pub gate: bool,
     pub active: bool,
     pub age: u64,
-    oscillators: OscillatorPair,
+    pub(crate) oscillators: OscillatorPair,
     envelopes: [Envelope; 2],
     low_frequency: f32,
     filter: ResonantFilter,

@@ -1,7 +1,11 @@
 //! JP-8 module board, selector voltages before the audio mix.
+mod calibration;
+pub use calibration::OscillatorCalibration;
+mod coupled_step;
 mod decimator;
 mod integrator;
 mod pitch;
+mod waveform_conversion;
 mod tables {
     include!(concat!(env!("OUT_DIR"), "/oscillator_tables.rs"));
 }
@@ -12,14 +16,16 @@ use crate::parameters::*;
 use decimator::Decimator;
 use integrator::{Integrator, RESET_VOLTS, Tap};
 pub use pitch::PitchPath;
-use pitch::{MINIMUM_DUTY, PitchMemory, SUBSTEPS, charging_current, frequency_hz, key_voltage};
+use pitch::{MINIMUM_DUTY, PitchMemory, SUBSTEPS, charging_current, frequency_hz};
 
 #[derive(Default, Clone, Copy)]
 pub struct OscillatorPair {
+    pub calibration: [OscillatorCalibration; 2],
     master: Integrator,
     slave: Integrator,
     pitch: [PitchMemory; 2],
-    sine_feedback_volts: f64,
+    sine: waveform_conversion::SineStage,
+    triangle: waveform_conversion::TriangleStage,
     decimator: Decimator,
 }
 
@@ -41,6 +47,7 @@ struct Controls {
 
 impl Controls {
     fn read(
+        calibration: &[OscillatorCalibration; 2],
         parameters: &Parameters,
         path: &PitchPath,
         key: u8,
@@ -71,20 +78,20 @@ impl Controls {
             (modulation.vibrato_octaves + 3. * envelope * parameters[PITCH_ENVELOPE_DEPTH]) as f64;
         let routing = parameters[PITCH_MODULATION_TARGET] as u8;
         let bend = modulation.bend_octaves as f64;
-        let first = key_voltage(key, 12. * parameters[OSCILLATOR_ONE_OCTAVE] as f64) + bend;
-        let range = parameters[OSCILLATOR_TWO_SEMITONES] as f64;
-        let second = if parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5 {
-            // Independent LOW tuning is exposed until its factory offset is measured.
-            pitch::REFERENCE_VOLTS
-                + (parameters[LOW_BASE_HZ] as f64 / path.reference_hz).log2()
-                + range / 12.
-        } else {
-            key_voltage(key, range) + bend
-        };
+        let first =
+            calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE]));
+        let range = f64::from(parameters[OSCILLATOR_TWO_SEMITONES]);
+        let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
+        let second = calibration[1].key_voltage(if low { 36 } else { key }, range);
+        let first_cv = bend + if routing == 2 { 0. } else { modulation_volts };
+        let second_cv = bend
+            + path.fine_volts
+            + if low { path.low_offset_volts } else { 0. }
+            + if routing == 1 { 0. } else { modulation_volts };
         Self {
             targets: [
-                first + if routing == 2 { 0. } else { modulation_volts },
-                second + path.fine_volts + if routing == 1 { 0. } else { modulation_volts },
+                first + calibration[0].modulation(first_cv),
+                second + calibration[1].modulation(second_cv),
             ],
             first_tap,
             second_tap,
@@ -103,58 +110,25 @@ impl OscillatorPair {
         envelope: f32,
         modulation: Modulation,
     ) -> f32 {
-        let controls = Controls::read(parameters, path, key, envelope, modulation);
+        let controls = Controls::read(
+            &self.calibration,
+            parameters,
+            path,
+            key,
+            envelope,
+            modulation,
+        );
         for _ in 0..SUBSTEPS {
             let signal = self.advance(&controls, path);
             self.decimator.push(signal as f32);
         }
         self.decimator.output()
     }
-
-    fn advance(&mut self, controls: &Controls, path: &PitchPath) -> f64 {
-        let slave_voltage = self.pitch[1].advance(controls.targets[1], path.settling_fraction);
-        let slave_current = charging_current(frequency_hz(slave_voltage, path.reference_hz));
-        let slave_sweep = self.slave.advance(slave_current, path.substep_seconds);
-
-        // Predict the modulator without sync to break the feedback loop.
-        // Correct its charge and audio area at the master's actual reset time.
-        let predicted = slave_sweep.mean(controls.second_tap);
-        let cross_volts = match controls.second_tap {
-            Tap::SineJunction => predicted + 10. * self.sine_feedback_volts,
-            _ => predicted,
-        };
-        let master_target = controls.targets[0] + path.cross_gain * cross_volts;
-        let master_voltage = self.pitch[0].advance(master_target, path.settling_fraction);
-        let master_current = charging_current(frequency_hz(master_voltage, path.reference_hz));
-        let master_sweep = self.master.advance(master_current, path.substep_seconds);
-        let first_volts = master_sweep.mean(controls.first_tap);
-        let second_volts = if controls.synchronized {
-            self.slave
-                .synchronized_mean(slave_sweep, master_sweep, controls.second_tap)
-        } else {
-            predicted
-        };
-
-        // IC13A: non-inverting stage with 100k || 100pF over 10k.
-        let junction = if matches!(controls.second_tap, Tap::SineJunction) {
-            second_volts
-        } else if controls.synchronized {
-            let mut observer = self.slave;
-            observer.synchronized_mean(slave_sweep, master_sweep, Tap::SineJunction)
-        } else {
-            slave_sweep.mean(Tap::SineJunction)
-        };
-        let prior = self.sine_feedback_volts;
-        self.sine_feedback_volts += (junction - prior) * path.shaper_fraction;
-        let second_audio = match controls.second_tap {
-            Tap::SineJunction => junction + 5. * (prior + self.sine_feedback_volts),
-            Tap::Noise(_) => second_volts,
-            _ => second_volts - RESET_VOLTS * 0.5,
-        };
-        let first_audio = first_volts - RESET_VOLTS * 0.5;
-        (first_audio + controls.balance * (second_audio - first_audio)) / 5.
-    }
 }
 
+#[cfg(test)]
+mod controller_checks;
+#[cfg(test)]
+mod coupled_reference;
 #[cfg(test)]
 mod numerical_reference;

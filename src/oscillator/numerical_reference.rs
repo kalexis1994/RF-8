@@ -62,8 +62,11 @@ fn interpolated_sine_input_obeys_current_balance_off_grid() {
         let phase = (f64::from(point) + 0.37) / 4096.;
         let primitive = |offset| Tap::SineJunction.integral(phase + offset);
         let voltage = (primitive(1e-7) - primitive(-1e-7)) / 2e-7;
-        let source = 5. + 10. * (phase - 0.5).abs();
-        let diode_current = 2e-9 * ((voltage / 0.045).exp() - (-voltage / 0.045).exp());
+        let ramp = 10. * phase;
+        let source =
+            ramp.max((1e-3 - ramp / 10e3 + voltage / 120e3) / (1. / 15e3 + 1. / 39e3 + 1. / 120e3));
+        let diode_current =
+            0.2e-3 * (5_f64.powf((voltage - 0.535) / 0.08) - 5_f64.powf((-voltage - 0.535) / 0.08));
         let residual =
             (source - voltage) / 120e3 - (15. + voltage) / 240e3 - voltage / 47e3 - diode_current;
         assert!(residual.abs() < 5e-9);

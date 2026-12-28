@@ -67,6 +67,7 @@ fn main() {
     }
     source.push_str("];\n");
     println!("cargo:rerun-if-changed=build_support/oscillator_tables.rs");
+    println!("cargo:rerun-if-changed=build_support/sine_shaper.rs");
     let mut tables = String::new();
     oscillator_tables::write_tables(&mut tables);
     fs::write(

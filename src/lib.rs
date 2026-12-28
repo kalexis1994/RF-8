@@ -1,5 +1,6 @@
 //! Portable RackForge adapter. Audio processing lives in the synthesis modules.
 mod arpeggiator;
+mod controller_noise;
 mod envelope;
 mod oscillator;
 mod parameters;
@@ -7,6 +8,7 @@ mod patch_state;
 mod performance;
 mod resonant_filter;
 mod voice;
+pub use oscillator::OscillatorCalibration;
 use parameters::*;
 use performance::Performance;
 use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor, export_processor};
@@ -30,6 +32,13 @@ impl Default for Rf8Processor {
         }
     }
 }
+impl Rf8Processor {
+    /// Set board calibration in A..H order, VCO-1 then VCO-2.
+    /// This belongs to the instrument and survives patch and transport resets.
+    pub fn set_oscillator_calibration(&mut self, calibration: [[OscillatorCalibration; 2]; 8]) {
+        self.performance.set_calibration(calibration);
+    }
+}
 impl Processor for Rf8Processor {
     fn prepare(&mut self, sample_rate_hz: f64, frames: u32, inputs: u32, channels: u32) -> bool {
         if !(8000.0..=384000.0).contains(&sample_rate_hz)
@@ -44,7 +53,7 @@ impl Processor for Rf8Processor {
         true
     }
     fn reset(&mut self) {
-        self.performance = Performance::default();
+        self.performance.reset();
         self.coefficients = VoiceCoefficients::new(&self.parameters, self.sample_rate_hz);
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {

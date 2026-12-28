@@ -1,4 +1,4 @@
-use super::pitch::PITCH_STEP_VOLTS;
+use super::calibration::PITCH_STEP_VOLTS;
 use super::*;
 
 const RATES: [f32; 3] = [44100., 48000., 96000.];
@@ -20,7 +20,8 @@ fn reset_intervals_follow_service_and_reserved_keys() {
             (45, 110.5),
             (93, 1768.),
         ] {
-            let frequency = frequency_hz(key_voltage(key, 0.), 442.);
+            let frequency =
+                frequency_hz(OscillatorCalibration::default().key_voltage(key, 0.), 442.);
             let mut core = Integrator::default();
             let mut previous_reset = None;
             let mut intervals = 0;
@@ -48,7 +49,7 @@ fn reset_intervals_follow_service_and_reserved_keys() {
 #[test]
 fn pulse_space_at_middle_c_survives_fractional_edges() {
     for rate in RATES {
-        let frequency = frequency_hz(key_voltage(60, 0.), 442.);
+        let frequency = frequency_hz(OscillatorCalibration::default().key_voltage(60, 0.), 442.);
         let mut core = Integrator::default();
         core.advance(charging_current(frequency), 0.413 / frequency);
         let mut remaining = 1. / frequency;
@@ -77,9 +78,9 @@ fn low_range_pulse_drives_three_octaves_at_half_depth() {
     parameters[CROSS_MODULATION] = 0.5;
     for rate in RATES {
         let path = PitchPath::new(&parameters, rate);
-        let mut controls = Controls::read(&parameters, &path, 69, 0., STILL);
+        let mut controls = Controls::read(&Default::default(), &parameters, &path, 69, 0., STILL);
         let base = controls.targets[0];
-        let other_key = Controls::read(&parameters, &path, 81, 0., STILL);
+        let other_key = Controls::read(&Default::default(), &parameters, &path, 81, 0., STILL);
         assert_eq!(controls.targets[1], other_key.targets[1]);
         assert!((frequency_hz(controls.targets[1], path.reference_hz) - 2.).abs() < 1e-9);
         let mut pair = OscillatorPair::default();
@@ -121,7 +122,9 @@ fn envelope_polarity_and_destination_route_before_pitch_smoothing() {
         parameters[PITCH_MODULATION_TARGET] = destination as f32;
         for polarity in [-1., 1.] {
             parameters[PITCH_ENVELOPE_DEPTH] = polarity;
-            let read = |level| Controls::read(&parameters, &path, 60, level, STILL).targets;
+            let read = |level| {
+                Controls::read(&Default::default(), &parameters, &path, 60, level, STILL).targets
+            };
             for (index, voltage) in read(1.).into_iter().enumerate() {
                 let expected = if destination == 0 || destination == index + 1 {
                     3. * polarity
@@ -152,7 +155,7 @@ fn synchronized_low_pulse_compensates_the_service_range_change() {
             settings[OSCILLATOR_ONE_OCTAVE] = octaves;
             settings[CROSS_MODULATION] = depth;
             let path = PitchPath::new(&settings, rate);
-            let controls = Controls::read(&settings, &path, 45, 0., STILL);
+            let controls = Controls::read(&Default::default(), &settings, &path, 45, 0., STILL);
             let steps_per_second = rate as usize * SUBSTEPS;
             for _ in 0..steps_per_second / 100 {
                 pair.advance(&controls, &path);

@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.3.0 reads 0.2.0 parameters and writes state v2.
+a new Rust implementation. Version 0.4.0 reads state v1 and v2 and writes v2.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
@@ -22,11 +22,13 @@ can follow either envelope. All eight factory sounds were designed for RF-8.
 Try **Alloy Sync** for VCO-1 resetting VCO-2. For slow cross modulation,
 select VCO-2 Low, set its range and fine controls to zero, disable sync,
 select Pulse and listen to VCO-1 while raising Cross Modulation. The LOW
-base defaults to a provisional 2 Hz. Existing programs retain their parameter
+base defaults to an estimated 7.87 Hz at 8′ and A440. Vibrato now reaches
+±12 semitones. Existing programs retain their parameter
 values and can sound different with the revised oscillator model.
 
 [Voice board derivation](docs/vco/circuit_model.md) ·
-[Measurements and limits](docs/vco/results.md) ·
+[Controller and tuning](docs/vco/controller_model.md) ·
+[Measurements and limits](docs/vco/refinement_results.md) ·
 [Public projects](docs/vco/public_projects.md)
 
 ## Build and verify
@@ -45,7 +47,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.3.0.rfplugin
+rackforge-store pack package RF-8-0.4.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

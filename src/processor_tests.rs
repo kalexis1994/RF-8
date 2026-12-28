@@ -222,3 +222,41 @@ fn legacy_state_restores_existing_controls_and_defaults_new_ones() {
         assert!(!processor.load_state(&legacy));
     }
 }
+
+#[test]
+fn calibration_follows_physical_voices_across_host_resets_and_reassignment() {
+    let mut processor = Rf8Processor::default();
+    let profiles = std::array::from_fn(|voice| {
+        std::array::from_fn(|oscillator| {
+            let index = (voice * 2 + oscillator) as f64;
+            OscillatorCalibration::from_errors_cents(20. - index, index - 30.).unwrap()
+        })
+    });
+    processor.set_oscillator_calibration(profiles);
+    processor.prepare(48000., 4096, 0, 1);
+    assert!(processor.load_preset("reed"));
+    let notes: Vec<_> = (48..60)
+        .map(|key| midi_event(0, [0x90, key, 100]))
+        .collect();
+    let mut nominal = Rf8Processor::default();
+    assert!(nominal.load_preset("reed"));
+    let received = render(&mut processor, &notes);
+    assert_ne!(received, render(&mut nominal, &notes));
+    render(&mut processor, &[midi_event(0, [0xb0, 120, 0])]);
+    for (voice, expected) in processor.performance.voices.iter().zip(profiles) {
+        assert_eq!(voice.oscillators.calibration, expected);
+    }
+}
+
+#[test]
+fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
+    let mut processor = Rf8Processor::default();
+    processor.set_parameter(LOW_BASE_HZ as u32, 2.);
+    processor.set_parameter(VIBRATO_DEPTH as u32, 1.);
+    let mut bytes = [0; 172];
+    assert_eq!(processor.save_state(&mut bytes), Some(172));
+    assert!(processor.load_preset("ember"));
+    assert!(processor.load_state(&bytes));
+    assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
+    assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
+}

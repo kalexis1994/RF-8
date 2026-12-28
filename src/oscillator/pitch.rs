@@ -1,9 +1,10 @@
 use super::integrator::{CAPACITANCE_FARADS, RESET_VOLTS};
+use super::waveform_conversion::Feedback;
 use crate::parameters::*;
 
 pub const SUBSTEPS: usize = 4;
 pub const REFERENCE_VOLTS: f64 = 4.75;
-pub const PITCH_STEP_VOLTS: f64 = 10. / 16384.;
+
 pub const INPUT_TIME_CONSTANT: f64 = 20_000. * 10e-9;
 // Service section 11. C2 is nine semitones below the 442 Hz reference.
 pub const MINIMUM_DUTY: f64 = 30e-6 * 442. * 0.594_603_557_501_360_5;
@@ -12,15 +13,25 @@ pub fn charging_current(frequency_hz: f64) -> f64 {
     CAPACITANCE_FARADS * RESET_VOLTS * frequency_hz
 }
 
-/// One volt per octave. The pitch DAC handles note plus range. Fine tune,
-/// performance modulation and the oscillator's calibration follow the DAC.
-pub fn key_voltage(midi_key: u8, range_semitones: f64) -> f64 {
-    let key_number = midi_key as f64 - 36. + 12. + range_semitones;
-    let volts = 8. - (84. - key_number) / 12.;
-    if !(0.0..10.0).contains(&volts) {
-        return volts;
-    }
-    (volts / PITCH_STEP_VOLTS).round().min(16383.) * PITCH_STEP_VOLTS
+// Module controller p. 36. TR1 off feeds +13 V through R12 and R11 to
+// the IC1 summing node. R8 sets the feedback gain. LOW uses key zero
+// plus footage, with a user trim referenced to A440 at 8 feet.
+const LOW_SHIFT_VOLTS: f64 = 13. * 47e3 / (100e3 + 100e3);
+fn low_range_offset(parameters: &Parameters) -> f64 {
+    let nominal = frequency_hz(2. - LOW_SHIFT_VOLTS, 440.);
+    let setting = f64::from(parameters[LOW_BASE_HZ]);
+    // Within half a panel step the circuit sets the offset. An explicit
+    // override instead calibrates the actual quantized 8-foot key to Hz.
+    let trim = if (setting - nominal).abs() < 0.005 {
+        0.
+    } else {
+        let reference = frequency_hz(
+            super::OscillatorCalibration::default().key_voltage(36, 0.) - LOW_SHIFT_VOLTS,
+            440.,
+        );
+        (setting / reference).log2()
+    };
+    trim - LOW_SHIFT_VOLTS
 }
 
 pub fn frequency_hz(volts: f64, reference_hz: f64) -> f64 {
@@ -31,7 +42,9 @@ pub fn frequency_hz(volts: f64, reference_hz: f64) -> f64 {
 pub struct PitchPath {
     pub substep_seconds: f64,
     pub settling_fraction: f64,
-    pub shaper_fraction: f64,
+    pub sine_feedback: Feedback,
+    pub triangle_feedback: Feedback,
+    pub low_offset_volts: f64,
     pub cross_gain: f64,
     pub reference_hz: f64,
     pub fine_volts: f64,
@@ -43,7 +56,9 @@ impl PitchPath {
         Self {
             substep_seconds: seconds,
             settling_fraction: 1. - (-seconds / INPUT_TIME_CONSTANT).exp(),
-            shaper_fraction: 1. - (-seconds / (100_000. * 100e-12)).exp(),
+            sine_feedback: Feedback::new(seconds, 100e3),
+            triangle_feedback: Feedback::new(seconds, 10e3),
+            low_offset_volts: low_range_offset(parameters),
             // Section 10 sets a three-octave rise at half travel and 10 V.
             cross_gain: 3. / (0.5 * RESET_VOLTS) * parameters[CROSS_MODULATION] as f64,
             reference_hz: parameters[MASTER_TUNE_HZ] as f64,

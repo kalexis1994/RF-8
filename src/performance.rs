@@ -9,7 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     arpeggiator: Arpeggiator,
     random_state: u32,
-    noise_states: [u32; 2],
+    noise_sources: [crate::controller_noise::ControllerNoise; 2],
     sample_and_hold: f32,
     sustain_pedal: bool,
     voice_sequence: u64,
@@ -17,7 +17,26 @@ pub struct Performance {
     pitch_bend_semitones: f32,
     modulation_wheel: f32,
 }
+fn vibrato_octaves(panel_semitones: f32, wheel: f32, waveform: f32) -> f32 {
+    (panel_semitones + wheel) * waveform / 12.
+}
+
 impl Performance {
+    pub fn reset(&mut self) {
+        let calibration = self
+            .voices
+            .each_ref()
+            .map(|voice| voice.oscillators.calibration);
+        *self = Self::default();
+        self.set_calibration(calibration);
+    }
+
+    pub fn set_calibration(&mut self, calibration: [[crate::OscillatorCalibration; 2]; 8]) {
+        for (voice, pair) in self.voices.iter_mut().zip(calibration) {
+            voice.oscillators.calibration = pair;
+        }
+    }
+
     fn play(&mut self, key: u8) {
         self.voice_sequence += 1;
         let voice = self
@@ -101,7 +120,7 @@ impl Performance {
                     let gate = self.arpeggiator.external_gate(value >= 64, parameters);
                     self.apply_gate(gate)
                 }
-                120 => *self = Self::default(),
+                120 => self.reset(),
                 123 => {
                     self.arpeggiator.clear_keys();
                     self.release();
@@ -145,13 +164,15 @@ impl Performance {
             self.sample_and_hold = self.draw_random() as i32 as f32 / 2147483648.;
         }
         self.lfo_phase = (self.lfo_phase + parameters[LFO_RATE_HZ] / sample_rate_hz).fract();
-        let vibrato_octaves = (parameters[VIBRATO_DEPTH] + self.modulation_wheel) * modulator / 12.;
+        let vibrato_octaves =
+            vibrato_octaves(parameters[VIBRATO_DEPTH], self.modulation_wheel, modulator);
         let mut noise_volts = [0.; 2];
-        for (part, state) in self.noise_states.iter_mut().enumerate() {
-            *state = state
-                .wrapping_mul(1_664_525)
-                .wrapping_add(1_013_904_223 + 2 * part as u32);
-            noise_volts[part] = (*state as i32 as f32) * (5. / 2147483648.);
+        for (group, source) in self.noise_sources.iter_mut().enumerate() {
+            noise_volts[group] = source.sample(
+                &coefficients.noise,
+                parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5,
+                group,
+            );
         }
         let mut sum = 0.;
         for (index, voice) in self.voices.iter_mut().enumerate() {
@@ -166,4 +187,12 @@ impl Performance {
         let mixed_signal = sum * parameters[OUTPUT_LEVEL] * 0.32;
         mixed_signal / (1. + mixed_signal * mixed_signal).sqrt()
     }
+}
+
+#[test]
+fn full_vibrato_spans_two_octaves_with_the_wheel_down() {
+    let depth = MAXIMUM[VIBRATO_DEPTH];
+    assert_eq!(vibrato_octaves(depth, 0., 1.), 1.);
+    assert_eq!(vibrato_octaves(depth, 0., -1.), -1.);
+    assert_eq!(vibrato_octaves(1., 0., 1.), 1. / 12.);
 }

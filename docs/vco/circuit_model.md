@@ -1,6 +1,6 @@
 # JP-8 voice board oscillator model
 
-[Experiment plan](experiment_plan.md) · [Results](results.md) · [Comparison projects](public_projects.md)
+[Controller and tuning](controller_model.md) · [Results](refinement_results.md) · [Comparison projects](public_projects.md)
 
 This model covers one A1/A2 pair on the [module drawing, p. 12](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12).
 RF-8 instantiates eight pairs. The design target is a warm, nominally trimmed
@@ -11,8 +11,8 @@ and the subsequent filter are separate approximations.
 ## Pitch voltage and charge
 
 - The [tuning addendum, p. 39](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=39)
-  gives the two-point pitch law. Use the ideal one volt per octave slope.
-  Choose an 8 V intercept at internal key 84. At 8′, MIDI 36 maps to key 12
+  gives the two-point pitch law. The nominal slope is one volt per octave.
+  The nominal intercept is 8 V at internal key 84. At 8′, MIDI 36 maps to key 12
   and MIDI 69 to 4.75 V. The intercept and MIDI mapping are conventions.
   Quantize note plus range to the nearest 14-bit code over 10 V. Extend
   linearly outside the DAC range for extreme host notes. Add fine, bend
@@ -36,10 +36,11 @@ current = capacitance × threshold × frequency
 charge_next = (charge + current × elapsed_seconds) mod (capacitance × threshold)
 ```
 
-This reduction is equivalent to a phase accumulator at constant current.
-The actual transistors, thermistor, linearity trims, comparator recovery,
-capacitor leakage, finite flyback and charge injection remain uncharacterized.
-No random detuning or independent thermal errors have been added.
+The [per-core calibration](controller_model.md) fits offset and slope from
+measured errors. The nominal profile reduces to a phase accumulator at
+constant current. The thermistor, high-frequency curvature, comparator
+recovery, leakage, finite flyback and charge injection remain uncharacterized.
+The shipped profile contains no invented variation.
 
 ## Waveform conversion
 
@@ -53,26 +54,42 @@ actual controller taper still require measurements.
 
 TR3A/TR4A and R34A/R24A/R25A form the triangle fold. Approximate the
 folded voltage by 5 + 10 × |phase − 0.5|. IC5A with R27A/R28A/R29A
-gives twice that voltage minus 10 V. The fast C16A feedback pole and
-transistor mismatch are omitted.
+gives twice that voltage minus 10 V at DC. C16A across R29A gives a 1 µs
+feedback time constant. Combine a direct and a filtered copy of the fold
+around its 7.5 V bias. Both waveshapers retain state while unselected.
 
-For VCO-2 use the same ideal fold before the IC13A network. TR10A/TR11A
-and R80A/R76A/R77A differ from the first fold. The true symmetry and
-endpoints are unknown. At build time [solve the junction](../../build_support/oscillator_tables.rs)
-of R79A, R89A, R81A and antiparallel D9A/D10A for 1025 phases.
-The assumed diode saturation current is 2 nA with 45 mV effective slope.
-These are provisional values for the pair of 1S2473 devices.
+### VCO-2 loaded fold and diode pair
+
+The [build-time solver](../../build_support/sine_shaper.rs) models TR10A
+and TR11A with cancelling base-emitter voltages, negligible base currents
+and a zero saturation voltage. Let x be the 0–10 V ramp and v the IC13A
+pin 3 voltage. R77A sets the emitter current. R80A, R76A and R79A load the
+collector. Solve both nodes together with R89A, R81A and D9A/D10A.
 
 ```text
-0 = (fold − v)/120000 + (−15 − v)/240000 − v/47000 − 4e−9 × sinh(v/0.045)
+active = (15/15000 − x/10000 + v/120000) / (1/15000 + 1/39000 + 1/120000)
+fold = max(x, active)
+0 = (fold − v)/120000 + (−15 − v)/240000 − v/47000 − 2 Is sinh(v/S)
 ```
 
-Integrate the piecewise linear junction table, then apply the non-inverting
-stage with R82A, R86A and C30A as direct signal plus ten times a 10 µs
-low-pass state. The estimated peak is about 4.12 V at DC. The schematic
-labels the output around ±5 V. Resolve the gap by measuring fold and diode
-voltages before adjusting gain. The [10 V peak-to-peak check at TP4](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=27)
-includes circuitry beyond these nodes.
+The parts list on p. 12 specifies 1S2473. The [ROHM family sheet, Fig. 2](https://datasheet.octopart.com/1S2471-Rohm-datasheet-101927.pdf#page=2)
+shows the 25 °C curve near 535 mV at 0.2 mA and 615 mV at 1 mA, read
+approximately from the scan. This gives S = 80 mV / ln(5) and Is ≈ 4.23 nA.
+The operating range is below the plotted currents. The manufacturer of
+the original parts and the microampere characteristics remain uncertain.
+The reference PDF SHA-256 is
+`c27b37c72f759978af15b8d0fb77e48756831081e553a119f6cda1a20e67c6e2`.
+
+Place a knot at the saturation boundary and tabulate 1024 linear segments
+on each side. Integrate the interpolant and apply the IC13A direct path plus
+ten times its 10 µs feedback state. Use the exact RC mean and endpoint for
+each held input. At 10 Hz the result is about 8.28 V peak to peak. The
+drawing indicates approximately ±5 V. At a hypothetical 10 V fold and
+5/11 V junction the resistors supply about 5.48 µA to the pair while
+the extrapolated diode law demands about 39.64 µA. Raising the digital
+gain to force a match would hide that discrepancy. The
+[10 V peak-to-peak check at TP4](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=27)
+also includes level trims downstream of the selector.
 
 ## Cross modulation and sync
 
@@ -84,11 +101,13 @@ into 0.3 octave per volt at half travel. A linear depth taper through that
 point is provisional. The three-octave ENV 1 endpoint follows section 8.
 
 The TR6A, C17A and TR9A path triggers VCO-2 from VCO-1. Assume a full
-slave discharge at each master wrap. Within each substep predict VCO-2
-without sync for the cross input, advance VCO-1, then split the slave
-waveform area at each master reset and correct its final charge. Complete
-identical periods are evaluated once. Residual feedback error under fast
-simultaneous sync and X-MOD requires a coupled reference simulation.
+slave discharge at each master wrap. The [coupled step](../../src/oscillator/coupled_step.rs)
+predicts the master sweep from a free slave. If it crosses threshold, split
+the slave waveform area at the discharge. For a single reset, integrate
+C30A before and after the edge in order. Feed the revised selector voltage
+back into master pitch once, recompute the reset location and commit the
+final states. For multiple resets, combine repeated periods analytically
+and use a single mean for the shaper. The work stays bounded.
 
 ## Rendering and initial conditions
 
@@ -96,9 +115,8 @@ simultaneous sync and X-MOD requires a coupled reference simulation.
   initialized on first use. Unassigned voices start at MIDI 69. Oscillators
   run while gates close and retain their state on reassignment. Host reset,
   preset changes and all-sound-off reinitialize the engine.
-- Two deterministic noise streams each feed four voices to approximate
-  controller sharing on pp. 11 and 36. White noise is held for one host
-  sample. Physical correlation, spectral shaping and LOW noise remain open.
+- Each [controller noise source](controller_model.md#controller-noise-and-vibrato)
+  drives four voices with the selected feedback bandwidth.
 - Integrate waveform area at four substeps per host sample. Subtract
   5 V from the unipolar audio paths and scale the mix by 1/5. A symmetric
   65-tap Blackman-windowed sinc adds eight host samples of group delay.

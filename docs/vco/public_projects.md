@@ -36,7 +36,9 @@ discusses the key substitution, range and fine control. RF-8 has no
 independently verified firmware trace. The owner's manual establishes
 keyboard independence. It does not resolve the competing frequency estimates.
 
-RF-8 exposes a provisional 2 Hz base. Compare 2.04 Hz and 7.7 Hz at 8′
+RF-8 0.4.0 uses a [nominal 7.87 Hz estimate](controller_model.md#vco-2-low)
+from the revised board and the reported key substitution. The 0.3.0
+default was 2 Hz. Compare 2.04 Hz, 7.7 Hz and the estimate at 8′
 with centered fine, no pitch modulation, no sync and a visible saw. Capture
 at least ten cycles per range on a documented JP-8. Repeat while changing
 notes. Record individual reset intervals and control voltages before

@@ -26,6 +26,7 @@ These rules apply throughout the repository, including generated source, tests, 
 ## Repository housekeeping
 
 - Review disk usage and staged changes at the end of each milestone. Remove obsolete development artifacts after verification and report meaningful space savings.
+- Let Cargo create `target/` on the first build or test so it initializes its cache marker before other tools write there.
 - Keep temporary renders, test installations and build caches in the project-local `target/` directory. Keep reusable tools, unique captures, reference originals and delivered packages outside that directory. Check for an existing local reference before downloading another copy.
 - Inspect the resolved build directory and preview cleanup with `cargo clean --target-dir ./target --dry-run`. When the contents are disposable and no RF-8 build is running, use `cargo clean --target-dir ./target` to reclaim space. Reuse incremental builds during active development.
 - Preserve source, user changes, measurement evidence and delivered versions. Verify duplicates by content before removing them. Avoid broad cleans of ignored files, shared caches or sibling repositories.

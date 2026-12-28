@@ -1,6 +1,6 @@
 //! Module board A1/A2, service drawing 12. The two feedback capacitors
 //! C6A and C23A store charge. TR2A and TR8A are ideal switches here.
-use super::tables::SHAPER;
+use super::tables::{FOLD_PHASE, SHAPER};
 
 pub const CAPACITANCE_FARADS: f64 = 1_000e-12;
 pub const RESET_VOLTS: f64 = 13. * 10_000. / (3_000. + 10_000.);
@@ -28,12 +28,18 @@ impl Tap {
             Self::Noise(volts) => volts * phase,
             Self::SineJunction => {
                 let segments = SHAPER.len() - 1;
-                let position = phase * segments as f64;
+                let (offset, span, base) = if phase < FOLD_PHASE {
+                    (phase, FOLD_PHASE, 0.)
+                } else {
+                    (phase - FOLD_PHASE, 1. - FOLD_PHASE, 1.)
+                };
+                let step = span / (segments / 2) as f64;
+                let position = (base + offset / span) * (segments / 2) as f64;
                 let index = (position as usize).min(segments - 1);
                 let fraction = position - index as f64;
                 let (left, area) = SHAPER[index];
                 let right = SHAPER[index + 1].0;
-                area + fraction * (left + 0.5 * fraction * (right - left)) / segments as f64
+                area + fraction * (left + 0.5 * fraction * (right - left)) * step
             }
         }
     }

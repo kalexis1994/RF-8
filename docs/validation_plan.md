@@ -5,13 +5,13 @@ provide a starting set of independent measurements. These are targets for
 simulation and reference captures. None of the analog readings below has
 been measured on an original instrument in this project.
 
-See the [first VCO experiment](vco/results.md) for the latest simulation results.
+See the [second VCO experiment](vco/refinement_results.md) for the latest simulation results.
 
 ## Circuit targets in dependency order
 
 | Priority | Reference | Observable | Experiment and current gap |
 | --- | --- | --- | --- |
-| 1 | p. 39, KCV | Pitch slope and offset per VCO | Run two-point tuning independently for 16 oscillators. Log cents at all intermediate keys and compare the two DAC profiles. The nominal 14-bit model uses a common slope and intercept. |
+| 1 | p. 39, KCV | Pitch slope and offset per VCO | Run two-point tuning independently for 16 oscillators. Log cents at all intermediate keys and compare the two DAC profiles. The 14-bit model accepts independent fits. Physical inputs and the earlier converter remain open. |
 | 2 | p. 26 §§7–10 | Center pitch and three-octave excursion | Separate zero-depth bias, full envelope depth and cross modulation at panel 5. Use the specified low-frequency sync condition. The nominal model reaches an eightfold ratio at the high plateau. |
 | 3 | p. 26 §11 | 30 µs pulse space at C2 in the prescribed setup | Measure edge times in seconds and check the documented inversion on later units. At 48 kHz this space spans 1.44 samples. Measure fractional edges before decimation. |
 | 4 | p. 27 §12 | 10 V peak-to-peak at TP4 for each oscillator alone | Compare level, DC offset and harmonic ratios across waveforms. Calibrate a common scale before normalizing any captures. |
