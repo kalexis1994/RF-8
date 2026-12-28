@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <linearGradient id="steel">
+    <stop stop-color="#16181b"/><stop offset=".09" stop-color="#838486"/><stop offset=".23" stop-color="#e1e0d7"/>
+    <stop offset=".34" stop-color="#fffef5"/><stop offset=".44" stop-color="#bebeb8"/><stop offset=".59" stop-color="#838281"/>
+    <stop offset=".73" stop-color="#424347"/><stop offset=".85" stop-color="#64656a"/><stop offset="1" stop-color="#222225"/>
+  </linearGradient>
+  <linearGradient id="machined" x2=".8" y2=".6">
+    <stop stop-color="#696968"/><stop offset=".3" stop-color="#e6e3d9"/><stop offset=".54" stop-color="#faf9f2"/>
+    <stop offset=".56" stop-color="#ccc9c0"/><stop offset="1" stop-color="#93928c"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2=".2" y2="1">
+    <stop stop-color="#696a68"/><stop offset=".1" stop-color="#434549"/><stop offset=".3" stop-color="#252629"/>
+    <stop offset=".72" stop-color="#121315"/><stop offset=".92" stop-color="#090a0b"/><stop offset="1" stop-color="#383838"/>
+  </linearGradient>
+  <linearGradient id="track">
+    <stop stop-color="#010203"/><stop offset=".65" stop-color="#08090a"/><stop offset=".8" stop-color="#292b30"/>
+    <stop offset=".94" stop-color="#121317"/><stop offset="1" stop-color="#050607"/>
+  </linearGradient>
+  <linearGradient id="stripe">
+    <stop stop-color="#a09a83"/><stop offset=".12" stop-color="#fffde8"/><stop offset=".75" stop-color="#ebe7d8"/><stop offset="1" stop-color="#b7b3a2"/>
+  </linearGradient>
+  <filter id="cast" x="-65%" y="-70%" width="240%" height="270%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#040508" flood-opacity=".85"/>
+  </filter>
+  <g id="arrow" fill="currentColor"><path d="M0 0l-4 10 3-1v20h2V9l3 1Z"/></g>
+  <g id="graduations" class="ink">
+    <path d="M19 90H73 M19 165H73 M19 240H73" stroke-width="2"/>
+    <path d="M23 105H68 M23 120H68 M23 135H68 M23 150H68 M23 180H68 M23 195H68 M23 210H68 M23 225H68"/>
+  </g>
+  <g id="slot">
+    <rect x="34" y="82" width="13" height="167" rx="6" fill="#797875"/>
+    <rect x="33.5" y="81" width="13" height="167" rx="6" fill="url(#track)" stroke="#121317"/>
+    <path d="M36 89v149" stroke="#131415" stroke-width="1.5"/>
+  </g>
+  <g id="cap" transform="scale(.76 .86)" filter="url(#cast)">
+    <path d="M-26 -8Q-25 -13 -21 -13H21Q25 -13 26 -8L29 10Q29 17 24 17H-24Q-29 17 -29 10Z" fill="#090a0c" stroke="#07080a"/>
+    <path d="M-24 -10L-27 10  -22 15  -19 -8Z" fill="#3c3d3d"/>
+    <path d="M-23 -11Q-22 -15 -17 -15H17Q22 -15 23 -11L25 6Q25 11 21 11H-21Q-25 11 -25 6Z" fill="url(#bevel)" stroke="#141414"/>
+    <path d="M-22 -10Q-22 -14 -17 -14H17Q21 -14 22 -10" stroke="#898985" fill="none"/>
+    <path d="M-24 -1H24L27 6V10L24 2H-24L-27 10V6Z" fill="url(#stripe)"/>
+    <path d="M-23 -2H23" stroke="#fffde9" stroke-width="1.4"/>
+    <path d="M-21 11H21" stroke="#08090b" stroke-width="2"/>
+  </g>
+  <g id="step-slot">
+    <rect x="23" y="86" height="159" width="26" rx="2" fill="#757574"/>
+    <rect x="22" y="85" height="159" width="26" rx="2" fill="#0b0b0e" stroke="#050607" stroke-width="2"/>
+    <path d="M30 87v154" stroke="#16171a" stroke-width="10"/>
+  </g>
+  <g id="ribbed" filter="url(#cast)">
+    <rect x="-14" y="-20" width="28" height="42" rx="3" fill="url(#bevel)" stroke="#090a0b" stroke-width="2"/>
+    <path d="M-12 -15H12M-12 -10H12M-12 -5H12M-12 0H12M-12 5H12M-12 10H12M-12 15H12" stroke="#060709" stroke-width="3"/>
+    <path d="M-12 -14H12M-12 -9H12M-12 -4H12M-12 1H12M-12 6H12M-12 11H12M-12 16H12" stroke="#616263"/>
+  </g>
+  <g id="socket">
+    <rect x="-14" y="-30" width="29" height="62" rx="14" fill="#767773"/>
+    <rect x="-15" y="-31" width="29" height="62" rx="14" fill="url(#track)" stroke="#141516"/>
+    <circle r="12" fill="url(#bevel)" stroke="#030405"/>
+  </g>
+  <g id="toggle">
+    <path d="M-8 1L-9 -24H9L8 1Q0 12 -8 1" fill="url(#steel)" stroke="#202123" stroke-width="1"/>
+    <ellipse cy="-24" rx="9.2" ry="6.5" fill="url(#machined)" stroke="#deded6" stroke-width=".9"/>
+    <ellipse cy="-24" rx="7.1" ry="4.7" fill="none" stroke="#a3a19a" opacity=".45"/>
+  </g>
+</defs>
+</svg>

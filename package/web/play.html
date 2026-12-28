@@ -1,15 +1,37 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RF-8</title>
-  <link rel="stylesheet" href="panel.css" />
-  <header>
-    <h1>RF-8</h1>
-    <b>Polyphonic<br />Synthesizer</b>
-    <div id="status" role="status">Waiting for RackForge</div>
-  </header>
-  <nav aria-label="Factory sounds"></nav>
-  <main></main>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="hardware.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><b>RackForge</b><span>POLYPHONIC SYNTHESIZER</span></div>
+      <div class="vents" aria-hidden="true"></div>
+      <h1 aria-label="RF-8"><svg viewBox="0 0 166 44" aria-hidden="true">
+        <path fill-rule="evenodd" d="M0 43V1H35Q43 1 43 9V17Q43 23 36 24Q43 25 43 31V43H28V30Q28 27 24 27H15V43ZM15 9V19H25Q28 19 28 16V12Q28 9 25 9Z M48 43V1H88V10H63V18H85V27H63V43Z M91 18H115V26H91Z M120 10Q120 1 130 1H155Q165 1 165 10V14Q165 21 159 22Q165 23 165 29V34Q165 43 155 43H130Q120 43 120 34V29Q120 23 126 22Q120 21 120 14ZM135 11V16Q135 18 137 18H148Q150 18 150 16V11Q150 9 148 9H137Q135 9 135 11ZM135 28V33Q135 35 137 35H148Q150 35 150 33V28Q150 26 148 26H137Q135 26 135 28Z"/>
+      </svg></h1>
+    </header>
+    <div id="voice" inert></div>
+    <div id="extended" hidden></div>
+    <footer>
+      <div class="program"><h3>PROGRAM</h3>
+        <rf-program-select hide-number hide-bank fit="0.8"></rf-program-select>
+        <select hidden aria-label="Program"></select>
+      </div>
+      <div class="bezel"><div id="digits" role="img"></div><strong>PATCH NUMBER</strong></div>
+      <div class="address"><h3>PATCH NUMBER &nbsp;11–88</h3><div id="keys"></div></div>
+      <div class="views"><h3>PANEL</h3>
+        <div><button aria-pressed="true" aria-controls="voice">VCF / ENV</button>
+          <button aria-pressed="false" aria-controls="extended">MORE</button></div>
+      </div>
+    </footer>
+    <div class="lip"><i></i><span id="status" role="status">Waiting for RackForge</span><i></i></div>
+  </main>
   <script type="module" src="panel.js"></script>
+</body>
 </html>

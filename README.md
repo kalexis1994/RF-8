@@ -1,14 +1,27 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.22.1 reads states v1 through v15 and writes v15.
+a new Rust implementation. Version 0.23.0 reads states v1 through v15 and writes v15.
 
 ## Play
 
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
-panel addresses 11–88. Pick a row and press a numbered button. Start with
+panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-69 controls across eight sections.
+69 controls across eight schema pages.
+
+The [filter and envelope panel](docs/front_panel_study.md) opens in PLAY.
+Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
+Escape cancels the first digit. The host program selector also supports search.
+Choose **More** to access the other 49 controls, including HPF and hardware
+calibration. **VCF / ENV** returns to the main panel.
+
+Drag the faders vertically, click a slot to jump, or use the arrow keys
+after focusing a control. Press Space on a switch. ENV MOD has a center
+zero to preserve negative RF-8 depths. The VCF keyboard control spans
+0–120% and the VCA LFO selector has four positions. Switches and
+program selection track RackForge updates. The lower row adapts the
+single-timbre engine to one two-digit display.
 
 Turn on the arpeggiator and choose DIN to wait for MIDI Start and Clock.
 On a host that filters realtime
@@ -255,18 +268,25 @@ Make the native linker for your Rust toolchain available on PATH.
 
 ```powershell
 rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.127 --locked
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
+cargo test --locked --examples
+cargo fmt --manifest-path plugin-ui/Cargo.toml --check
+cargo clippy --locked --manifest-path plugin-ui/Cargo.toml --target-dir target --all-targets -- -D warnings
+cargo test --locked --manifest-path plugin-ui/Cargo.toml --target-dir target
+node --test plugin-ui/tests/bridge.mjs
 ./tools/build.ps1
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.22.1.rfplugin
+rackforge-store pack package RF-8-0.23.0.rfplugin
 ```
 
-The build script compiles the Wasm library and places it at
-`package/component.wasm`. The last four commands use RackForge's binaries.
+The build script produces the audio component in `package/component.wasm`
+and the separate [Rust panel](plugin-ui/src/lib.rs) in `package/web/app_bg.wasm`
+with its generated JavaScript loader. Node 22 or later runs the bridge tests. The last four commands use RackForge's binaries.
 Choose an unused destination when packing. No SDK checkout is needed to
 play a built package.
 

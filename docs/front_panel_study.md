@@ -1,7 +1,7 @@
 # RF-8 front panel study
 
-Design proposal for 0.22.1. The [current PLAY surface](../package/web/play.html)
-uses a range input for every control. The [schema](../package/metadata/parameters.json)
+Design references gathered on 0.22.1. The [0.23.0 PLAY surface](../package/web/play.html)
+implements VCF, VCA and both envelopes. More retains the other controls. The [schema](../package/metadata/parameters.json)
 already supplies 69 parameters. The [catalog](../package/metadata/presets.json)
 has 64 factory programs in one bank. The UI can evolve independently of
 the audio processor and state v15.

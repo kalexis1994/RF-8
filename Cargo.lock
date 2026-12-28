@@ -86,7 +86,7 @@ version = "0.1.44"
 
 [[package]]
 name = "rf8"
-version = "0.22.1"
+version = "0.23.0"
 dependencies = [
  "hound",
  "rackforge-plugin-sdk",
