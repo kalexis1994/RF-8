@@ -3,7 +3,7 @@ use crate::Rf8Processor;
 use rackforge_plugin_sdk::{ParameterEvent, Processor};
 
 fn reference_settings() -> Parameters {
-    let mut p = FACTORY_PROGRAMS[0].1;
+    let mut p = PANEL_DEFAULTS;
     p[OUTPUT_NOISE] = 1.;
     p[LINE_LOAD_KOHMS] = 12.;
     p[XLR_LOAD_OHMS] = 24000.;

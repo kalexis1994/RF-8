@@ -5,7 +5,7 @@ use crate::{
 };
 
 fn static_level(position: f32) -> Level {
-    let mut controls = FACTORY_PROGRAMS[0].1;
+    let mut controls = PANEL_DEFAULTS;
     controls[VCA_LEVEL] = position;
     Controller::default().advance(&controls, ControllerRates::new(1. / 48000.), 0.)
 }
@@ -13,7 +13,7 @@ fn static_level(position: f32) -> Level {
 // Service adjustment 18. Inject the 10 Vpp square specified at TP4 to
 // isolate this test from oscillator pitch trims, sync and thermal drift.
 fn service_swing(rate: f32, steep: bool, trim: f64) -> f64 {
-    let mut controls = FACTORY_PROGRAMS[0].1;
+    let mut controls = PANEL_DEFAULTS;
     controls[FILTER_CUTOFF] = 1.;
     controls[HIGHPASS_CUTOFF] = 0.;
     controls[FILTER_SLOPE] = f32::from(steep);
@@ -138,7 +138,7 @@ fn envelope_and_level_control_independent_currents_and_reach_silence() {
 
 #[test]
 fn modulation_increases_at_each_switch_position_and_preserves_silence() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     let rates = ControllerRates::new(1. / 48000.);
     let mut last = 0.;
     for switch in 0..=3 {

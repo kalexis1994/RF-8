@@ -103,33 +103,59 @@ async function refresh() {
   }
   status.textContent = "8 VOICES";
 }
-let catalogKey;
-function updatePrograms({ sounds = [], selected_sound_id }) {
-  const navigation = document.querySelector("nav");
-  const key = JSON.stringify(sounds.map(({ id, name }) => [id, name]));
-  if (key !== catalogKey) {
-    navigation.replaceChildren();
-    sounds.forEach(({ id, name }, index) => {
-      const button = element("button", navigation);
-      element("span", button, String(index + 1).padStart(2, "0"));
-      button.append(name);
-      button.dataset.soundId = id;
-      button.onclick = async () => {
-        try {
-          await request("plugin.select_sound", { sound_id: id });
-          await refresh();
-        } catch (failure) {
-          error(failure);
-        }
-      };
-    });
-    catalogKey = key;
+const navigation = document.querySelector("nav");
+const groupPicker = element("select", navigation);
+groupPicker.setAttribute("aria-label", "Program range");
+let catalogKey, activeSound;
+let programs = [];
+
+function drawGroup() {
+  navigation.replaceChildren(groupPicker);
+  const start = Number(groupPicker.value);
+  for (const { id, name } of programs.slice(start, start + 8)) {
+    const button = element("button", navigation);
+    const number = name.match(/^[1-8][1-8] /)?.[0] ?? "";
+    element("span", button, number.trim());
+    button.append(name.slice(number.length));
+    button.dataset.soundId = id;
+    button.onclick = async () => {
+      try {
+        await request("plugin.select_sound", { sound_id: id });
+        await refresh();
+      } catch (failure) {
+        error(failure);
+      }
+    };
   }
-  for (const button of navigation.children) {
-    button.setAttribute(
-      "aria-pressed",
-      String(button.dataset.soundId === selected_sound_id),
-    );
+  highlightSelection();
+}
+
+function highlightSelection() {
+  for (const button of navigation.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.soundId === activeSound));
+  }
+}
+groupPicker.onchange = drawGroup;
+
+function updatePrograms({ sounds = [], selected_sound_id }) {
+  const key = JSON.stringify(sounds.map(({ id, name }) => [id, name]));
+  const changed = key !== catalogKey;
+  if (changed) {
+    programs = sounds;
+    catalogKey = key;
+    groupPicker.replaceChildren();
+    for (let start = 0; start < programs.length; start += 8) {
+      const first = programs[start].name;
+      const last = programs[Math.min(start + 7, programs.length - 1)].name;
+      element("option", groupPicker, first + "  –  " + last).value = start;
+    }
+    groupPicker.hidden = programs.length <= 8;
+  }
+  if (changed || activeSound !== selected_sound_id) {
+    activeSound = selected_sound_id;
+    const index = programs.findIndex(({ id }) => id === activeSound);
+    if (index >= 0) groupPicker.value = String(index - (index % 8));
+    drawGroup();
   }
 }
 window.addEventListener("message", ({ source, data: message }) => {

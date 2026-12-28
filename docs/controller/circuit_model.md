@@ -25,8 +25,8 @@ mixer, cutoff, envelope and level commands.
 | 14-bit | Two scanned 8-bit controllers | OPH122A, ITS80141 resolution |
 | 12-bit | Same module controllers | OPH122, AM6012 resolution |
 
-Default to Direct so that recalled patches and factory programs retain
-the previous sound. The two scanned modes isolate pitch converter
+The 0.21.0 factory bank selects 14-bit. Earlier states without a
+Control DAC selection load in Direct. The two scanned modes isolate pitch converter
 resolution. They leave the noise board, mixer revision and filter trims
 independently selectable. The early PROM and its tuning routine remain
 unverified.
@@ -50,9 +50,9 @@ three 4051s select the capacitors marked 0.01 µF × 23. Compare the
 The [panel conversion](../../src/module_controller/panel.rs) treats two
 nibbles as one atomic word. The [panel adjustment on p. 25](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=25)
 sets the pot supply to 5 V. The drawing shows a nominal 0–5 V panel
-data range at TP2. Assume a binary ladder with a 5/256 V step. Round
-normalized travel × 255 to get the code. Downstream controls retain
-their endpoint calibration by dividing by the code-255 voltage.
+data range at TP2. Assume a binary ladder with a 5/256 V step. Most routes round
+normalized travel × 255 to get the code. Scale the captured voltage
+relative to the active span of each control. See [evidence and exceptions](hardware_evidence.md).
 No extra quantizer is applied to the resulting continuous voltage.
 
 - Use the [loaded envelope track](../envelopes/circuit_model.md) before
@@ -61,7 +61,7 @@ No extra quantizer is applied to the resulting continuous voltage.
 - Map the 0.05–40 Hz LFO rate in log frequency. Delay is linear in the
   host's seconds. The exact panel encoding still needs verification.
 - Reserve code 128 for zero fine tune. Scale below and above center by
-  128 and 127 codes respectively. The signed depth controls use magnitude
+  123 and 122 codes respectively. The signed depth controls use magnitude
   plus a separate sign. Manual PWM samples pulse width. Other PWM modes
   sample depth and retain RF-8's independent pulse bias.
 - Range, gates and switch data remain separate. The simulation reserves

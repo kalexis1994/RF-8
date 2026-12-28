@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn idle_time_and_reassignment_preserve_oscillator_motion() {
-        let mut parameters = FACTORY_PROGRAMS[0].1;
+        let mut parameters = PANEL_DEFAULTS;
         parameters[PITCH_ENVELOPE_DEPTH] = 0.;
         parameters[PULSE_WIDTH_MODULATION] = 0.;
         let coefficients = VoiceCoefficients::new(&parameters, 48000., &Default::default());

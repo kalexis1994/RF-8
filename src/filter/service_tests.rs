@@ -6,7 +6,7 @@ fn setup(cutoff: f32, tracking: f32, depth: f32) -> FilterFrame {
 }
 
 fn workshop_setup(cutoff: f32, tracking: f32, depth: f32, early: bool) -> FilterFrame {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[VCF_CALIBRATION] = f32::from(early);
     parameters[FILTER_CUTOFF] = cutoff;
     parameters[KEYBOARD_TRACKING] = tracking;
@@ -144,7 +144,7 @@ fn pulse_swing(cutoff: f64, early: bool) -> f64 {
 
 #[test]
 fn lfo_depth_adjustment_twenty_three() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[FILTER_CUTOFF] = 1.;
     parameters[KEYBOARD_TRACKING] = 0.;
     parameters[FILTER_LFO_DEPTH] = 1.;
@@ -165,7 +165,7 @@ fn lfo_depth_adjustment_twenty_three() {
 fn panel_voltage_follows_elapsed_time_and_does_not_slew_audio_modulation() {
     for rate in [8000, 44100, 48000, 96000, 192000, 384000] {
         let mut panel = Panel::default();
-        let mut parameters = FACTORY_PROGRAMS[0].1;
+        let mut parameters = PANEL_DEFAULTS;
         parameters[RESONANCE] = 0.;
         parameters[FILTER_LFO_DEPTH] = 1.;
         let coefficients = FilterCoefficients::new(rate as f32);

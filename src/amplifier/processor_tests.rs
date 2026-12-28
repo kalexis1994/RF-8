@@ -11,7 +11,7 @@ fn chord() -> Vec<MidiEvent> {
 #[test]
 fn previous_programs_recall_full_level_without_tremolo() {
     let mut instrument = Rf8Processor::default();
-    for &(name, values) in FACTORY_PROGRAMS {
+    for (name, values) in legacy_programs::<47>() {
         let mut previous = b"RF8\x05".to_vec();
         for value in &values[..47] {
             previous.extend(value.to_le_bytes());
@@ -39,7 +39,7 @@ fn amplifier_calibration_survives_reassignment_and_silence() {
     let mut processor = Rf8Processor::default();
     processor.set_amplifier_calibration(profiles);
     assert!(processor.prepare(48000., 4096, 0, 1));
-    assert!(processor.load_preset("ember"));
+    assert!(processor.load_preset("jp-36"));
     let mut output = [0.; 4096];
     processor.process(&[], &mut output, &chord(), &[], 4096, 0, 1);
     assert!(output.iter().any(|v| v.abs() > 0.001));

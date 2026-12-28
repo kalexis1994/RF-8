@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn controller_step_retains_phase_and_slews_frequency_and_depth() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_SHAPE] = 2.;
     parameters[LFO_RATE_HZ] = 1.;
     parameters[VIBRATO_DEPTH] = 0.;
@@ -31,7 +31,7 @@ fn controller_step_retains_phase_and_slews_frequency_and_depth() {
 
 #[test]
 fn switching_taps_does_not_stop_or_reset_the_oscillator() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = 40.;
     let rates = Rates::new(&parameters, 44100.);
     let mut reference = Controller::default();

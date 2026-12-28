@@ -50,7 +50,7 @@ fn integrate(state: &mut Voltages, source: f64, hz: f64, step: f64) {
 fn compare(rate: f32, subdivisions: usize) -> (f64, f64) {
     let coefficients = FilterCoefficients::new(rate);
     let circuit = coefficients.circuit;
-    let mut frame = Panel::default().advance(&FACTORY_PROGRAMS[0].1, &coefficients, 0.);
+    let mut frame = Panel::default().advance(&PANEL_DEFAULTS, &coefficients, 0.);
     frame.highpass_hz = 390.;
     frame.resonance = 3.65 / MAXIMUM_RESONANCE;
     let mut reference = [0.; 9];

@@ -62,7 +62,7 @@ fn separate_module_clocks_and_physical_profiles_survive_reset() {
 fn render(hz: f64, mode: f64, split: bool) -> Vec<f32> {
     let mut synth = Rf8Processor::default();
     assert!(synth.prepare(hz, 4096, 0, 1));
-    assert!(synth.load_preset("ember"));
+    assert!(synth.load_preset("jp-36"));
     assert!(synth.set_parameter(CONTROL_PATH as u32, mode));
     let mut output = vec![0.; 4096];
     let notes: Vec<_> = (0..8)

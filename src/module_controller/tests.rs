@@ -2,15 +2,21 @@ use super::*;
 use crate::{OscillatorCalibration, voice::Voice};
 
 #[test]
-fn all_23_routes_round_trip_every_panel_code() {
+fn all_23_routes_round_trip_active_codes_and_canonicalize_dead_zones() {
     for (i, index) in ROUTES.into_iter().enumerate() {
         assert!(!ROUTES[..i].contains(&index));
         for code in 0..=255 {
             let volts = 5. * f64::from(code) / 256.;
             let setting = decode(index, volts, 1.);
+            let clipped = match index {
+                VIBRATO_DEPTH if code <= 13 => 0,
+                PITCH_ENVELOPE_DEPTH if code <= 14 => 0,
+                OSCILLATOR_TWO_CENTS => code.clamp(5, 250),
+                _ => code,
+            };
             assert_eq!(
                 dac_volts(index, setting),
-                volts,
+                f64::from(clipped) * 5. / 256.,
                 "route {index} code {code}"
             );
         }
@@ -79,7 +85,7 @@ fn acquisition_matches_direct_integration_including_the_repeated_pole() {
                     source += dt * (4. - source - 0.5 * dt * dv) / (dac * 1e-6);
                 }
                 cell -= 1.2e-12 / farads;
-                worst = worst.max((path.capture(1.2, 0.8, 4.) - cell).abs());
+                worst = worst.max((path.capture(0, 1.2, 0.8, 4.) - cell).abs());
             }
         }
     }
@@ -91,7 +97,7 @@ fn acquisition_matches_direct_integration_including_the_repeated_pole() {
 fn every_hold_tracks_its_own_address_and_ignores_other_panel_controls() {
     let timing = Default::default();
     let hz = 100000.;
-    let mut p = FACTORY_PROGRAMS[0].1;
+    let mut p = PANEL_DEFAULTS;
     p[CONTROL_PATH] = 1.;
     for i in ROUTES {
         p[i] = 0.;
@@ -132,7 +138,7 @@ fn every_hold_tracks_its_own_address_and_ignores_other_panel_controls() {
 fn kcv_latches_all_sixteen_in_order_with_separate_footage_and_low_mode() {
     let mut voices = [Voice::default(); 8];
     let mut pitch = PitchScanner::default();
-    let mut p = FACTORY_PROGRAMS[0].1;
+    let mut p = PANEL_DEFAULTS;
     p[CONTROL_PATH] = 1.;
     p[OSCILLATOR_ONE_OCTAVE] = 0.;
     p[OSCILLATOR_TWO_SEMITONES] = 0.;
@@ -183,4 +189,55 @@ fn two_point_trim_precedes_both_dac_resolutions() {
         println!("{bits}-bit service example worst {worst:.6} cents");
         assert!(worst < 600. * step);
     }
+}
+
+#[test]
+fn leakage_stays_on_one_pitch_hold_and_recovers_on_its_own_slot() {
+    let mut rates = [0.; 16];
+    rates[8] = 1000.; // Synthetic E1 input current, not a JP-8 measurement.
+    let mut pitch = PitchScanner::new(
+        ScanCalibration::pitch()
+            .with_hold_leakage_pa(&rates)
+            .unwrap(),
+    );
+    let mut voices = [Voice::default(); 8];
+    let mut raw = PANEL_DEFAULTS;
+    raw[CONTROL_PATH] = 1.;
+    raw[OSCILLATOR_TWO_SEMITONES] = 0.;
+    let reference = OscillatorCalibration::default().converter_voltage(69, 0., 14);
+    let mut loss = [0.; 200];
+    for entry in &mut loss {
+        pitch.advance(&mut voices, &raw, 100000.);
+        for (voice, pair) in voices.iter().enumerate() {
+            for (core, voltage) in pair.oscillators.held_pitch.unwrap().into_iter().enumerate() {
+                if 2 * voice + core == 8 {
+                    *entry = reference - voltage;
+                } else {
+                    assert!((reference - voltage).abs() < 1e-12);
+                }
+            }
+        }
+    }
+    let expected = 1e-9 * 1216e-6 / 33e-9;
+    assert!((loss[70] - expected).abs() < 1e-12);
+    assert!(loss[71].abs() < 1e-9);
+    assert!((loss[72] - loss[71] - 1e-9 * 10e-6 / 33e-9).abs() < 1e-12);
+    assert!((loss[198] - loss[71] - expected).abs() < 1e-12);
+    assert!(loss[199].abs() < 1e-9);
+}
+
+#[test]
+fn individual_hold_currents_require_the_matching_bank() {
+    let profile = ScanCalibration::module();
+    for invalid in [&[0.; 17][..], &[f64::NAN; 16], &[10001.; 23]] {
+        assert!(profile.with_hold_leakage_pa(invalid).is_none());
+    }
+    let mut readings = [0.; 23];
+    readings[22] = -500.;
+    let profile = profile.with_hold_leakage_pa(&readings).unwrap();
+    let board = Acquisition::new(profile, 32, 1000., 10e-9);
+    assert!((board.loss_per_second[22] + 0.05).abs() < 1e-12);
+    assert_eq!(board.loss_per_second[21], 0.);
+    let pitch = Acquisition::new(profile, 16, 0., 33e-9);
+    assert_eq!(pitch.loss_per_second, [0.; 23]);
 }

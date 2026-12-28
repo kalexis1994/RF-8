@@ -9,7 +9,7 @@ fn midi(frame: u32, bytes: [u8; 3]) -> MidiEvent {
 #[test]
 fn states_before_delay_keep_their_original_controls() {
     let mut processor = Rf8Processor::default();
-    for &(_, values) in FACTORY_PROGRAMS {
+    for (_, values) in legacy_programs::<52>() {
         let mut state = b"RF8\x07".to_vec();
         for value in &values[..52] {
             state.extend(value.to_le_bytes());
@@ -33,6 +33,7 @@ fn states_before_delay_keep_their_original_controls() {
 #[test]
 fn delay_tracks_the_first_gate_and_sustain_without_restarting_phase() {
     let mut instrument = Rf8Processor::default();
+    instrument.set_parameter(CONTROL_PATH as u32, 0.);
     instrument.set_parameter(LFO_DELAY_SECONDS as u32, 1.);
     let mut block = |bytes| {
         instrument.process(&[], &mut [0.; 480], &[midi(0, bytes)], &[], 480, 0, 1);
@@ -157,7 +158,7 @@ fn board_settings_survive_recall_prepare_and_all_sound_off() {
     let mut processor = Rf8Processor::default();
     processor.set_lfo_calibration(profile);
     assert!(processor.prepare(44100., 128, 0, 1));
-    assert!(processor.load_preset("glass"));
+    assert!(processor.load_preset("jp-31"));
     processor.process(
         &[],
         &mut [0.; 128],

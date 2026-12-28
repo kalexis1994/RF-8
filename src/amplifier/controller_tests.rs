@@ -44,7 +44,7 @@ fn level_steps_track_the_loaded_capacitor_reference() {
         let mut node = high;
         let mut controller = Controller::default();
         let rates = ControllerRates::new(seconds);
-        let mut parameters = FACTORY_PROGRAMS[0].1;
+        let mut parameters = PANEL_DEFAULTS;
         parameters[VCA_LEVEL] = 0.;
         controller.advance(&parameters, rates, 0.);
         let mut worst = 0_f64;

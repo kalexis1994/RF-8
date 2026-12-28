@@ -4,6 +4,8 @@
 mod amplifier_bias;
 #[path = "build_support/emitter.rs"]
 mod emitter;
+#[path = "build_support/factory.rs"]
+mod factory;
 #[path = "build_support/filter_bias.rs"]
 mod filter_bias;
 #[path = "build_support/lfo_tables.rs"]
@@ -27,9 +29,9 @@ fn read_json(path: &str) -> Value {
 fn main() {
     let schema = read_json("package/metadata/parameters.json");
     let catalog = read_json("package/metadata/presets.json");
-    let overrides = read_json("programs/factory.json");
     let parameters = schema["parameters"].as_array().unwrap();
     let programs = catalog["presets"].as_array().unwrap();
+    let overrides = factory::programs(programs);
     let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
     let mut ids = Vec::new();
     for (index, parameter) in parameters.iter().enumerate() {
@@ -39,7 +41,7 @@ fn main() {
         writeln!(source, "pub const {symbol}: usize = {index};").unwrap();
         ids.push(id);
     }
-    for property in ["minimum", "maximum", "step"] {
+    for property in ["minimum", "maximum", "step", "default"] {
         let values: Vec<_> = parameters
             .iter()
             .map(|parameter| parameter["kind"][property].as_f64().unwrap() as f32)
@@ -47,7 +49,11 @@ fn main() {
         writeln!(
             source,
             "pub const {}: Parameters = {values:?};",
-            property.to_ascii_uppercase()
+            if property == "default" {
+                "PANEL_DEFAULTS".to_owned()
+            } else {
+                property.to_ascii_uppercase()
+            }
         )
         .unwrap();
     }

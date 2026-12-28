@@ -98,7 +98,7 @@ fn simulate<const CORRECT: bool>(scene: Scene, path: &PitchPath) -> [f64; 2] {
 
 #[test]
 fn feedback_tracks_reset_inside_the_same_interval() {
-    let mut settings = FACTORY_PROGRAMS[0].1;
+    let mut settings = PANEL_DEFAULTS;
     settings[CROSS_MODULATION] = 0.5;
     for rate in [44100., 48000., 96000.] {
         let path = PitchPath::new(&settings, rate);

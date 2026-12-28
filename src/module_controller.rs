@@ -102,10 +102,10 @@ impl Board {
         let cell = &mut self.held[slot];
         let track = &self.acquisition;
         *cell = track
-            .capture(*cell, self.previous_volts, target)
+            .capture(slot, *cell, self.previous_volts, target)
             .clamp(0., 5.);
         self.previous_volts = target;
-        let average = *cell - 0.5 * track.off_seconds * track.loss_per_second;
+        let average = *cell - 0.5 * track.off_seconds * track.loss_per_second[slot];
         let index = destination(ROUTES[slot], raw);
         let value = decode(index, average, raw[index]);
         if slot < POST_ROUTES.len() {

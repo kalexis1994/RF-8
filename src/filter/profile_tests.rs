@@ -2,7 +2,7 @@ use super::*;
 use crate::parameters::*;
 
 fn controls(early: bool) -> Parameters {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[VCF_CALIBRATION] = f32::from(early);
     parameters[RESONANCE] = 1.;
     parameters[HIGHPASS_CUTOFF] = 0.;

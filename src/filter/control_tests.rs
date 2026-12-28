@@ -52,7 +52,7 @@ fn measured_highpass_corners_follow_the_loaded_controller() {
 
 #[test]
 fn loaded_hpf_settles_faster_than_buffered_resonance_and_returns_to_bypass() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[HIGHPASS_CUTOFF] = 0.;
     let mut panel = Panel::default();
     let coefficients = FilterCoefficients::new(48000.);
@@ -82,7 +82,7 @@ fn measured_controls_replace_nominal_bias_without_double_counting_c45() {
     }
     assert!(base.with_control_curves(highpass, [0.; 9]).is_none());
     let profile = base.with_control_curves(highpass, feedback).unwrap();
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[HIGHPASS_CUTOFF] = 0.5625;
     parameters[RESONANCE] = 0.8125;
     let coefficients = FilterCoefficients::new(48000.);
@@ -106,7 +106,7 @@ fn measured_controls_replace_nominal_bias_without_double_counting_c45() {
 
 #[test]
 fn eight_physical_profiles_are_repeatable_and_centered() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[FILTER_CUTOFF] = 0.4;
     parameters[HIGHPASS_CUTOFF] = 0.5;
     parameters[RESONANCE] = 1.;
@@ -155,7 +155,7 @@ fn eight_physical_profiles_are_repeatable_and_centered() {
 
 #[test]
 fn scanned_hpf_follows_r158_and_c35_into_four_voice_inputs() {
-    let mut settings = FACTORY_PROGRAMS[0].1;
+    let mut settings = PANEL_DEFAULTS;
     settings[CONTROL_PATH] = 1.;
     settings[HIGHPASS_CUTOFF] = 0.;
     let rates = FilterCoefficients::new(48000.);

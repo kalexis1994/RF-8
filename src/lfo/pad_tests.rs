@@ -5,7 +5,7 @@ use rackforge_plugin_sdk::{MidiEvent, Processor};
 #[test]
 fn the_auxiliary_pitch_range_is_independent_of_program_delay() {
     for (profile, up, down) in [(0., 9.8675, -9.8675), (1., 10., -9.)] {
-        let mut parameters = FACTORY_PROGRAMS[0].1;
+        let mut parameters = PANEL_DEFAULTS;
         parameters[PAD_HOLD] = 1.;
         parameters[PAD_PITCH_PROFILE] = profile;
         parameters[LFO_RATE_HZ] = 1.;
@@ -34,7 +34,7 @@ fn the_auxiliary_pitch_range_is_independent_of_program_delay() {
 
 #[test]
 fn c5_rise_and_fast_release_follow_their_separate_resistors() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[PAD_VCO_DEPTH] = 0.;
     parameters[PAD_VCF_DEPTH] = 1.;
     parameters[PAD_RISE_SECONDS] = 1.1;
@@ -66,7 +66,7 @@ fn c5_rise_and_fast_release_follow_their_separate_resistors() {
 #[test]
 fn previous_patches_load_with_an_inactive_pad_and_keep_their_values() {
     let mut instrument = Rf8Processor::default();
-    for &(_, values) in FACTORY_PROGRAMS {
+    for (_, values) in legacy_programs::<53>() {
         let mut previous = b"RF8\x08".to_vec();
         for value in &values[..53] {
             previous.extend(value.to_le_bytes());

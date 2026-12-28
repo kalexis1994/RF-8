@@ -2,11 +2,11 @@ use super::*;
 
 #[test]
 fn converter_loading_changes_both_controller_settling_times() {
-    let rates = Rates::new(&FACTORY_PROGRAMS[0].1, 48000.);
+    let rates = Rates::new(&PANEL_DEFAULTS, 48000.);
     let micros = |step: f64| -1e6 * rates.seconds / (-step).ln_1p();
     assert!((micros(rates.frequency_step) - 248.218).abs() < 0.001);
     assert!((micros(rates.delay_step) - 250.181).abs() < 0.001);
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = 1.;
     let mut controller = Controller::default();
     controller.advance(&parameters, &Rates::new(&parameters, 48000.), 0., 0.);
@@ -27,7 +27,7 @@ fn converter_loading_changes_both_controller_settling_times() {
 #[test]
 fn falling_edge_opens_the_gate_until_base_current_recovers() {
     assert!((oscillator::gate_aperture_seconds() - 447.0134e-6).abs() < 1e-10);
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = 10.;
     for rate in [8000, 44100, 48000, 96000, 384000] {
         let mut controller = Controller::default();
@@ -44,7 +44,7 @@ fn falling_edge_opens_the_gate_until_base_current_recovers() {
 
 #[test]
 fn leakage_and_aperture_apply_only_in_their_respective_intervals() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = 1.;
     let rates = Rates::new(&parameters, 48000.);
     let calibration = LfoCalibration::default()
@@ -71,7 +71,7 @@ fn leakage_and_aperture_apply_only_in_their_respective_intervals() {
 #[test]
 fn tr7_tracks_board_ticks_across_fractional_frame_edges() {
     use crate::controller_noise::{ControllerNoise, NoiseCoefficients};
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = 11.;
     for early in [false, true] {
         let mut reference = None;

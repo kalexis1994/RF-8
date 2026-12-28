@@ -2,7 +2,7 @@ use super::oscillator::{TRIP_VOLTS, saw_volts};
 use super::*;
 
 fn controls(hz: f32, form: f32) -> Parameters {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[LFO_RATE_HZ] = hz;
     parameters[LFO_SHAPE] = form;
     parameters[VIBRATO_DEPTH] = 12.;

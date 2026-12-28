@@ -67,7 +67,7 @@ fn pulse_space_at_middle_c_survives_fractional_edges() {
 
 #[test]
 fn low_range_pulse_drives_three_octaves_at_half_depth() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[OSCILLATOR_TWO_LOW_RANGE] = 1.;
     parameters[OSCILLATOR_TWO_SEMITONES] = 0.;
     parameters[OSCILLATOR_TWO_CENTS] = 0.;
@@ -121,7 +121,7 @@ fn low_range_pulse_drives_three_octaves_at_half_depth() {
 
 #[test]
 fn envelope_polarity_and_destination_route_before_pitch_smoothing() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     let path = PitchPath::new(&parameters, 48000.);
     for destination in 0..=2 {
         parameters[PITCH_MODULATION_TARGET] = destination as f32;
@@ -145,7 +145,7 @@ fn envelope_polarity_and_destination_route_before_pitch_smoothing() {
 #[test]
 fn synchronized_low_pulse_compensates_the_service_range_change() {
     for rate in RATES {
-        let mut settings = FACTORY_PROGRAMS[0].1;
+        let mut settings = PANEL_DEFAULTS;
         settings[MASTER_TUNE_HZ] = 442.;
         settings[OSCILLATOR_TWO_LOW_RANGE] = 1.;
         settings[OSCILLATOR_TWO_SEMITONES] = 0.;

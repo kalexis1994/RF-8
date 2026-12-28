@@ -2,76 +2,524 @@
   "schema_version": 1,
   "banks": [
     {
-      "id": "factory",
-      "name": "RF-8",
+      "id": "jp8",
+      "name": "Jupiter-8 · Patch sheets",
       "order": 0
     }
   ],
   "presets": [
     {
-      "id": "ember",
-      "name": "Ember Brass",
-      "category": "Brass",
-      "bank": "factory",
+      "id": "jp-11",
+      "name": "11 Neg Sync",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 0,
       "tags": [
         "default"
       ]
     },
     {
-      "id": "glass",
-      "name": "Glass Canopy",
-      "category": "Pad",
-      "bank": "factory",
+      "id": "jp-12",
+      "name": "12 Neg Pluck",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 1,
       "tags": []
     },
     {
-      "id": "cobalt",
-      "name": "Cobalt Bass",
-      "category": "Bass",
-      "bank": "factory",
+      "id": "jp-13",
+      "name": "13 Juicy Funk",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 2,
       "tags": []
     },
     {
-      "id": "reed",
-      "name": "Night Reed",
-      "category": "Lead",
-      "bank": "factory",
+      "id": "jp-14",
+      "name": "14 Sync Sweep",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 3,
       "tags": []
     },
     {
-      "id": "alloy",
-      "name": "Alloy Sync",
-      "category": "Lead",
-      "bank": "factory",
+      "id": "jp-15",
+      "name": "15 Cars Sync",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 4,
       "tags": []
     },
     {
-      "id": "rain",
-      "name": "Rain Keys",
-      "category": "Keys",
-      "bank": "factory",
+      "id": "jp-16",
+      "name": "16 Sync Lead",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 5,
       "tags": []
     },
     {
-      "id": "arp-local",
-      "name": "Neon Steps",
-      "category": "Arp",
-      "bank": "factory",
+      "id": "jp-17",
+      "name": "17 Hammer Lead",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 6,
       "tags": []
     },
     {
-      "id": "arp-din",
-      "name": "DIN Steps",
-      "category": "Arp",
-      "bank": "factory",
+      "id": "jp-18",
+      "name": "18 Duke Lead",
+      "category": "Sync",
+      "bank": "jp8",
       "order": 7,
+      "tags": []
+    },
+    {
+      "id": "jp-21",
+      "name": "21 Clav",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 8,
+      "tags": []
+    },
+    {
+      "id": "jp-22",
+      "name": "22 Harpsichord",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 9,
+      "tags": []
+    },
+    {
+      "id": "jp-23",
+      "name": "23 Echo Piano",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 10,
+      "tags": []
+    },
+    {
+      "id": "jp-24",
+      "name": "24 Mellow Rhodes",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 11,
+      "tags": []
+    },
+    {
+      "id": "jp-25",
+      "name": "25 Honky Tonk",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 12,
+      "tags": []
+    },
+    {
+      "id": "jp-26",
+      "name": "26 Xylo",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 13,
+      "tags": []
+    },
+    {
+      "id": "jp-27",
+      "name": "27 Sitar",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 14,
+      "tags": []
+    },
+    {
+      "id": "jp-28",
+      "name": "28 Harp",
+      "category": "Keys",
+      "bank": "jp8",
+      "order": 15,
+      "tags": []
+    },
+    {
+      "id": "jp-31",
+      "name": "31 Lo Strings",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 16,
+      "tags": []
+    },
+    {
+      "id": "jp-32",
+      "name": "32 Mid Strings",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 17,
+      "tags": []
+    },
+    {
+      "id": "jp-33",
+      "name": "33 Hi Strings",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 18,
+      "tags": []
+    },
+    {
+      "id": "jp-34",
+      "name": "34 Mellow Strings",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 19,
+      "tags": []
+    },
+    {
+      "id": "jp-35",
+      "name": "35 Lo Brass",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 20,
+      "tags": []
+    },
+    {
+      "id": "jp-36",
+      "name": "36 Hi Brass",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 21,
+      "tags": []
+    },
+    {
+      "id": "jp-37",
+      "name": "37 S/H Brass",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 22,
+      "tags": []
+    },
+    {
+      "id": "jp-38",
+      "name": "38 Synth Brass",
+      "category": "Orchestral",
+      "bank": "jp8",
+      "order": 23,
+      "tags": []
+    },
+    {
+      "id": "jp-41",
+      "name": "41 Chorus Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 24,
+      "tags": []
+    },
+    {
+      "id": "jp-42",
+      "name": "42 Bell Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 25,
+      "tags": []
+    },
+    {
+      "id": "jp-43",
+      "name": "43 Combo Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 26,
+      "tags": []
+    },
+    {
+      "id": "jp-44",
+      "name": "44 Chiff Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 27,
+      "tags": []
+    },
+    {
+      "id": "jp-45",
+      "name": "45 Pipe Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 28,
+      "tags": []
+    },
+    {
+      "id": "jp-46",
+      "name": "46 Organ Bass Pedals",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 29,
+      "tags": []
+    },
+    {
+      "id": "jp-47",
+      "name": "47 Drawbar Organ",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 30,
+      "tags": []
+    },
+    {
+      "id": "jp-48",
+      "name": "48 Harmonic Percussion",
+      "category": "Organ",
+      "bank": "jp8",
+      "order": 31,
+      "tags": []
+    },
+    {
+      "id": "jp-51",
+      "name": "51 Train Chug",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 32,
+      "tags": []
+    },
+    {
+      "id": "jp-52",
+      "name": "52 Train Horn",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 33,
+      "tags": []
+    },
+    {
+      "id": "jp-53",
+      "name": "53 Jungle Beasts",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 34,
+      "tags": []
+    },
+    {
+      "id": "jp-54",
+      "name": "54 Birds",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 35,
+      "tags": []
+    },
+    {
+      "id": "jp-55",
+      "name": "55 Solo Voice",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 36,
+      "tags": []
+    },
+    {
+      "id": "jp-56",
+      "name": "56 Choir Voices",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 37,
+      "tags": []
+    },
+    {
+      "id": "jp-57",
+      "name": "57 Tomita Chime",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 38,
+      "tags": []
+    },
+    {
+      "id": "jp-58",
+      "name": "58 Gong",
+      "category": "Effects",
+      "bank": "jp8",
+      "order": 39,
+      "tags": []
+    },
+    {
+      "id": "jp-61",
+      "name": "61 Starting Up",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 40,
+      "tags": []
+    },
+    {
+      "id": "jp-62",
+      "name": "62 Poly Rhythms",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 41,
+      "tags": []
+    },
+    {
+      "id": "jp-63",
+      "name": "63 Klingons",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 42,
+      "tags": []
+    },
+    {
+      "id": "jp-64",
+      "name": "64 Music of the Spheres",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 43,
+      "tags": []
+    },
+    {
+      "id": "jp-65",
+      "name": "65 Echo",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 44,
+      "tags": []
+    },
+    {
+      "id": "jp-66",
+      "name": "66 Solar Winds",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 45,
+      "tags": []
+    },
+    {
+      "id": "jp-67",
+      "name": "67 Rhythm & Sync",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 46,
+      "tags": []
+    },
+    {
+      "id": "jp-68",
+      "name": "68 Handclaps",
+      "category": "Motion",
+      "bank": "jp8",
+      "order": 47,
+      "tags": []
+    },
+    {
+      "id": "jp-71",
+      "name": "71 Fat Fifths",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 48,
+      "tags": []
+    },
+    {
+      "id": "jp-72",
+      "name": "72 Fuzzy Fifths",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 49,
+      "tags": []
+    },
+    {
+      "id": "jp-73",
+      "name": "73 Up Fourth",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 50,
+      "tags": []
+    },
+    {
+      "id": "jp-74",
+      "name": "74 Down Fourth",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 51,
+      "tags": []
+    },
+    {
+      "id": "jp-75",
+      "name": "75 Horn Fifth",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 52,
+      "tags": []
+    },
+    {
+      "id": "jp-76",
+      "name": "76 Horn Tritone",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 53,
+      "tags": []
+    },
+    {
+      "id": "jp-77",
+      "name": "77 Mellow Blip",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 54,
+      "tags": []
+    },
+    {
+      "id": "jp-78",
+      "name": "78 Hard Blip",
+      "category": "Intervals",
+      "bank": "jp8",
+      "order": 55,
+      "tags": []
+    },
+    {
+      "id": "jp-81",
+      "name": "81 Clarinet",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 56,
+      "tags": []
+    },
+    {
+      "id": "jp-82",
+      "name": "82 Flute",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 57,
+      "tags": []
+    },
+    {
+      "id": "jp-83",
+      "name": "83 Whistle",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 58,
+      "tags": []
+    },
+    {
+      "id": "jp-84",
+      "name": "84 Cello",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 59,
+      "tags": []
+    },
+    {
+      "id": "jp-85",
+      "name": "85 Violin",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 60,
+      "tags": []
+    },
+    {
+      "id": "jp-86",
+      "name": "86 Chime",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 61,
+      "tags": []
+    },
+    {
+      "id": "jp-87",
+      "name": "87 Upright Bass",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 62,
+      "tags": []
+    },
+    {
+      "id": "jp-88",
+      "name": "88 Harmonica",
+      "category": "Acoustic",
+      "bank": "jp8",
+      "order": 63,
       "tags": []
     }
   ]

@@ -1,21 +1,24 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.20.0 reads states v1 through v15 and writes v15.
-Compatibility with the earlier synth's saved programs is unknown.
+a new Rust implementation. Version 0.21.0 reads states v1 through v15 and writes v15.
 
 ## Play
 
-Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 69 controls across eight sections.
-**DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
+The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
+panel addresses 11–88. Pick a row and press a numbered button. Start with
+**11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
+69 controls across eight sections.
+
+Turn on the arpeggiator and choose DIN to wait for MIDI Start and Clock.
+On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
 holds non-arpeggiated notes and pitch bend spans roughly two semitones either way.
 
 Each voice mixes two oscillators before a high-pass and a resonant four-stage
 filter with selectable outputs. Envelope II drives amplitude. The filter
-can follow either envelope. All eight factory sounds were designed for RF-8.
+can follow either envelope.
 
 ## Module controllers and pitch DAC
 
@@ -27,17 +30,18 @@ the held voltages with **Direct**, the 0.19.0 path. A note can start
 before its pitch slot updates. The scanned HPF also uses a revised
 load and may remove more bass at the same setting.
 
-State v15 appends Control DAC at index 68. Factory patches and earlier
-states start in Direct. Patch memory keeps the original slider values.
+State v15 appends Control DAC at index 68. The new bank selects the
+14-bit interface. States before v15 start in Direct. Patch memory keeps the original slider values.
 Scan timings and the switch resistance are estimates. Native calibration
-can replace these estimates and supply measured converter weights.
+can replace these estimates and supply converter weights and individual hold currents.
+See [hardware evidence](docs/controller/hardware_evidence.md).
 
 [Controller circuits and assumptions](docs/controller/circuit_model.md) ·
 [Tests and bench plan](docs/controller/results.md)
 
 ## Oscillator model
 
-Try **Alloy Sync** for VCO-1 resetting VCO-2. For slow cross modulation,
+Try **14 Sync Sweep** for VCO-1 resetting VCO-2. For slow cross modulation,
 select VCO-2 Low, set its range and fine controls to zero, disable sync,
 select Pulse and listen to VCO-1 while raising Cross Modulation. The LOW
 base defaults to an estimated 7.87 Hz at 8′ and A440. Vibrato now reaches
@@ -118,7 +122,7 @@ The high-pass slider opens fully at zero. The
 resonance loop always listens to pole four. Changing slope switches the
 listening point between poles two and four without clearing the filter.
 
-For a comparison, load **Cobalt**, set filter envelope depth, LFO depth and key follow to zero,
+For a comparison, load **36 Hi Brass**, set filter envelope depth, LFO depth and key follow to zero,
 raise resonance and sweep cutoff slowly on a sustained note. Switch between
 the two calibrations and slopes. At full panel resonance a sharp edge rings and dies away.
 The service oscillation trim is available to the Rust test harness.
@@ -136,7 +140,7 @@ drives all eight voices in Whole mode. The random tap samples the upper
 controller noise even while a different waveform is selected. On the Late board,
 the VCO-2 range changes that noise source.
 
-Try **Reed** with a 5 Hz sine, 0.3 semitones of vibrato and **LFO Delay (s)**
+Try **81 Clarinet** with a 5 Hz sine, 0.3 semitones of vibrato and **LFO Delay (s)**
 at 1. Hold a chord and add a note. Modulation begins near one second and
 grows with the same phase across the chord. Release all keys and the
 sustain pedal before starting a new delayed phrase. A delay of zero
@@ -155,7 +159,7 @@ Press CC80 (64–127) for momentary modulation, or enable **Pad Hold** on
 the **LFO Pad** page. Return CC80 below 64 and turn off Pad Hold to release.
 Both use the same rise circuit. CC1 keeps its previous vibrato behavior.
 
-Try **Cobalt**, square LFO at 3 Hz, **LFO Delay** at 4 s, **VCO Depth**
+Try **36 Hi Brass**, square LFO at 3 Hz, **LFO Delay** at 4 s, **VCO Depth**
 at 0.1 and **VCF Depth** at 0.15. Hold a note and use the pad. Its
 modulation starts independently of the programmed delay and goes to both
 oscillators and the filter. The two depths can each be set to zero.
@@ -174,7 +178,7 @@ Each of the eight voices has two IR3R01 models. **Polarity** reverses
 Env I at the pitch, PWM and filter inputs. The filter can also take Env II.
 Env II always controls the amplifier. Each **Key Follow** switch shortens
 attack, decay and release as you move up the keyboard. Try holding a chord
-on **Glass Canopy** and switching Env II tracking on and off.
+on **31 Lo Strings** and switching Env II tracking on and off.
 
 Older patches open with normal polarity and tracking off. The new slider
 law, attack curvature and retained charge on voice reuse change the sound
@@ -249,9 +253,9 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 ./tools/build.ps1
 rackforge-core inspect package
-rackforge-core smoke package --preset ember
-rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.20.0.rfplugin
+rackforge-core smoke package --preset jp-35
+rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
+rackforge-store pack package RF-8-0.21.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -274,9 +278,9 @@ play a built package.
 - [Audio output](src/output_stage.rs) sums the two four-voice groups,
   drives the loaded connectors and decimates the selected monitor.
 - [Parameter metadata](package/metadata/parameters.json) defines parameter
-  IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
-  use those IDs. [The Rust build script](build.rs) validates them against the
-  preset catalog and emits constants in Cargo's build directory.
+  IDs, indices, ranges and defaults. [Panel positions](programs/factory.csv)
+  feed a [Rust translator](build_support/factory.rs). The [build script](build.rs)
+  checks the program order, identifiers and ranges before emitting constants.
 - [Panel](package/web/play.html) uses the host's program list and parameter
   schema. Browser code only handles presentation and the RackForge UI protocol.
 
@@ -290,7 +294,8 @@ unpacked package path and run
 Some host revisions lack the required clock routing API.
 
 The engine is a single-timbre behavioral prototype. Analog transfer
-curves need hardware validation. Dual and Split operation, tape format
-and the original JP-8 factory bank remain outside its scope.
+curves need hardware validation. Dual and Split operation and live
+cassette import remain outside its scope. The offline cassette inspector
+supports one documented transfer format.
 See [research sources](docs/reference_library.md), [circuit analysis](docs/circuit_analysis.md)
 and [validation plan](docs/validation_plan.md).

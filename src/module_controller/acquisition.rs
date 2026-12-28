@@ -7,7 +7,9 @@ pub struct ScanCalibration {
     aperture_seconds: f64,
     switch_ohms: f64,
     settling_seconds: f64,
-    leakage_amps: f64,
+    common_leakage_amps: f64,
+    hold_leakage_amps: [f64; 23],
+    measured_holds: usize,
     release_coulombs: f64,
 }
 
@@ -36,9 +38,27 @@ impl ScanCalibration {
             aperture_seconds: aperture_us * 1e-6,
             switch_ohms,
             settling_seconds: settling_us * 1e-6,
-            leakage_amps: leakage_pa * 1e-12,
+            common_leakage_amps: leakage_pa * 1e-12,
+            hold_leakage_amps: [0.; 23],
+            measured_holds: 0,
             release_coulombs: release_pc * 1e-12,
         })
+    }
+
+    /// Replace the common current for a matching bank only. Use A1, A2
+    /// through H2 for pitch, or the 23 populated module addresses in order.
+    pub fn with_hold_leakage_pa(mut self, readings: &[f64]) -> Option<Self> {
+        if !matches!(readings.len(), 16 | 23) {
+            return None;
+        }
+        for (amps, pa) in self.hold_leakage_amps.iter_mut().zip(readings) {
+            if !(-10000.0..=10000.).contains(pa) {
+                return None;
+            }
+            *amps = pa * 1e-12;
+        }
+        self.measured_holds = readings.len();
+        Some(self)
     }
 
     /// Supply TP2 or interface readings at zero and each single-bit code.
@@ -66,7 +86,7 @@ pub(super) struct Acquisition {
     retained: f64,
     previous_weight: f64,
     injection_volts: f64,
-    pub loss_per_second: f64,
+    pub loss_per_second: [f64; 23],
     pub off_seconds: f64,
 }
 
@@ -89,13 +109,17 @@ impl Acquisition {
             retained,
             previous_weight: (-blank / dac).exp() * tail,
             injection_volts: profile.release_coulombs / farads,
-            loss_per_second: profile.leakage_amps / farads,
+            loss_per_second: if matches!((slots, profile.measured_holds), (16, 16) | (32, 23)) {
+                profile.hold_leakage_amps.map(|amps| amps / farads)
+            } else {
+                [profile.common_leakage_amps / farads; 23]
+            },
             off_seconds: profile.slot_seconds * slots as f64 - track,
         }
     }
 
-    pub fn capture(&self, held: f64, previous: f64, target: f64) -> f64 {
-        let start = held - self.loss_per_second * self.off_seconds;
+    pub fn capture(&self, channel: usize, held: f64, previous: f64, target: f64) -> f64 {
+        let start = held - self.loss_per_second[channel] * self.off_seconds;
         target
             + self.retained * (start - target)
             + self.previous_weight * (previous - target)

@@ -43,11 +43,23 @@ nav {
   gap: 5px;
   padding: 16px 0;
 }
+nav select {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 6px;
+  font: 600 12px system-ui;
+  background: #202730;
+  color: #f2eee9;
+  border: 1px solid #485460;
+  border-radius: 3px;
+}
 button {
   font: 600 12px system-ui;
   border: 0;
   border-radius: 3px;
   background: #303842;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 8px 4px;
   box-shadow: 0 3px #090c10;
   cursor: pointer;

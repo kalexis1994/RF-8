@@ -142,7 +142,7 @@ fn independent_bench_profiles_set_each_cores_rising_current() {
         second_tap: Tap::Ramp,
         synchronized: false,
     };
-    let mut settings = FACTORY_PROGRAMS[0].1;
+    let mut settings = PANEL_DEFAULTS;
     settings[MASTER_TUNE_HZ] = 440.;
     settings[CROSS_MODULATION] = 0.;
     for override_us in [0., 0.9] {

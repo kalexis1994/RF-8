@@ -71,8 +71,8 @@ fn measured_control_sweeps_belong_to_the_two_physical_boards() {
     let mut processor = Rf8Processor::default();
     processor.set_amplifier_controllers([upper, lower]);
     assert!(processor.prepare(48000., 1024, 0, 1));
-    assert!(processor.load_preset("ember"));
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    assert!(processor.load_preset("jp-36"));
+    let mut parameters = PANEL_DEFAULTS;
     parameters[VCA_LEVEL] = 0.5625;
     let [first, second] = processor
         .performance
@@ -91,7 +91,7 @@ fn measured_control_sweeps_belong_to_the_two_physical_boards() {
 
 #[test]
 fn uncertain_input_shunt_changes_depth_without_changing_off_gain() {
-    let mut controls = FACTORY_PROGRAMS[0].1;
+    let mut controls = PANEL_DEFAULTS;
     let rates = ControllerRates::new(1. / 48000.);
     let mut previous = [0.; 3];
     let mut baseline = None;

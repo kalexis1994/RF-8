@@ -80,7 +80,7 @@ fn eight_voices_and_sustain() {
 #[test]
 fn midi_clock_matches_cc119() {
     let mut processor = Rf8Processor::default();
-    processor.load_preset("arp-din");
+    processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 1.);
     let mut events = vec![
         midi_event(13, [0x90, 60, 100]),
         midi_event(31, [0x90, 67, 100]),
@@ -128,7 +128,7 @@ fn automation_applies_at_sample_offset() {
 #[test]
 fn arp_preserves_performance_order_and_release() {
     let mut processor = Rf8Processor::default();
-    processor.load_preset("arp-din");
+    processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 1.);
     processor.set_parameter(ARP_CLOCK as u32, 1.);
     let mut events = vec![
         midi_event(0, [0x90, 67, 127]),
@@ -166,7 +166,7 @@ fn arp_preserves_performance_order_and_release() {
 #[test]
 fn clock_events_keep_their_offsets_across_host_blocks() {
     let mut processor = Rf8Processor::default();
-    assert!(processor.load_preset("arp-din"));
+    assert!(processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 1.));
     let events = [
         midi_event(0, [0x90, 60, 100]),
         midi_event(127, [0xfa, 0, 0]),
@@ -208,7 +208,7 @@ fn extreme_controls_remain_finite_at_low_sample_rates() {
 #[test]
 fn legacy_state_restores_existing_controls_and_defaults_new_ones() {
     let mut processor = Rf8Processor::default();
-    let defaults = FACTORY_PROGRAMS[0].1;
+    let defaults = PANEL_DEFAULTS;
     for &(_, values) in FACTORY_PROGRAMS {
         let mut legacy = b"RF8\x01".to_vec();
         for value in &values[..36] {
@@ -237,12 +237,12 @@ fn calibration_follows_physical_voices_across_host_resets_and_reassignment() {
     });
     processor.set_oscillator_calibration(profiles);
     processor.prepare(48000., 4096, 0, 1);
-    assert!(processor.load_preset("reed"));
+    assert!(processor.load_preset("jp-81"));
     let notes: Vec<_> = (48..60)
         .map(|key| midi_event(0, [0x90, key, 100]))
         .collect();
     let mut nominal = Rf8Processor::default();
-    assert!(nominal.load_preset("reed"));
+    assert!(nominal.load_preset("jp-81"));
     let received = render(&mut processor, &notes);
     assert_ne!(received, render(&mut nominal, &notes));
     render(&mut processor, &[midi_event(0, [0xb0, 120, 0])]);
@@ -260,7 +260,7 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
     for value in &processor.parameters[..42] {
         bytes.extend(value.to_le_bytes());
     }
-    assert!(processor.load_preset("ember"));
+    assert!(processor.load_preset("jp-36"));
     assert!(processor.load_state(&bytes));
     assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
     assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
@@ -272,7 +272,7 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
 #[test]
 fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     let mut first = Rf8Processor::default();
-    assert!(first.load_preset("alloy"));
+    assert!(first.load_preset("jp-14"));
     for (index, value) in [
         (THERMAL_RISE_CELSIUS, 10.),
         (TUNING_SPREAD_CENTS, 3.),
@@ -311,7 +311,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     );
     assert_eq!(expected, actual);
     let mut neutral = Rf8Processor::default();
-    assert!(neutral.load_preset("alloy"));
+    assert!(neutral.load_preset("jp-14"));
     assert_ne!(actual.as_slice(), render(&mut neutral, &notes));
 }
 
@@ -329,12 +329,12 @@ fn filter_profiles_follow_physical_voices_across_resets() {
     });
     instrument.set_filter_calibration(profiles);
     assert!(instrument.prepare(48000., 4096, 0, 1));
-    assert!(instrument.load_preset("alloy"));
+    assert!(instrument.load_preset("jp-14"));
     let events: Vec<_> = (54..66)
         .map(|key| midi_event(0, [0x90, key, 110]))
         .collect();
     let mut nominal = Rf8Processor::default();
-    assert!(nominal.load_preset("alloy"));
+    assert!(nominal.load_preset("jp-14"));
     assert_ne!(
         render(&mut instrument, &events),
         render(&mut nominal, &events)
@@ -349,6 +349,8 @@ fn filter_profiles_follow_physical_voices_across_resets() {
 fn previous_filter_states_restore_late_calibration_and_early_recall_is_exact() {
     let mut instrument = Rf8Processor::default();
     let note = [midi_event(0, [0x90, 53, 112])];
+    instrument.parameters = PANEL_DEFAULTS;
+    instrument.reset();
     let mut previous = b"RF8\x03".to_vec();
     for value in &instrument.parameters[..45] {
         previous.extend(value.to_le_bytes());
@@ -374,4 +376,42 @@ fn previous_filter_states_restore_late_calibration_and_early_recall_is_exact() {
     assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
     previous[3] = 4;
     assert!(!instrument.load_state(&previous));
+}
+
+#[test]
+fn factory_bank_keeps_panel_numbers_and_interval_programs() {
+    assert_eq!(FACTORY_PROGRAMS.len(), 64);
+    for (index, &(name, settings)) in FACTORY_PROGRAMS.iter().enumerate() {
+        assert_eq!(name, format!("jp-{}{}", index / 8 + 1, index % 8 + 1));
+        assert_eq!(settings[CONTROL_PATH], 1.);
+        assert_eq!(settings[ARPEGGIATOR_ENABLED], 0.);
+        assert!(
+            FACTORY_PROGRAMS[..index]
+                .iter()
+                .all(|(_, values)| *values != settings)
+        );
+    }
+    let mut synth = Rf8Processor::default();
+    assert_eq!(synth.parameters, FACTORY_PROGRAMS[0].1);
+    assert_eq!(synth.parameters[OSCILLATOR_SYNC], 1.);
+    assert_eq!(synth.parameters[ENVELOPE_ONE_POLARITY], 1.);
+    assert!(synth.load_preset("jp-31"));
+    assert_eq!(synth.parameters[OSCILLATOR_ONE_OCTAVE], -1.);
+    assert_eq!(synth.parameters[OSCILLATOR_TWO_SEMITONES], -12.);
+    for (id, interval) in [
+        ("jp-71", 7.),
+        ("jp-72", 7.),
+        ("jp-73", 5.),
+        ("jp-74", -5.),
+        ("jp-75", 7.),
+    ] {
+        assert!(synth.load_preset(id));
+        let params = synth.parameters;
+        assert_eq!(
+            params[OSCILLATOR_TWO_SEMITONES] - 12. * params[OSCILLATOR_ONE_OCTAVE],
+            interval
+        );
+    }
+    assert!(!synth.load_preset("jp-19"));
+    assert!(!synth.load_preset("jp-89"));
 }

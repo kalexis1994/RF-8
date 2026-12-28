@@ -69,7 +69,8 @@ impl PitchScanner {
             self.volts =
                 std::array::from_fn(|i| command(&voices[i / 2], i % 2, raw, mode, &self.profile));
             self.previous = self.volts[15];
-            self.age = [0.; 16];
+            // Seed at the end of H2, one slot before A1 refreshes.
+            self.age = std::array::from_fn(|i| (15 - i) as f64 * self.acquisition.slot_seconds);
         }
         if mode == 0 {
             return;
@@ -83,7 +84,7 @@ impl PitchScanner {
             let target = command(&voices[i / 2], i % 2, raw, mode, &self.profile);
             self.volts[i] = self
                 .acquisition
-                .capture(self.volts[i], self.previous, target);
+                .capture(i, self.volts[i], self.previous, target);
             self.previous = target;
             self.age[i] = self.clock.remainder().max(0.);
         }
@@ -92,7 +93,7 @@ impl PitchScanner {
             pair.held_pitch = Some(std::array::from_fn(|core| {
                 let i = slot * 2 + core;
                 let loss = self.age[i].min(self.acquisition.off_seconds)
-                    * self.acquisition.loss_per_second;
+                    * self.acquisition.loss_per_second[i];
                 pair.calibration[core].effective_pitch(self.volts[i] - loss)
             }));
         }

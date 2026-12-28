@@ -2,7 +2,7 @@ use super::*;
 use std::f64::consts::TAU;
 
 fn settings() -> Parameters {
-    let mut p = FACTORY_PROGRAMS[0].1;
+    let mut p = PANEL_DEFAULTS;
     p[OUTPUT_LEVEL] = 1.;
     p
 }

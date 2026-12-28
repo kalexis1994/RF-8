@@ -133,7 +133,7 @@ fn calibration_is_independent_of_patches_and_rejects_invalid_data() {
     let mut synth = Rf8Processor::default();
     synth.set_noise_calibration(profiles);
     assert!(synth.prepare(44100., 128, 0, 1));
-    assert!(synth.load_preset("ember"));
+    assert!(synth.load_preset("jp-36"));
     synth.reset();
     assert_eq!(
         synth
@@ -148,7 +148,7 @@ fn calibration_is_independent_of_patches_and_rejects_invalid_data() {
 #[test]
 fn previous_programs_use_the_revised_board_and_invalid_states_are_atomic() {
     let mut synth = Rf8Processor::default();
-    for &(_, parameters) in FACTORY_PROGRAMS {
+    for (_, parameters) in legacy_programs::<58>() {
         let mut previous = b"RF8\x09".to_vec();
         for value in &parameters[..58] {
             previous.extend(value.to_le_bytes());

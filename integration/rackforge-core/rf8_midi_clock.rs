@@ -1,6 +1,6 @@
 //! Replay native MIDI Clock through a Rack and compare it to the JP-8's divided
 //! gate at the same sample offsets. Set RF8_CLOCK_PACKAGE to an unpacked RF-8
-//! 0.1.37 or later and run this test with --ignored.
+//! 0.21.0 or later and run this test with --ignored.
 #![cfg(not(target_arch = "wasm32"))]
 
 use rackforge_core::parallel_render::{RenderPool, RenderTelemetry};
@@ -86,7 +86,14 @@ fn rf8_din_clock_matches_divided_gates_through_the_host() {
     let loaded = unsafe { LoadedPlugin::load(&package, None, &BTreeMap::new(), None) }.unwrap();
     let mut instance = loaded.create_instance().unwrap();
     instance.activate(48_000.0, BLOCK, 0, 2).unwrap();
-    instance.load_preset("arp-din").unwrap();
+    instance.load_preset("jp-36").unwrap();
+    let arpeggiator = loaded
+        .parameters()
+        .parameters
+        .iter()
+        .find(|p| p.id == "arpeggiator-enabled")
+        .unwrap();
+    instance.set_parameter(arpeggiator.index, 1.0).unwrap();
     let din = instance.save_state().unwrap();
     let clock = loaded
         .parameters()

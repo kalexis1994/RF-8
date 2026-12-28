@@ -1,7 +1,7 @@
 use super::*;
 
 fn settings(rise: f32, spread: f32, seconds: f64) -> ThermalCoefficients {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[THERMAL_RISE_CELSIUS] = rise;
     parameters[TUNING_SPREAD_CENTS] = spread;
     ThermalCoefficients::new(&parameters, seconds)

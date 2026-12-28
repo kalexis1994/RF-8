@@ -4,7 +4,7 @@ use super::*;
 use std::f64::consts::TAU;
 
 fn peak_volts(hz: usize, rate: usize) -> [f64; 4] {
-    let mut p = FACTORY_PROGRAMS[0].1;
+    let mut p = PANEL_DEFAULTS;
     p[OUTPUT_LEVEL] = 1.;
     let circuit = Circuit::new(&p, rate as f32);
     let mut board = Board::default();

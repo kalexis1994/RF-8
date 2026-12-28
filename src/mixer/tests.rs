@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn settings(position: f32, board: f32, waveform: f32) -> Parameters {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[MIXER_BOARD] = board;
     parameters[OSCILLATOR_MIX] = position;
     parameters[OSCILLATOR_ONE_WAVEFORM] = waveform;

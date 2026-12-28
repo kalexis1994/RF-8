@@ -6,7 +6,7 @@ fn near(actual: f64, expected: f64) {
 }
 
 fn shape(rate: f32, position: f32) -> Shape {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     for index in [
         ENVELOPE_ONE_ATTACK,
         ENVELOPE_ONE_DECAY,
@@ -108,7 +108,7 @@ fn panel_loading_and_calibration_preserve_the_measured_anchors() {
 
 #[test]
 fn sustain_filter_operates_before_the_decay_target_and_ignores_timing_switches() {
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[ENVELOPE_TWO_SUSTAIN] = 0.;
     let mut controller = Controller::default();
     let rates = |p: &Parameters| ControllerRates::new(p, 48000., &Default::default());

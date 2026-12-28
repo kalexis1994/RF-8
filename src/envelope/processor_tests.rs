@@ -5,7 +5,7 @@ use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor};
 #[test]
 fn version_six_preserves_every_value_and_defaults_all_three_switches() {
     let mut processor = Rf8Processor::default();
-    for &(_, values) in FACTORY_PROGRAMS {
+    for (_, values) in legacy_programs::<49>() {
         let mut saved = b"RF8\x06".to_vec();
         for value in &values[..49] {
             saved.extend(value.to_le_bytes());
@@ -31,7 +31,7 @@ fn version_six_preserves_every_value_and_defaults_all_three_switches() {
 fn early_release_and_voice_steal_resume_at_the_actual_capacitor_voltage() {
     let mut voice = Voice::default();
     let shape = Controller::default().advance(&ControllerRates::new(
-        &FACTORY_PROGRAMS[0].1,
+        &PANEL_DEFAULTS,
         48000.,
         &Default::default(),
     ))[0];
@@ -92,7 +92,7 @@ fn physical_profiles_and_time_curves_survive_reset_recall_and_reassignment() {
     let fixed = EnvelopeTiming::from_seconds([1.; 5], [1.; 5], [1.; 5]).unwrap();
     processor.set_envelope_timing([fixed; 2]);
     assert!(processor.prepare(48000., 4096, 0, 1));
-    assert!(processor.load_preset("ember"));
+    assert!(processor.load_preset("jp-36"));
     let notes: Vec<_> = (48..59).map(|key| note(0, key, 144)).collect();
     processor.process(&[], &mut [0.; 480], &notes, &[], 480, 0, 1);
     for (voice, expected) in processor.performance.voices.iter().zip(profiles) {

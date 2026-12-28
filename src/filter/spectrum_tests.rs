@@ -11,7 +11,7 @@ const INTERNAL_HZ: f64 = RATE_HZ * crate::oscillator::SUBSTEPS as f64;
 // Sub-millivolt excitation keeps the OTA pairs in their small-signal range.
 fn impulse_response(early: bool, four_pole: bool, resonance: f32) -> (f64, Vec<f64>) {
     let coefficients = FilterCoefficients::new(RATE_HZ as f32);
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     parameters[VCF_CALIBRATION] = f32::from(early);
     parameters[FILTER_CUTOFF] = 1.;
     parameters[HIGHPASS_CUTOFF] = 0.;

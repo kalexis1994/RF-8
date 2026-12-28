@@ -62,7 +62,7 @@ fn spectrum(peak: f64, rate: usize, offset_uv: f64) -> [f64; 9] {
         ..Amplifier::default()
     };
     let dt = 1. / rate as f64;
-    let level = Controller::default().advance(&FACTORY_PROGRAMS[0].1, ControllerRates::new(dt), 0.);
+    let level = Controller::default().advance(&PANEL_DEFAULTS, ControllerRates::new(dt), 0.);
     let rates = OutputRates::new(dt / SUBSTEPS as f64);
     let period = rate / 1000;
     let angle = TAU / (period * SUBSTEPS) as f64;
@@ -124,7 +124,7 @@ fn ic28_compresses_and_generates_odd_harmonics_with_balanced_inputs() {
 #[test]
 fn c97_limits_edges_and_level_automation_settles_at_zero() {
     for rate in [8000, 48000, 96000, 384000] {
-        let mut controls = FACTORY_PROGRAMS[0].1;
+        let mut controls = PANEL_DEFAULTS;
         controls[VCA_LFO_MODULATION] = 3.;
         let mut controller = Controller::default();
         let rates = ControllerRates::new(1. / rate as f64);

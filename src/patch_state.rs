@@ -35,7 +35,7 @@ pub fn decode(data: &[u8]) -> Option<Parameters> {
     if data.len() != 4 + count * 4 {
         return None;
     }
-    let mut parameters = FACTORY_PROGRAMS[0].1;
+    let mut parameters = PANEL_DEFAULTS;
     for (index, source) in data[4..].as_chunks::<4>().0.iter().enumerate() {
         let value = f32::from_le_bytes(*source);
         if !(MINIMUM[index]..=MAXIMUM[index]).contains(&value)

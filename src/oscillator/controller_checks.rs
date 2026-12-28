@@ -10,7 +10,7 @@ const STILL: Modulation = Modulation {
 
 #[test]
 fn low_range_follows_the_controller_instead_of_the_played_key() {
-    let mut settings = FACTORY_PROGRAMS[0].1;
+    let mut settings = PANEL_DEFAULTS;
     settings[OSCILLATOR_TWO_LOW_RANGE] = 1.;
     settings[OSCILLATOR_TWO_CENTS] = 0.;
     for range in [-12., 0., 12., 24.] {
@@ -43,7 +43,7 @@ fn low_range_follows_the_controller_instead_of_the_played_key() {
 
 #[test]
 fn shaper_swing_and_dc_at_low_frequency() {
-    let path = PitchPath::new(&FACTORY_PROGRAMS[0].1, 48000.);
+    let path = PitchPath::new(&PANEL_DEFAULTS, 48000.);
     let mut sine = waveform_conversion::SineStage::default();
     let mut triangle = waveform_conversion::TriangleStage::default();
     let mut core = Integrator::default();
@@ -87,7 +87,7 @@ fn shaper_feedback_preserves_charge_and_area_across_subdivision() {
 
 #[test]
 fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
-    let mut settings = FACTORY_PROGRAMS[0].1;
+    let mut settings = PANEL_DEFAULTS;
     settings[OSCILLATOR_TWO_WAVEFORM] = 3.;
     settings[CROSS_MODULATION] = 1.;
     let path = PitchPath::new(&settings, 48000.);

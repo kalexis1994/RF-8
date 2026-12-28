@@ -5,7 +5,7 @@ use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor};
 #[test]
 fn previous_patches_keep_balance_and_recall_the_revised_mixer() {
     let mut instrument = Rf8Processor::default();
-    for &(_, values) in FACTORY_PROGRAMS {
+    for (_, values) in legacy_programs::<60>() {
         let mut previous = b"RF8\x0b".to_vec();
         for value in &values[..60] {
             previous.extend(value.to_le_bytes());
@@ -86,7 +86,7 @@ fn trim_profiles_survive_reset_and_only_affect_their_physical_voice() {
         let mut synth = Rf8Processor::default();
         synth.set_mixer_calibration(profiles);
         assert!(synth.prepare(48000., 1024, 0, 1));
-        assert!(synth.load_preset("ember"));
+        assert!(synth.load_preset("jp-36"));
         synth.reset();
         assert_eq!(
             synth

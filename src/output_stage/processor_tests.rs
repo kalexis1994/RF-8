@@ -4,7 +4,7 @@ use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor};
 
 #[test]
 fn v12_recall_keeps_all_earlier_controls_and_rejects_bad_loads_atomically() {
-    for &(id, expected) in FACTORY_PROGRAMS {
+    for (id, expected) in legacy_programs::<61>() {
         let mut old = b"RF8\x0c".to_vec();
         for value in &expected[..61] {
             old.extend(value.to_le_bytes());

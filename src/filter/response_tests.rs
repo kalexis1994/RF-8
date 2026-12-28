@@ -48,7 +48,7 @@ fn analog_response(hz: f64, highpass: f64, feedback: f64, steep: bool) -> Phasor
 
 fn measured_response(hz: f64, highpass: f64, feedback: f64, steep: bool) -> Phasor {
     let coefficients = FilterCoefficients::new(48000.);
-    let mut frame = Panel::default().advance(&FACTORY_PROGRAMS[0].1, &coefficients, 0.);
+    let mut frame = Panel::default().advance(&PANEL_DEFAULTS, &coefficients, 0.);
     frame.four_pole = steep;
     frame.highpass_hz = highpass;
     frame.resonance = feedback / MAXIMUM_RESONANCE;
@@ -104,7 +104,7 @@ fn intermediate_resonance_matches_the_closed_loop_on_both_taps() {
     for early in [false, true] {
         let mut previous = -100.;
         for slider in [0., 0.25, 0.5, 0.75, 1.] {
-            let mut parameters = FACTORY_PROGRAMS[0].1;
+            let mut parameters = PANEL_DEFAULTS;
             parameters[RESONANCE] = slider;
             parameters[VCF_CALIBRATION] = f32::from(early);
             let frame = Panel::default().advance(&parameters, &FilterCoefficients::new(48000.), 0.);
@@ -126,7 +126,7 @@ fn intermediate_resonance_matches_the_closed_loop_on_both_taps() {
 #[test]
 fn slope_switch_preserves_the_fourth_stage_and_feedback_memory() {
     let coefficients = FilterCoefficients::new(48000.);
-    let mut frame = Panel::default().advance(&FACTORY_PROGRAMS[0].1, &coefficients, 0.);
+    let mut frame = Panel::default().advance(&PANEL_DEFAULTS, &coefficients, 0.);
     frame.resonance = 1.;
     let mut switched = VoiceFilter::default();
     let mut continuous = VoiceFilter::default();
