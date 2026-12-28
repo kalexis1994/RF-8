@@ -35,6 +35,11 @@
       "id": "performance",
       "name": "LFO Pad · CC80",
       "order": 6
+    },
+    {
+      "id": "output",
+      "name": "Audio Output",
+      "order": 7
     }
   ],
   "parameters": [
@@ -441,7 +446,7 @@
       "index": 19,
       "id": "output-level",
       "name": "Volume",
-      "page": "filter",
+      "page": "output",
       "order": 19,
       "kind": {
         "type": "float",
@@ -1309,6 +1314,132 @@
         "minimum": 0,
         "maximum": 2,
         "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 61,
+      "id": "output-jack",
+      "name": "Output Jack",
+      "page": "output",
+      "order": 61,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 62,
+      "id": "line-pad",
+      "name": "Line Pad",
+      "page": "output",
+      "order": 62,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 63,
+      "id": "phones-level",
+      "name": "Phones Level",
+      "page": "output",
+      "order": 63,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 64,
+      "id": "line-load-kohms",
+      "name": "Line kΩ",
+      "page": "output",
+      "order": 64,
+      "kind": {
+        "type": "float",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 65,
+      "id": "xlr-load-ohms",
+      "name": "XLR Ω",
+      "page": "output",
+      "order": 65,
+      "kind": {
+        "type": "float",
+        "minimum": 600,
+        "maximum": 100000,
+        "default": 600,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 66,
+      "id": "phones-load-ohms",
+      "name": "Phones Ω",
+      "page": "output",
+      "order": 66,
+      "kind": {
+        "type": "float",
+        "minimum": 8,
+        "maximum": 600,
+        "default": 8,
         "step": 1
       },
       "flags": {

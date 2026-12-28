@@ -44,7 +44,7 @@ fn transimpedance_and_summing_stages_match_continuous_step_response() {
             let mixer = 1.034e-6;
             let a = (-t / voice).exp();
             let b = (-t / mixer).exp();
-            let reference = 68. / 70.2 * (1. - (voice * a - mixer * b) / (voice - mixer));
+            let reference = -1.5 * 47. / 70.2 * (1. - (voice * a - mixer * b) / (voice - mixer));
             worst = worst.max((value - reference).abs());
             assert!((output.tp6_volts - 1.5 * 68. / 70.2 * (1. - a)).abs() < 1e-12);
         }
@@ -70,7 +70,10 @@ fn spectrum(peak: f64, rate: usize, offset_uv: f64) -> [f64; 9] {
     for sample in 0..4 * period {
         let phase = |substep| angle * ((sample % period) * SUBSTEPS + substep) as f64;
         let input = std::array::from_fn(|i| phase(i).sin() * peak);
-        let output = amplifier.process(input, 1., level, rates);
+        // Preserve the original normalized gain reference for this spectrum.
+        let output = amplifier
+            .process(input, 1., level, rates)
+            .map(|v| -v * 68. / (1.5 * 47.));
         if sample < 3 * period {
             continue;
         }

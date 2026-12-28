@@ -15,16 +15,16 @@ fn previous_patches_keep_balance_and_recall_the_revised_mixer() {
         assert_eq!(instrument.parameters, values);
         assert_eq!(values[MIXER_BOARD], 0.);
         assert!(instrument.set_parameter(MIXER_BOARD as u32, 2.));
-        let mut state = [0; 248];
-        assert_eq!(instrument.save_state(&mut state), Some(248));
-        assert_eq!(&state[..4], b"RF8\x0c");
+        let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(instrument.save_state(&mut state), Some(state.len()));
+        assert_eq!(&state[..4], b"RF8\x0d");
         assert_eq!(&state[4..244], &previous[4..]);
         let mut other = Rf8Processor::default();
         assert!(other.load_state(&state));
         assert_eq!(instrument.parameters, other.parameters);
         assert!(!other.load_state(&state[..244]));
         for invalid in [f32::NAN, -1., 1.5, 3.] {
-            state[244..].copy_from_slice(&invalid.to_le_bytes());
+            state[244..248].copy_from_slice(&invalid.to_le_bytes());
             assert!(!other.load_state(&state));
             assert_eq!(other.parameters, instrument.parameters);
         }

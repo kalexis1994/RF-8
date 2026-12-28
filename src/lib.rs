@@ -8,6 +8,7 @@ mod filter;
 mod lfo;
 mod mixer;
 mod oscillator;
+mod output_stage;
 mod parameters;
 mod patch_state;
 mod performance;

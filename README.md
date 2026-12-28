@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.17.0 reads states v1 through v12 and writes v12.
+a new Rust implementation. Version 0.18.0 reads states v1 through v13 and writes v13.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 61 controls across seven sections.
+internal arpeggiator. The panel exposes 67 controls across eight sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -184,6 +184,32 @@ and LFO diode affect intermediate levels and tremolo depth.
 [Amplifier circuit and assumptions](docs/vca/circuit_model.md) ·
 [TP6 calibration, distortion and verification](docs/vca/results.md)
 
+## Audio Output
+
+**Volume** now sits in **Audio Output** and keeps its parameter ID and
+index. Choose **Output Jack** to hear one of four paths.
+
+| Jack | Signal | Receiver setting |
+| --- | --- | --- |
+| Mix | Sum of both volume wipers, default | Line kΩ, 1–100 |
+| Line | Upper or Lower unbalanced output in Whole | Line kΩ, 1–100 |
+| XLR | Differential balanced output with coupling capacitors | XLR Ω, 600–100,000 |
+| Phones | Headphone amplifier with both earpieces connected | Phones Ω, 8–600 per ear |
+
+**Line Pad** selects the nominal 0 or −20 dB position for Mix and Line.
+**Phones Level** selects Low, Medium or High. These settings model
+electrical loads and do not change the computer's hardware volume.
+The original phones amplifier taps the signal before the wiper. RF-8
+also applies Volume to the digital phones monitor so zero always mutes.
+
+State v13 appends indices 61–66. Older programs start with Mix, 0 dB,
+Medium, 10 kΩ line, 600 Ω XLR and 8 Ω phones. The loaded volume law
+changes intermediate levels. Match playback levels when comparing
+versions. Whole mode sends the same signal to both stereo channels.
+
+[Output schematic and assumptions](docs/output/circuit_model.md) ·
+[Connector response and tests](docs/output/results.md)
+
 ## Build and verify
 
 Use Rust 1.98.0 with the wasm32-unknown-unknown target and a sibling checkout
@@ -200,7 +226,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.17.0.rfplugin
+rackforge-store pack package RF-8-0.18.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -217,6 +243,8 @@ play a built package.
   and modulation paths for Whole mode.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
   [source mixer](src/mixer.rs), [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
+- [Audio output](src/output_stage.rs) sums the two four-voice groups,
+  drives the loaded connectors and decimates the selected monitor.
 - [Parameter metadata](package/metadata/parameters.json) defines parameter
   IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
   use those IDs. [The Rust build script](build.rs) validates them against the
@@ -233,8 +261,8 @@ unpacked package path and run
 `cargo test -p rackforge-core --test rf8_midi_clock -- --ignored`.
 Some host revisions lack the required clock routing API.
 
-The engine is a behavioral prototype. It has a single timbre and duplicates
-the mix on stereo outputs. It does not yet reproduce the analog transfer
-curves, dual/split architecture, tape format or factory bank of the JP-8.
+The engine is a single-timbre behavioral prototype. Analog transfer
+curves need hardware validation. Dual and Split operation, tape format
+and the original JP-8 factory bank remain outside its scope.
 See [research sources](docs/reference_library.md), [circuit analysis](docs/circuit_analysis.md)
 and [validation plan](docs/validation_plan.md).

@@ -14,6 +14,9 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "output-jack": ["Mix", "Line", "XLR", "Phones"],
+  "line-pad": ["0 dB", "−20 dB"],
+  "phones-level": ["Low", "Medium", "High"],
   "mixer-board": ["Late", "Early", "Match Noise"],
   "lower-noise-board": ["Follow", "Late", "Early"],
   "noise-board": ["Late", "Early"],

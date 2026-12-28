@@ -146,10 +146,11 @@ balance, control currents and signal distortion.
   The arpeggiator follows key entry order and offers four directions and one
   to four octaves. RF-8 implements the arpeggiator and a single allocator
   that prefers idle voices, then releases, then the oldest held voice.
-- [Parts and outputs, pp. 5 and 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=12).
+- [Parts and outputs, pp. 4–5 and 11](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=5).
   Whole, Dual and Split affect voice budgets, hold behavior and routing.
-  The current mono mix is duplicated into two channels. A future two-part
-  implementation needs separate patch states and modulation per part.
+  The [output board](output/circuit_model.md) implements Whole routing,
+  with an identical signal on both channels. Dual and Split require VR2,
+  separate patch states and modulation per part.
 - [Tape memory, pp. 24–25](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=24).
   Distinguish 64 individual sounds from eight combinations. Keep file
   identifiers, verification and partial bank operations separate from

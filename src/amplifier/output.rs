@@ -1,9 +1,8 @@
 //! IC29A and the linear part of the jack board IC1 summing amplifiers.
-//! Both buses have identical poles and commute with summing and decimation.
+//! Return the contribution in volts. The board applies limits after summing.
 const VOICE_SECONDS: f64 = 100e3 * 15e-12;
 const BUS_SECONDS: f64 = 47e3 * 22e-12;
 const SUMMING_GAIN: f64 = 47e3 / 68e3;
-const TP6_PEAK: f64 = 1.5;
 pub(super) const TP6_OHMS: f64 = 100e3 * 68e3 / (68e3 + 2.2e3);
 
 #[derive(Clone, Copy)]
@@ -43,7 +42,6 @@ impl Output {
         self.tp6_volts = target + error * rates.voice_decay;
         self.bus_volts = self.bus_volts * rates.bus_decay
             - SUMMING_GAIN * ((1. - rates.bus_decay) * target + rates.coupling * error);
-        // Retain the host polarity and nominal gain before the master volume.
-        -self.bus_volts / (SUMMING_GAIN * TP6_PEAK)
+        self.bus_volts
     }
 }

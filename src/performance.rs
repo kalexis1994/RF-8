@@ -15,6 +15,7 @@ pub struct Performance {
     arpeggiator: Arpeggiator,
     pub lfo: crate::lfo::Controller,
     pub noise_sources: [crate::controller_noise::ControllerNoise; 2],
+    output: crate::output_stage::Board,
     sustain_pedal: bool,
     voice_sequence: u64,
     pitch_bend_semitones: f32,
@@ -210,7 +211,7 @@ impl Performance {
             )
         });
         let drift = self.thermal.advance(&coefficients.thermal);
-        let mut sum = 0.;
+        let mut buses = [[0.; crate::oscillator::SUBSTEPS]; 2];
         for (index, voice) in self.voices.iter_mut().enumerate() {
             voice.oscillators.drift = drift[index];
             let modulation = crate::oscillator::Modulation {
@@ -220,7 +221,7 @@ impl Performance {
                 vibrato_octaves: modulation_frame.vibrato_octaves,
                 noise_volts: noise[index / 4].audio_volts,
             };
-            sum += voice.render_sample(
+            let contribution = voice.bus_contribution_volts(
                 parameters,
                 coefficients,
                 filter.for_voice(index, &voice.filter.calibration),
@@ -231,8 +232,10 @@ impl Performance {
                 },
                 modulation,
             );
+            for (bus, volts) in buses[index / 4].iter_mut().zip(contribution) {
+                *bus += volts;
+            }
         }
-        let mixed_signal = sum * parameters[OUTPUT_LEVEL] * 0.32;
-        mixed_signal / (1. + mixed_signal * mixed_signal).sqrt()
+        self.output.render(buses, &coefficients.output)
     }
 }

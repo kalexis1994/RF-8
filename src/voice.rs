@@ -2,7 +2,6 @@ use crate::{
     amplifier::{Amplifier, ControllerRates, Level, OutputRates},
     envelope::Envelope,
     filter::{FilterCoefficients, FilterFrame, VoiceFilter},
-    oscillator::Decimator,
     oscillator::{Modulation, OscillatorPair, PitchPath},
     parameters::*,
 };
@@ -11,6 +10,7 @@ pub struct VoiceCoefficients {
     pub(crate) thermal: crate::oscillator::thermal::ThermalCoefficients,
     pub lfo: crate::lfo::Rates,
     pub noise: crate::controller_noise::NoiseCoefficients,
+    pub output: crate::output_stage::Circuit,
     pub mixer: crate::mixer::Coefficients,
     pub envelopes: crate::envelope::ControllerRates,
     pub filter: FilterCoefficients,
@@ -30,6 +30,7 @@ impl VoiceCoefficients {
                 1. / f64::from(sample_rate_hz),
             ),
             lfo: crate::lfo::Rates::new(parameters, sample_rate_hz),
+            output: crate::output_stage::Circuit::new(parameters, sample_rate_hz),
             mixer: crate::mixer::Coefficients::new(parameters, sample_rate_hz),
             noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz)
                 .with_mixer_load(parameters[OSCILLATOR_TWO_WAVEFORM] == 3.),
@@ -55,7 +56,6 @@ pub struct Voice {
     pub(crate) envelopes: [Envelope; 2],
     pub(crate) filter: VoiceFilter,
     pub(crate) amplifier: Amplifier,
-    decimator: Decimator,
 }
 
 pub(crate) struct ControllerFrame {
@@ -74,14 +74,14 @@ impl Voice {
             chip.trigger(key);
         }
     }
-    pub fn render_sample(
+    pub fn bus_contribution_volts(
         &mut self,
         parameters: &Parameters,
         coefficients: &VoiceCoefficients,
         filter_frame: FilterFrame,
         frame: ControllerFrame,
         modulation: Modulation,
-    ) -> f32 {
+    ) -> [f64; crate::oscillator::SUBSTEPS] {
         let key = if self.age == 0 { 69 } else { self.key };
         let first_envelope = self.envelopes[0].advance(self.gate, frame.envelopes[0]);
         let amplitude = self.envelopes[1].advance(self.gate, frame.envelopes[1]);
@@ -105,19 +105,17 @@ impl Voice {
         let filtered =
             self.filter
                 .process(signal, coefficients.filter.circuit, filter_frame, cutoff_hz);
-        for sample in self.amplifier.process(
+        let contribution = self.amplifier.process(
             filtered,
             amplitude,
             frame.amplifier,
             coefficients.output_rates,
-        ) {
-            self.decimator.push(sample as f32);
-        }
+        );
         if !self.gate && amplitude < 0.00001 {
+            // Leave any IC29/IC1 decay on the bus after the voice becomes free.
             self.active = false;
-            return 0.;
         }
-        self.decimator.output()
+        contribution
     }
 }
 
@@ -146,7 +144,7 @@ mod tests {
         };
         for _ in 0..79 {
             assert_eq!(
-                voice.render_sample(
+                voice.bus_contribution_volts(
                     &parameters,
                     &coefficients,
                     frame,
@@ -158,7 +156,7 @@ mod tests {
                     },
                     modulation
                 ),
-                0.
+                [0.; crate::oscillator::SUBSTEPS]
             );
             step(&mut continuous);
         }

@@ -94,7 +94,7 @@ TP6 steady voltage = current × 100 kΩ × 68 / (68 + 2.2)
 IC29 uses R165A = 100 kΩ in parallel with C53A = 15 pF. R166A = 2.2 kΩ
 drives one 68 kΩ input on the [jack board, page 19](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=19).
 IC1 sums A–D and E–H separately with 47 kΩ and 22 pF feedback.
-The [output stage](../../src/amplifier/output.rs) integrates the
+The [voice output](../../src/amplifier/output.rs) integrates the
 1.5 µs and 1.034 µs poles together using the exact response to held
 current. For a held first-stage target u and initial states x and y,
 use a = exp(−dt / τ₁), b = exp(−dt / τ₂) and g = 47/68.
@@ -104,10 +104,9 @@ x' = u + a × (x − u)
 y' = b × y − g × ((1 − b) × u + τ₁ × (a − b) × (x − u) / (τ₁ − τ₂))
 ```
 
-Both sums are linear with identical poles, so their contributions can
-be evaluated per voice before summation. Divide by −g × 1.5 V to retain
-the host polarity and nominal level. RF-8 retains its own master gain
-and limiter. The model ends before the balance, output routing and
-headphone circuits. It omits op-amp rail limits, slew, transistor leakage,
-temperature-dependent offsets and switch feedthrough. Treat the highest
-drive tests as checks of the mathematical transfer only.
+The identical linear pole contributions can be evaluated per voice.
+From 0.18.0 the [jack board](../output/circuit_model.md) receives
+signed bus volts before decimation. It applies IC1 limits separately
+to A–D and E–H and routes the result to the volume and phones circuits.
+IC29 overload, transistor leakage, temperature-dependent offsets and
+switch feedthrough still require measurements.
