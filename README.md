@@ -1,29 +1,71 @@
 # RF-8
 
-RF-8 is a RackForge instrument inspired by the Roland Jupiter-8.
+An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
+a new Rust implementation. Version 0.2.0 starts a separate state format.
+Compatibility with the earlier synth's saved programs is unknown.
 
-This repository currently preserves a MIDI clock integration test from the
-RackForge host. The synth source, presets and compiled plugin are still missing.
-This checkout cannot build the instrument.
+## Play
 
-## MIDI clock integration
+Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
+internal arpeggiator. The panel exposes 36 controls across six sections.
+**DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
+messages, switch Clock to Local or send alternating CC119 values at 127 and 0
+in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
+holds non-arpeggiated notes and pitch bend spans roughly two semitones either way.
 
-[rf8_midi_clock.rs](integration/rackforge-core/rf8_midi_clock.rs) comes from
-the RackForge `midi-clock-ingress` worktree. It compares audio rendered with
-native MIDI clock against audio rendered with equivalent gates on CC 119.
-It expects the `arp-din` preset and the `arp-clock` parameter.
+Each voice mixes two oscillators before a high-pass and a resonant four-stage
+filter with selectable outputs. Envelope II drives amplitude. The filter
+can follow either envelope. All eight factory sounds were designed for RF-8.
 
-To run the test, use a compatible RackForge checkout with MIDI clock support
-and an unpacked RF-8 package (0.1.37 or later). Place the test in
-`crates/rackforge-core/tests/` in that checkout. From the RackForge root,
-set `RF8_CLOCK_PACKAGE` to the unpacked package directory and run
+## Build and verify
 
-```sh
-cargo test -p rackforge-core --test rf8_midi_clock -- --ignored
+Use Rust 1.98.0 with the wasm32-unknown-unknown target and a sibling checkout
+of [RackForge](https://github.com/kalexis1994/rackforge) at `../rackforge`.
+Development used host revision `269d7b42`. The SDK is a path dependency.
+Make the native linker for your Rust toolchain available on PATH.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo fmt --check
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
+./tools/build.ps1
+rackforge-core inspect package
+rackforge-core smoke package --preset ember
+rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
+rackforge-store pack package RF-8-0.2.0.rfplugin
 ```
 
-## Source control
+The build script compiles the Wasm library and places it at
+`package/component.wasm`. The last four commands use RackForge's binaries.
+Choose an unused destination when packing. No SDK checkout is needed to
+play a built package.
 
-Track source code, build scripts, Cargo manifests and lockfile, tests,
-documentation, and original presets and UI assets. Keep local recordings,
-third-party ROMs, device dumps, credentials and generated packages out of Git.
+## Code map
+
+- [RackForge adapter](src/lib.rs) handles automation, state and audio buffers.
+- [Performance](src/performance.rs) assigns voices and handles MIDI. The
+  [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
+- [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
+  [envelopes](src/envelope.rs) and [filter](src/resonant_filter.rs).
+- [Parameter metadata](package/metadata/parameters.json) defines parameter
+  IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
+  use those IDs. [The Rust build script](build.rs) validates them against the
+  preset catalog and emits constants in Cargo's build directory.
+- [Panel](package/web/play.html) uses the host's program list and parameter
+  schema. Browser code only handles presentation and the RackForge UI protocol.
+
+## Validation boundary
+
+The [preserved integration test](integration/rackforge-core/rf8_midi_clock.rs)
+targets RackForge's MIDI clock ingress worktree. Copy it into the compatible
+host's `crates/rackforge-core/tests/`, set `RF8_CLOCK_PACKAGE` to an absolute
+unpacked package path and run
+`cargo test -p rackforge-core --test rf8_midi_clock -- --ignored`.
+Some host revisions lack the required clock routing API.
+
+The engine is a behavioral prototype. It has a single timbre and duplicates
+the mix on stereo outputs. It does not yet reproduce the analog transfer
+curves, dual/split architecture, tape format or factory bank of the JP-8.
+See [research sources](docs/reference_library.md), [circuit analysis](docs/circuit_analysis.md)
+and [validation plan](docs/validation_plan.md).

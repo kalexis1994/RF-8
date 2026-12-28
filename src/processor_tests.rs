@@ -1,0 +1,206 @@
+use super::*;
+
+fn midi_event(frame: u32, data: [u8; 3]) -> MidiEvent {
+    MidiEvent::new(frame, data, if data[0] >= 0xf0 { 1 } else { 3 }).unwrap()
+}
+fn render(processor: &mut Rf8Processor, events: &[MidiEvent]) -> Vec<f32> {
+    let mut output = vec![0.; 4096];
+    processor.process(&[], &mut output, events, &[], 4096, 0, 1);
+    assert!(
+        output
+            .iter()
+            .all(|sample| sample.is_finite() && sample.abs() <= 1.)
+    );
+    output
+}
+#[test]
+fn state_is_atomic_and_round_trips_every_program() {
+    let mut processor = Rf8Processor::default();
+    for &(name, values) in FACTORY_PROGRAMS {
+        assert!(processor.load_preset(name));
+        let mut state_bytes = [0; 4 + PARAMETER_COUNT * 4];
+        assert_eq!(
+            processor.save_state(&mut state_bytes),
+            Some(state_bytes.len())
+        );
+        processor.set_parameter(OUTPUT_LEVEL as u32, 0.);
+        assert!(processor.load_state(&state_bytes));
+        assert_eq!(processor.parameters, values);
+        state_bytes[4..8].copy_from_slice(&0f32.to_le_bytes());
+        state_bytes[8..12].copy_from_slice(&f32::NAN.to_le_bytes());
+        assert!(!processor.load_state(&state_bytes));
+        assert_eq!(processor.parameters, values);
+    }
+}
+#[test]
+fn every_patch_sounds_and_stops() {
+    for &(name, _) in FACTORY_PROGRAMS {
+        for sample_rate_hz in [44100., 48000., 96000.] {
+            let mut processor = Rf8Processor::default();
+            assert!(processor.prepare(sample_rate_hz, 4096, 0, 1));
+            assert!(processor.load_preset(name));
+            let output = render(
+                &mut processor,
+                &[
+                    midi_event(7, [0x90, 60, 110]),
+                    midi_event(10, [0xfa, 0, 0]),
+                    midi_event(13, [0xf8, 0, 0]),
+                    midi_event(4000, [0xb0, 120, 0]),
+                ],
+            );
+            assert!(output[..7].iter().chain(&output[4000..]).all(|&x| x == 0.));
+            assert!(output.iter().any(|x| x.abs() > 0.0001), "{name}");
+        }
+    }
+}
+#[test]
+fn eight_voices_and_sustain() {
+    let mut processor = Rf8Processor::default();
+    let mut events: Vec<_> = (60..69).map(|key| midi_event(0, [0x90, key, 96])).collect();
+    events.extend([midi_event(2, [0xb0, 64, 127]), midi_event(4, [0x80, 68, 0])]);
+    render(&mut processor, &events);
+    assert!(
+        processor
+            .performance
+            .voices
+            .iter()
+            .all(|voice| voice.gate && voice.key != 60)
+    );
+    render(&mut processor, &[midi_event(0, [0xb0, 64, 0])]);
+    assert_eq!(
+        processor
+            .performance
+            .voices
+            .iter()
+            .filter(|voice| voice.gate)
+            .count(),
+        7
+    );
+}
+#[test]
+fn midi_clock_matches_cc119() {
+    let mut processor = Rf8Processor::default();
+    processor.load_preset("arp-din");
+    let mut events = vec![
+        midi_event(13, [0x90, 60, 100]),
+        midi_event(31, [0x90, 67, 100]),
+    ];
+    let mut external = events.clone();
+    events.push(midi_event(61, [0xfa, 0, 0]));
+    for tick in 0..25 {
+        let frame = 173 + 125 * tick;
+        events.push(midi_event(frame, [0xf8, 0, 0]));
+        if tick % 6 == 0 {
+            external.push(midi_event(
+                frame,
+                [0xb0, 119, if tick % 12 == 0 { 127 } else { 0 }],
+            ));
+        }
+    }
+    events.push(midi_event(3400, [0xfc, 0, 0]));
+    external.push(midi_event(3400, [0xb0, 119, 0]));
+    let actual = render(&mut processor, &events);
+    assert!(actual[..173].iter().all(|&x| x == 0.));
+    assert!(actual.iter().any(|x| x.abs() > 0.01));
+    processor.set_parameter(ARP_CLOCK as u32, 1.);
+    assert_eq!(actual, render(&mut processor, &external));
+}
+#[test]
+fn automation_applies_at_sample_offset() {
+    let mut processor = Rf8Processor::default();
+    let mut output = [0.; 1024];
+    processor.process(
+        &[],
+        &mut output,
+        &[midi_event(0, [0x90, 69, 90])],
+        &[ParameterEvent {
+            frame: 333,
+            index: OUTPUT_LEVEL as u32,
+            value: 0.,
+        }],
+        1024,
+        0,
+        1,
+    );
+    assert!(output[..333].iter().any(|&x| x != 0.));
+    assert!(output[333..].iter().all(|&x| x == 0.));
+}
+#[test]
+fn arp_preserves_performance_order_and_release() {
+    let mut processor = Rf8Processor::default();
+    processor.load_preset("arp-din");
+    processor.set_parameter(ARP_CLOCK as u32, 1.);
+    let mut events = vec![
+        midi_event(0, [0x90, 67, 127]),
+        midi_event(0, [0x90, 60, 127]),
+        midi_event(0, [0x90, 72, 127]),
+    ];
+    for key in [67, 60, 72, 67] {
+        events.push(midi_event(1, [0xb0, 119, 127]));
+        render(&mut processor, &events);
+        assert!(
+            processor
+                .performance
+                .voices
+                .iter()
+                .any(|voice| voice.key == key && voice.gate)
+        );
+        events.clear();
+    }
+    render(
+        &mut processor,
+        &[
+            midi_event(0, [0x80, 60, 0]),
+            midi_event(1, [0xb0, 119, 127]),
+        ],
+    );
+    assert!(
+        processor
+            .performance
+            .voices
+            .iter()
+            .any(|voice| voice.key == 72 && voice.gate)
+    );
+}
+
+#[test]
+fn clock_events_keep_their_offsets_across_host_blocks() {
+    let mut processor = Rf8Processor::default();
+    assert!(processor.load_preset("arp-din"));
+    let events = [
+        midi_event(0, [0x90, 60, 100]),
+        midi_event(127, [0xfa, 0, 0]),
+        midi_event(128, [0xf8, 0, 0]),
+        midi_event(513, [0xfc, 0, 0]),
+    ];
+    let expected = render(&mut processor, &events);
+    processor.reset();
+    let mut actual = [0.; 4096];
+    for (block_index, block) in actual.chunks_mut(128).enumerate() {
+        let start = block_index as u32 * 128;
+        let local_events: Vec<_> = events
+            .iter()
+            .filter(|event| (start..start + 128).contains(&event.frame))
+            .map(|event| midi_event(event.frame - start, event.data))
+            .collect();
+        processor.process(&[], block, &local_events, &[], 128, 0, 1);
+    }
+    assert_eq!(actual.as_slice(), expected);
+}
+
+#[test]
+fn extreme_controls_remain_finite_at_low_sample_rates() {
+    let mut processor = Rf8Processor::default();
+    assert!(processor.prepare(8000., 4096, 0, 1));
+    for (index, value) in MAXIMUM.iter().enumerate() {
+        assert!(processor.set_parameter(index as u32, *value as f64));
+    }
+    processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 0.);
+    let chord: Vec<_> = (120..128)
+        .map(|key| midi_event(0, [0x90, key, 127]))
+        .collect();
+    render(&mut processor, &chord);
+    for _ in 0..12 {
+        render(&mut processor, &[]);
+    }
+}

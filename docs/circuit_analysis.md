@@ -1,0 +1,145 @@
+# Jupiter-8 circuit analysis
+
+[Reference library and pagination](reference_library.md) · [Validation plan](validation_plan.md)
+
+## Pick a hardware revision first
+
+The working reference for future tuning experiments is a late 14-bit unit
+with revised module controllers. RF-8 currently uses equal temperament, so
+this choice guides measurements without asserting that the engine already
+models a specific serial number.
+
+The [service change tables, pp. 32–33](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=32)
+separate four changes that are easy to confuse.
+
+| Starting serial | Factory change | Why it matters |
+| --- | --- | --- |
+| 171700 | Pitch converter moves from 12 to 14 bits, PROM 3.1 | Separate the two tuning models. Earlier instruments can have later boards. |
+| 181900 | PROM 3.2 | Record the CPU and optional interface ROM separately. |
+| 202100 | Revised modulation circuits on the module controller | Match upper and lower modulation levels to the applicable drawing. |
+| 282880 | Standard DCB | Earlier units can have an optional OC-8. A connector alone does not identify the pitch DAC. |
+
+Record actual boards, PROM labels and modifications alongside serial number.
+Use pp. 34–38 for the revised boards and pp. 48–50 for early component layouts.
+
+## Voice and control boundaries
+
+The [module board, p. 12](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12)
+shows one complete voice and the second voice's corresponding devices.
+Four two-voice boards provide voices A–H (p. 24). Each voice contains two
+oscillators, waveform conversion and selection, a mixer, filters, amplitude
+control and two contour generators. Several controls originate on a shared
+[module controller, p. 11](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=11).
+That distinction determines which signals should be correlated across voices.
+
+```text
+                          VCO 2 signal -> cross modulation of VCO 1
+                          VCO 1 cycle  -> sync input of VCO 2
+
+ VCO 1 -> wave selector --+
+                          +-> source mix -> HPF -> IR3109 -> VCA -> part output
+ VCO 2 -> wave selector --+                        ^          ^
+                                                    |          |
+                             selected ENV + LFO + key CV     ENV 2 + LFO
+```
+
+The controller drawing shows RAM, latches, an 8-bit conversion path and
+4051 multiplexers feeding control destinations. Pitch uses a distinct KCV
+path. A global 14-bit quantizer applied to every slider would conflate the
+two. Recover each control's taper, polarity, sampling and settling independently.
+
+### Pitch and oscillator core
+
+The [tuning addendum, p. 39](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=39)
+uses two reference keys, 24 and 84 in Roland's internal numbering. Their
+separation is five octaves. For each oscillator the controller estimates a
+slope W in volts per semitone and an intercept T at key 84.
+
+```text
+key_voltage(key) = T - W × (84 - key)
+ideal W = 1 / 12 volt per semitone
+14-bit ideal step over 10 V = 10 / 16384 V ≈ 0.610 mV ≈ 0.732 cents
+```
+
+That last number is a converter step at 1 V/octave. It does not specify
+oscillator drift or total pitch error. Startup allows two passes while a
+manual tune uses one. Model persistent per-oscillator errors before adding
+temperature drift. The present voice starts at deterministic phases and
+uses an ideal 440 Hz reference.
+
+[Owner's manual, pp. 16–18](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=16)
+distinguishes triangle and fixed square on VCO 1 from sine and noise on
+VCO 2. Both offer saw and variable pulse. The second oscillator's low range
+removes keyboard tracking and provides slow modulation. Cross modulation
+runs from oscillator 2 to oscillator 1. Synchronization runs the other way.
+
+The Rust version uses phase accumulators, quadratic step corrections for
+saw and pulse, linear cross modulation and a fractional phase reset. It still
+needs low range, measured shaper asymmetry, reset polarity and discontinuity
+correction during sync. The current 0.98 modulation factor is provisional.
+It cannot reproduce the three-octave calibration excursion in section 10.
+The noise generator is currently per voice. The controller schematic puts
+noise upstream of the individual voice boards.
+
+### Mixer, high-pass and resonant filter
+
+[Owner's manual, pp. 19–20](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=19)
+describes a proportional blend with equal contributions at center. The
+high-pass precedes the resonant filter. The documented low end of the HPF
+control passes the input unchanged. RF-8 currently retains a 15 Hz corner.
+
+IC27A on the module board is an IR3109. The [Electric Druid redraw](https://electricdruid.net/roland-filter-designs-with-the-ir3109-or-as3109/)
+clarifies why both slopes can share a four-stage state. The output selector
+chooses the second or fourth tap. RF-8 integrates four one-poles with a
+trapezoidal update, solves the linear feedback loop from the fourth stage,
+then selects the output. Switching slope leaves integrator memory intact.
+The next model needs OTA input compression, resonance-loop gain, limiting,
+CV-to-cutoff scaling and measured output loading. The present feedback limit
+keeps the linear model below self-oscillation. The workshop's resonant tuning
+procedure therefore cannot yet be reproduced.
+
+### Envelope, key follow and amplifier
+
+The [module schematic](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12)
+shows IR3R01 devices IC39A and IC36A. Envelope 1 can change polarity.
+Either envelope can control cutoff. Envelope 2 drives amplitude. Each
+envelope can independently shorten attack, decay and release at high keys
+([owner's manual, pp. 21–22](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=21)).
+
+The controller's IC50 timer and IC40 switching network feed the key-follow
+path. [AMSynths](https://amsynths.co.uk/2019/05/09/roland-ir3r01-clone/)
+reports a 68 nF timing capacitor, a roughly 28 kHz source and a 4.7 kΩ
+slider load. Verify those values on the selected revision. The internal
+relationship between modulation duty and charging current remains uncertain.
+Test gate retriggering with a partially charged capacitor before assuming
+every attack starts at zero.
+
+[Roland's specification](https://support.roland.com/hc/en-us/articles/201945109-JUPITER-8-Technical-Specifications)
+gives 1 ms to 5 s for attack and up to 10 s for decay and release.
+[Service adjustment 20, p. 28](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=28)
+sets a 6 s attack on the reference voice. Preserve both observations.
+RF-8 currently uses the 5 s endpoint, an exponential rise toward 1.25 times
+peak and a 1% residual convention for decay and release. These are engineering
+choices. Key-dependent timing and VCA tremolo remain open.
+
+## Performance, memory and interfaces
+
+- [Assignment and arpeggio, pp. 13–14](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13).
+  Solo prioritizes the low note. Unison redistributes voices as the chord
+  changes. Poly 1 preserves release tails and Poly 2 shortens earlier tails.
+  The arpeggiator follows key entry order and offers four directions and one
+  to four octaves. RF-8 implements the arpeggiator and a single allocator
+  that prefers idle voices, then releases, then the oldest held voice.
+- [Parts and outputs, pp. 5 and 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=12).
+  Whole, Dual and Split affect voice budgets, hold behavior and routing.
+  The current mono mix is duplicated into two channels. A future two-part
+  implementation needs separate patch states and modulation per part.
+- [Tape memory, pp. 24–25](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=24).
+  Distinguish 64 individual sounds from eight combinations. Keep file
+  identifiers, verification and partial bank operations separate from
+  synthesis. Service p. 29 shows an FSK adjustment. It does not establish
+  the complete bit framing, byte map or checksum.
+- [DCB and OC-8, pp. 40–46](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=40).
+  MIDI is a host adaptation. The panel's DIN option accepts MIDI realtime
+  bytes routed by RackForge. CC119 is the recovered plugin's gate convention.
+  Neither demonstrates electrical DIN Sync or DCB interoperability.

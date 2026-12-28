@@ -1,0 +1,793 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "osc",
+      "name": "VCO 1 + 2",
+      "order": 0
+    },
+    {
+      "id": "motion",
+      "name": "Modulator",
+      "order": 1
+    },
+    {
+      "id": "filter",
+      "name": "HPF + VCF",
+      "order": 2
+    },
+    {
+      "id": "env1",
+      "name": "Env I · VCF",
+      "order": 3
+    },
+    {
+      "id": "env2",
+      "name": "Env II · VCA",
+      "order": 4
+    },
+    {
+      "id": "arpeggiator",
+      "name": "Arpeggiator",
+      "order": 5
+    }
+  ],
+  "parameters": [
+    {
+      "index": 0,
+      "id": "oscillator-one-waveform",
+      "name": "Wave I",
+      "page": "osc",
+      "order": 0,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 1,
+      "id": "oscillator-two-waveform",
+      "name": "Wave II",
+      "page": "osc",
+      "order": 1,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 2,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 2,
+      "id": "oscillator-one-octave",
+      "name": "Octave I",
+      "page": "osc",
+      "order": 2,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 3,
+      "id": "oscillator-two-semitones",
+      "name": "Tune II",
+      "page": "osc",
+      "order": 3,
+      "kind": {
+        "type": "float",
+        "minimum": -24,
+        "maximum": 24,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 4,
+      "id": "oscillator-two-cents",
+      "name": "Cents II",
+      "page": "osc",
+      "order": 4,
+      "kind": {
+        "type": "float",
+        "minimum": -50,
+        "maximum": 50,
+        "default": 7,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 5,
+      "id": "oscillator-mix",
+      "name": "Balance",
+      "page": "osc",
+      "order": 5,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.46,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 6,
+      "id": "cross-modulation",
+      "name": "Cross mod",
+      "page": "osc",
+      "order": 6,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 7,
+      "id": "oscillator-sync",
+      "name": "Sync",
+      "page": "osc",
+      "order": 7,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 8,
+      "id": "lfo-rate-hz",
+      "name": "LFO Hz",
+      "page": "motion",
+      "order": 8,
+      "kind": {
+        "type": "float",
+        "minimum": 0.05,
+        "maximum": 40,
+        "default": 4.2,
+        "step": 0.05
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 9,
+      "id": "pulse-width",
+      "name": "Pulse width",
+      "page": "motion",
+      "order": 9,
+      "kind": {
+        "type": "float",
+        "minimum": 0.06,
+        "maximum": 0.94,
+        "default": 0.48,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 10,
+      "id": "pulse-width-modulation",
+      "name": "PWM",
+      "page": "motion",
+      "order": 10,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.22,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 11,
+      "id": "vibrato-depth",
+      "name": "Vibrato",
+      "page": "motion",
+      "order": 11,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.035,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 12,
+      "id": "highpass-cutoff",
+      "name": "High pass",
+      "page": "filter",
+      "order": 12,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.04,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 13,
+      "id": "filter-cutoff",
+      "name": "Cutoff",
+      "page": "filter",
+      "order": 13,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.48,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 14,
+      "id": "resonance",
+      "name": "Resonance",
+      "page": "filter",
+      "order": 14,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.23,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 15,
+      "id": "filter-slope",
+      "name": "24 dB",
+      "page": "filter",
+      "order": 15,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 16,
+      "id": "filter-envelope-depth",
+      "name": "Env I",
+      "page": "filter",
+      "order": 16,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 1,
+        "default": 0.45,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 17,
+      "id": "keyboard-tracking",
+      "name": "Key follow",
+      "page": "filter",
+      "order": 17,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1.2,
+        "default": 0.45,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 18,
+      "id": "filter-lfo-depth",
+      "name": "LFO depth",
+      "page": "filter",
+      "order": 18,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 19,
+      "id": "output-level",
+      "name": "Volume",
+      "page": "filter",
+      "order": 19,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.75,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 20,
+      "id": "envelope-one-attack",
+      "name": "Attack",
+      "page": "env1",
+      "order": 20,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.39,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 21,
+      "id": "envelope-one-decay",
+      "name": "Decay",
+      "page": "env1",
+      "order": 21,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.65,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 22,
+      "id": "envelope-one-sustain",
+      "name": "Sustain",
+      "page": "env1",
+      "order": 22,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.32,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 23,
+      "id": "envelope-one-release",
+      "name": "Release",
+      "page": "env1",
+      "order": 23,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.63,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 24,
+      "id": "envelope-two-attack",
+      "name": "Attack",
+      "page": "env2",
+      "order": 24,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.28,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 25,
+      "id": "envelope-two-decay",
+      "name": "Decay",
+      "page": "env2",
+      "order": 25,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.7,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 26,
+      "id": "envelope-two-sustain",
+      "name": "Sustain",
+      "page": "env2",
+      "order": 26,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.72,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 27,
+      "id": "envelope-two-release",
+      "name": "Release",
+      "page": "env2",
+      "order": 27,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.68,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 28,
+      "id": "arpeggiator-enabled",
+      "name": "Arp on",
+      "page": "arpeggiator",
+      "order": 28,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 29,
+      "id": "arp-clock",
+      "name": "Clock",
+      "page": "arpeggiator",
+      "order": 29,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 30,
+      "id": "tempo-bpm",
+      "name": "BPM",
+      "page": "arpeggiator",
+      "order": 30,
+      "kind": {
+        "type": "float",
+        "minimum": 40,
+        "maximum": 240,
+        "default": 112,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 31,
+      "id": "octave-span",
+      "name": "Octaves",
+      "page": "arpeggiator",
+      "order": 31,
+      "kind": {
+        "type": "float",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 32,
+      "id": "playback-direction",
+      "name": "Order",
+      "page": "arpeggiator",
+      "order": 32,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 33,
+      "id": "clock-division",
+      "name": "Division",
+      "page": "arpeggiator",
+      "order": 33,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 34,
+      "id": "lfo-shape",
+      "name": "LFO shape",
+      "page": "motion",
+      "order": 34,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 35,
+      "id": "filter-envelope-source",
+      "name": "VCF source",
+      "page": "filter",
+      "order": 35,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    }
+  ]
+}

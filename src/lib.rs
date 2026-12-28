@@ -1,0 +1,139 @@
+//! Portable RackForge adapter. Audio processing lives in the synthesis modules.
+mod arpeggiator;
+mod envelope;
+mod oscillator;
+mod parameters;
+mod patch_state;
+mod performance;
+mod resonant_filter;
+mod voice;
+use parameters::*;
+use performance::Performance;
+use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor, export_processor};
+use voice::VoiceCoefficients;
+#[cfg(test)]
+mod processor_tests;
+pub struct Rf8Processor {
+    sample_rate_hz: f32,
+    parameters: Parameters,
+    coefficients: VoiceCoefficients,
+    performance: Performance,
+}
+impl Default for Rf8Processor {
+    fn default() -> Self {
+        let parameters = FACTORY_PROGRAMS[0].1;
+        Self {
+            sample_rate_hz: 48000.,
+            parameters,
+            coefficients: VoiceCoefficients::new(&parameters, 48000.),
+            performance: Performance::default(),
+        }
+    }
+}
+impl Processor for Rf8Processor {
+    fn prepare(&mut self, sample_rate_hz: f64, frames: u32, inputs: u32, channels: u32) -> bool {
+        if !(8000.0..=384000.0).contains(&sample_rate_hz)
+            || !(1..=4096).contains(&frames)
+            || inputs != 0
+            || !(1..=2).contains(&channels)
+        {
+            return false;
+        }
+        self.sample_rate_hz = sample_rate_hz as f32;
+        self.reset();
+        true
+    }
+    fn reset(&mut self) {
+        self.performance = Performance::default();
+        self.coefficients = VoiceCoefficients::new(&self.parameters, self.sample_rate_hz);
+    }
+    fn set_parameter(&mut self, index: u32, value: f64) -> bool {
+        let parameter_index = index as usize;
+        if parameter_index >= PARAMETER_COUNT || !value.is_finite() {
+            return false;
+        }
+        let mut setting = (value as f32).clamp(MINIMUM[parameter_index], MAXIMUM[parameter_index]);
+        if STEP[parameter_index] == 1. {
+            setting = setting.round();
+        }
+        if self.parameters[parameter_index] != setting {
+            self.parameters[parameter_index] = setting;
+            if parameter_index == ARPEGGIATOR_ENABLED || parameter_index == ARP_CLOCK {
+                self.reset();
+            } else {
+                self.coefficients = VoiceCoefficients::new(&self.parameters, self.sample_rate_hz);
+            }
+        }
+        true
+    }
+    fn get_parameter(&self, index: u32) -> Option<f64> {
+        self.parameters
+            .get(index as usize)
+            .map(|&setting| setting as f64)
+    }
+    fn load_preset(&mut self, id: &str) -> bool {
+        let Some((_, parameters)) = FACTORY_PROGRAMS
+            .iter()
+            .find(|(preset_id, _)| *preset_id == id)
+        else {
+            return false;
+        };
+        self.parameters = *parameters;
+        self.reset();
+        true
+    }
+    fn save_state(&self, destination: &mut [u8]) -> Option<usize> {
+        patch_state::encode(&self.parameters, destination)
+    }
+    fn load_state(&mut self, data: &[u8]) -> bool {
+        let Some(parameters) = patch_state::decode(data) else {
+            return false;
+        };
+        self.parameters = parameters;
+        self.reset();
+        true
+    }
+    fn process(
+        &mut self,
+        _: &[f32],
+        output: &mut [f32],
+        events: &[MidiEvent],
+        automation: &[ParameterEvent],
+        frames: u32,
+        _: u32,
+        channels: u32,
+    ) {
+        if channels == 0 {
+            return;
+        }
+        let mut midi = events.iter().peekable();
+        let mut edits = automation.iter().peekable();
+        for (frame_index, frame) in output
+            .chunks_exact_mut(channels as usize)
+            .take(frames as usize)
+            .enumerate()
+        {
+            while let Some(event) = edits.next_if(|event| event.frame <= frame_index as u32) {
+                self.set_parameter(event.index, event.value);
+            }
+            while let Some(event) = midi.next_if(|event| event.frame <= frame_index as u32) {
+                self.performance
+                    .handle_midi(event.data, event.length, &self.parameters);
+            }
+            frame.fill(self.performance.sample(
+                &self.parameters,
+                &self.coefficients,
+                self.sample_rate_hz,
+            ));
+        }
+    }
+}
+export_processor!(
+    Rf8Processor,
+    max_frames = 4096,
+    max_input_channels = 0,
+    max_output_channels = 2,
+    max_midi_events = 256,
+    max_parameter_events = 256,
+    max_transfer_bytes = 16384
+);

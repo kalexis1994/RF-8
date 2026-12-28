@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "banks": [
+    {
+      "id": "factory",
+      "name": "RF-8",
+      "order": 0
+    }
+  ],
+  "presets": [
+    {
+      "id": "ember",
+      "name": "Ember Brass",
+      "category": "Brass",
+      "bank": "factory",
+      "order": 0,
+      "tags": [
+        "default"
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Glass Canopy",
+      "category": "Pad",
+      "bank": "factory",
+      "order": 1,
+      "tags": []
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt Bass",
+      "category": "Bass",
+      "bank": "factory",
+      "order": 2,
+      "tags": []
+    },
+    {
+      "id": "reed",
+      "name": "Night Reed",
+      "category": "Lead",
+      "bank": "factory",
+      "order": 3,
+      "tags": []
+    },
+    {
+      "id": "alloy",
+      "name": "Alloy Sync",
+      "category": "Lead",
+      "bank": "factory",
+      "order": 4,
+      "tags": []
+    },
+    {
+      "id": "rain",
+      "name": "Rain Keys",
+      "category": "Keys",
+      "bank": "factory",
+      "order": 5,
+      "tags": []
+    },
+    {
+      "id": "arp-local",
+      "name": "Neon Steps",
+      "category": "Arp",
+      "bank": "factory",
+      "order": 6,
+      "tags": []
+    },
+    {
+      "id": "arp-din",
+      "name": "DIN Steps",
+      "category": "Arp",
+      "bank": "factory",
+      "order": 7,
+      "tags": []
+    }
+  ]
+}

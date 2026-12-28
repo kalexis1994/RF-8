@@ -1,0 +1,69 @@
+//! Validate host metadata and compile named parameter indices and programs.
+//! No JSON parsing or string lookup is needed in the audio callback.
+use serde_json::Value;
+use std::{env, fmt::Write, fs, path::PathBuf};
+
+fn read_json(path: &str) -> Value {
+    println!("cargo:rerun-if-changed={path}");
+    serde_json::from_slice(&fs::read(path).expect(path)).expect(path)
+}
+
+fn main() {
+    let schema = read_json("package/metadata/parameters.json");
+    let catalog = read_json("package/metadata/presets.json");
+    let overrides = read_json("programs/factory.json");
+    let parameters = schema["parameters"].as_array().unwrap();
+    let programs = catalog["presets"].as_array().unwrap();
+    let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
+    let mut ids = Vec::new();
+    for (index, parameter) in parameters.iter().enumerate() {
+        assert_eq!(parameter["index"], index, "Preserve parameter order");
+        let id = parameter["id"].as_str().unwrap();
+        let symbol = id.to_ascii_uppercase().replace('-', "_");
+        writeln!(source, "pub const {symbol}: usize = {index};").unwrap();
+        ids.push(id);
+    }
+    for property in ["minimum", "maximum", "step"] {
+        let values: Vec<_> = parameters
+            .iter()
+            .map(|parameter| parameter["kind"][property].as_f64().unwrap() as f32)
+            .collect();
+        writeln!(
+            source,
+            "pub const {}: Parameters = {values:?};",
+            property.to_ascii_uppercase()
+        )
+        .unwrap();
+    }
+    assert_eq!(programs.len(), overrides.as_object().unwrap().len());
+    source.push_str("pub const FACTORY_PROGRAMS: &[(&str, Parameters)] = &[\n");
+    for program in programs {
+        let id = program["id"].as_str().unwrap();
+        let edits = overrides[id].as_object().expect("Missing program");
+        for key in edits.keys() {
+            assert!(
+                ids.contains(&key.as_str()),
+                "Unknown parameter {key} in {id}"
+            );
+        }
+        let mut values = Vec::new();
+        for (parameter, key) in parameters.iter().zip(&ids) {
+            let kind = &parameter["kind"];
+            let value = edits
+                .get(*key)
+                .unwrap_or(&kind["default"])
+                .as_f64()
+                .unwrap();
+            let range = kind["minimum"].as_f64().unwrap()..=kind["maximum"].as_f64().unwrap();
+            assert!(range.contains(&value), "{id} / {key} out of range");
+            if kind["step"].as_f64() == Some(1.) {
+                assert_eq!(value.fract(), 0., "Expected integer {key}");
+            }
+            values.push(value as f32);
+        }
+        writeln!(source, "({id:?}, {values:?}),").unwrap();
+    }
+    source.push_str("];\n");
+    let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");
+    fs::write(output, source).unwrap();
+}

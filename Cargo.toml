@@ -1,0 +1,19 @@
+[package]
+name = "rf8"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+rackforge-plugin-sdk = { path = "../rackforge/crates/rackforge-plugin-sdk" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[build-dependencies]
+serde_json = "1"
