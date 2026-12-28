@@ -47,9 +47,30 @@ fn reset_intervals_follow_service_and_reserved_keys() {
 }
 
 #[test]
-fn pulse_space_at_middle_c_survives_fractional_edges() {
+fn section_eleven_uses_the_c2_key_at_two_feet() {
+    let mut parameters = PANEL_DEFAULTS;
+    parameters[CONTROL_PATH] = 1.;
+    parameters[MASTER_TUNE_HZ] = 442.;
+    parameters[OSCILLATOR_ONE_OCTAVE] = 2.;
+    parameters[OSCILLATOR_ONE_WAVEFORM] = 2.;
+    parameters[PWM_SOURCE] = 1.;
+    parameters[PULSE_WIDTH] = 0.;
+    parameters[PITCH_ENVELOPE_DEPTH] = 0.;
     for rate in RATES {
-        let frequency = frequency_hz(OscillatorCalibration::default().key_voltage(60, 0.), 442.);
+        let board = crate::module_controller::Board::new(
+            &parameters,
+            rate,
+            &Default::default(),
+            crate::ScanCalibration::module(),
+        );
+        let path = &board.rates.pitch_path;
+        let controls = Controls::read(&Default::default(), &board.settings, path, 60, 0., STILL);
+        let frequency = frequency_hz(controls.targets[0], path.reference_hz);
+        assert!((frequency - 1051.26).abs() < 0.3);
+        let Tap::Pulse(duty) = controls.first_tap else {
+            panic!("Expected VCO-1 pulse")
+        };
+        assert!((duty - MINIMUM_DUTY).abs() < 1e-7);
         let mut core = Integrator::default();
         core.advance(charging_current(frequency), 0.413 / frequency);
         let mut remaining = 1. / frequency;
@@ -57,7 +78,8 @@ fn pulse_space_at_middle_c_survives_fractional_edges() {
         while remaining > 0. {
             let duration = remaining.min(1. / f64::from(rate));
             let sweep = core.advance(charging_current(frequency), duration);
-            space_seconds += duration * (1. - sweep.mean(Tap::Pulse(1. - MINIMUM_DUTY)) / 10.);
+            // TP4 polarity changes on later units. Measure the narrow interval.
+            space_seconds += duration * sweep.mean(controls.first_tap) / 10.;
             remaining -= duration;
         }
         println!("{rate} Hz, pulse space {:.6} us", space_seconds * 1e6);

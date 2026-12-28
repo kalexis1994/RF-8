@@ -2,6 +2,9 @@
 
 [0.21.0 measurements](../lfo/pwm_calibration.md) · [Controller](circuit_model.md) · [Legowelt sources](../legowelt_screening.md) · [Regression tests](../../src/module_controller/depth_tests.rs)
 
+The [0.22.1 service check](service_sweep.md) corrects the oscillator range
+used for §11. The results below are the historical 0.22.0 baseline.
+
 Both scanned modes now use voltage-dependent bias current and one-sided
 LFO PWM. Direct retains the previous bipolar path. Stored controls and
 the v15 state layout are unchanged. Recalling scanned states can sound

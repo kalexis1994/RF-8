@@ -9,6 +9,8 @@ mod pitch;
 #[cfg(test)]
 mod processor_tests;
 #[cfg(test)]
+mod service_sweep;
+#[cfg(test)]
 mod tests;
 use crate::{EnvelopeTiming, parameters::*, voice::VoiceCoefficients};
 pub use acquisition::ScanCalibration;

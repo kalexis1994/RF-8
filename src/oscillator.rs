@@ -97,8 +97,14 @@ impl Controls {
             2 => -envelope * parameters[PULSE_WIDTH_MODULATION],
             _ => modulation.pulse_width_lfo,
         };
-        let duty = (parameters[PULSE_WIDTH] as f64 + movement as f64 * 0.5)
-            .clamp(MINIMUM_DUTY, 1. - MINIMUM_DUTY);
+        // Keep the original Direct-mode limits for existing host automation.
+        let minimum = if parameters[CONTROL_PATH] == 0. {
+            MINIMUM_DUTY / 4.
+        } else {
+            MINIMUM_DUTY
+        };
+        let duty =
+            (parameters[PULSE_WIDTH] as f64 + movement as f64 * 0.5).clamp(minimum, 1. - minimum);
         let first_tap = match parameters[OSCILLATOR_ONE_WAVEFORM] as u8 {
             0 => Tap::Triangle,
             1 => Tap::Ramp,

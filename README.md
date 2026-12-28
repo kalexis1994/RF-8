@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.22.0 reads states v1 through v15 and writes v15.
+a new Rust implementation. Version 0.22.1 reads states v1 through v15 and writes v15.
 
 ## Play
 
@@ -30,7 +30,8 @@ the held voltages with **Direct**, the 0.19.0 path. A note can start
 before its pitch slot updates. The scanned HPF also uses a revised
 load and may remove more bass at the same setting.
 
-In 0.22.0 the scanned modes use [nonlinear modulation depth and one-sided PWM](docs/controller/modulation_depth.md).
+Version 0.22.1 corrects the [manual PWM endpoint and checks the vibrato range](docs/controller/service_sweep.md).
+The scanned modes use [nonlinear modulation depth and one-sided PWM](docs/controller/modulation_depth.md).
 With a pulse selected, start at 50% width and increase LFO PWM depth.
 The sweep moves toward narrower pulses. During LFO delay its center
 already shifts. Direct retains bipolar PWM. Existing scanned patches
@@ -261,7 +262,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.22.0.rfplugin
+rackforge-store pack package RF-8-0.22.1.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

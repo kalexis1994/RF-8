@@ -52,7 +52,8 @@ The ramp rises from 0 to 10 V. The comparator is high before the ramp
 crosses the width threshold. VCO-1 also offers fixed 50% duty. Clamp the
 variable threshold to a symmetric range inferred from the 30 µs space at
 C2 in [section 11](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=26).
-Interpret C2 as middle C with the 442 Hz setup. The limit is a duty ratio,
+Use the physical C2 key at 2 feet with the 442 Hz setup. The
+[corrected scanned limit](../controller/service_sweep.md) is 3.1538%,
 so the duration changes with pitch. The later TP4 polarity change and
 actual controller taper still require measurements.
 

@@ -11,6 +11,8 @@ mod pad_tests;
 #[cfg(test)]
 mod processor_tests;
 #[cfg(test)]
+mod service_test;
+#[cfg(test)]
 mod transient_tests;
 use crate::{
     bipolar::{THERMAL_PAIR_VOLTS, pair_current},
