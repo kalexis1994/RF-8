@@ -1,7 +1,8 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.23.0 PLAY surface](../package/web/play.html)
-implements VCF, VCA and both envelopes. More retains the other controls. The [schema](../package/metadata/parameters.json)
+Design references gathered on 0.22.1. The [0.24.0 PLAY surface](../package/web/play.html)
+adds the LFO, VCO modulator, both VCOs, source mixer and HPF to the
+filter, amplifier and envelope controls. The [schema](../package/metadata/parameters.json)
 already supplies 69 parameters. The [catalog](../package/metadata/presets.json)
 has 64 factory programs in one bank. The UI can evolve independently of
 the audio processor and state v15.
@@ -98,9 +99,27 @@ the parent, origin and protocol. Use bounded requests and one in-flight
 write per parameter. Apply `parameter_changed` to the affected control
 without rebuilding the panel or losing focus.
 
-Start with VCF, VCA, ENV-1 and ENV-2. This slice exercises shared scales,
-switches, a stepped control and two nearly identical groups. Verify all
-20 parameter bindings against the packaged schema. Check automation,
-touch, keyboard input, interrupted drags, rejected writes and program
-changes in RackForge. Then extend the same components across the rest of
-the map and enforce exact coverage of all 69 IDs in tests.
+## Implemented synthesis controls
+
+The [Rust layout](../plugin-ui/src/layout.rs) places the generators above
+the mixer, HPF, VCF, VCA and envelopes. This folds the long hardware panel
+at the divider after VCO-2 so the controls fit common RackForge widths.
+Narrow views wrap between modules. The master section and performance
+controls remain in More.
+
+The SN 242801 photograph anchors the switch order, wave symbols, range
+markings, printed signal paths and mixer position. VCO-1 uses four
+footage stops. The larger VCO-2 range has 49 semitone settings. The
+mixer has a center mark and two labeled input arrows. The original
+two-part activity lamps are omitted because the host supplies no
+per-part LFO phase. The RF-8 pitch envelope preserves its signed depth.
+
+The [travel curves](../plugin-ui/src/travel.rs) invert the log frequency
+and cubic vibrato mappings in the [program compiler](../build_support/factory.rs).
+Manual PWM shares the compiler's [256-code curve](../build_support/modulation_depth.rs).
+The source switch reveals one of two independent host parameters in a
+single physical slot. Selecting LFO or ENV-1 leaves manual bias intact.
+The full width remains editable in More using the same write queue.
+Low-range base frequency stays with the hardware adjustments.
+The [coverage tests](../plugin-ui/src/tests.rs) check all 39 mapped IDs
+against the packaged schema and exercise transfer curves and switch order.

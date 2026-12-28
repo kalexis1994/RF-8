@@ -3,13 +3,28 @@ use std::fmt::Write;
 
 pub fn render() -> String {
     let mut html = include_str!("../art/hardware.svg").to_owned();
+    html.push_str(include_str!("../art/rotary.svg"));
+    html.push_str(r#"<div class="strip generators">"#);
     for (module, controls) in MODULES {
-        write!(html,r#"<section aria-label="{module}" style="--lanes:{}"><h2><span>{module}</span></h2><div class="lanes">"#,controls.len()).unwrap();
+        if *module == "MIX" {
+            html.push_str(r#"</div><div class="strip processing">"#);
+        }
+        let units: u16 = controls
+            .iter()
+            .filter(|control| control.id != "pulse-width")
+            .map(Control::width)
+            .sum();
+        let heading = match *module {
+            "MIX" => r#"<span>VCO-1</span><span>VCO-2</span>"#.to_owned(),
+            _ => format!("<span>{module}</span>"),
+        };
+        write!(html,r#"<section aria-label="{module}" style="--units:{units}"><h2>{heading}</h2><div class="lanes">"#).unwrap();
         for control in *controls {
             lane(&mut html, control);
         }
         html.push_str("</div></section>");
     }
+    html.push_str("</div>");
     html
 }
 
@@ -18,12 +33,26 @@ fn lane(html: &mut String, control: &Control) {
     let toggle = matches!(control.hardware, Toggle(..) | Polarity);
     let kind = match control.hardware {
         Steps => "steps",
+        Dial(_) => "dial",
+        ThreeWay(_) => "route",
         Toggle(..) | Polarity => "lever",
         _ => "slider",
     };
-    write!(html,r#"<div class="lane {kind}" data-control="{id}"><svg viewBox="0 0 80 304" aria-hidden="true">"#).unwrap();
+    let width = control.width();
+    let left = 40 - i32::from(width / 2);
+    let extra = match control.hardware {
+        ThreeWay(choice) => {
+            let [(.., top), (.., middle), (.., bottom)] = choice.positions();
+            format!(r#" data-positions="{bottom}{middle}{top}""#)
+        }
+        _ if id == "pulse-width" => " hidden".to_owned(),
+        _ => String::new(),
+    };
+    write!(html,r#"<div class="lane {kind}" style="--width:{width}" data-control="{id}"{extra}><svg viewBox="{left} 0 {width} 304" aria-hidden="true">"#).unwrap();
     if !control.legend.is_empty() {
-        html.push_str(r##"<use href="#arrow" x="40" y="3"/>"##);
+        if !matches!(id, "vibrato-depth" | "pitch-envelope-depth") {
+            html.push_str(r##"<use href="#arrow" x="40" y="3"/>"##);
+        }
         for (line, text) in control.legend.rsplit('|').enumerate() {
             write!(html, r#"<text x="40" y="{}">{text}</text>"#, 65 - line * 15).unwrap();
         }
@@ -33,6 +62,13 @@ fn lane(html: &mut String, control: &Control) {
         tag(html, 294, control.source);
     }
     match control.hardware {
+        Dial(kind) => html.push_str(&kind.markup()),
+        ThreeWay(choice) => html.push_str(&choice.markup()),
+        HighPass => {
+            html.push_str(r##"<path class="ink" d="M8 90h53M8 115h53M8 140h53M8 165h53M8 190h53M8 215h53M8 240h53"/>
+                <text class="number" x="77" y="94">HIGH</text><text class="number" x="77" y="244">LOW</text>
+                <use href="#slot"/><g class="moving"><use href="#cap" x="40"/></g>"##);
+        }
         Fader | Bipolar => {
             let bipolar = control.hardware == Bipolar;
             html.push_str(r##"<use href="#graduations"/>"##);

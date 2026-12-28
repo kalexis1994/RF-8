@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.23.0 reads states v1 through v15 and writes v15.
+a new Rust implementation. Version 0.24.0 reads states v1 through v15 and writes v15.
 
 ## Play
 
@@ -10,11 +10,23 @@ panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
 69 controls across eight schema pages.
 
-The [filter and envelope panel](docs/front_panel_study.md) opens in PLAY.
+The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
 Escape cancels the first digit. The host program selector also supports search.
-Choose **More** to access the other 49 controls, including HPF and hardware
-calibration. **VCF / ENV** returns to the main panel.
+**Synth** directly controls 39 parameters. Choose **More** for the other
+30 parameters and the full-range **Pulse bias** trim.
+
+Drag a rotary control up or down. Hold Shift when starting the drag for
+fine movement. You can also click a waveform symbol, VCO-1 range or
+three-way switch legend. VCO-2 covers ±24 semitones with separate fine
+tuning in cents. **Source Mix** blends VCO-1 into VCO-2. The adjacent
+HPF precedes the resonant VCF.
+
+The PWM slider controls manual pulse width in **Manual** and modulation
+depth in **LFO** or **ENV-1**. The two values persist independently when
+switching sources. The manual scale runs from square to narrow pulse.
+**Pulse bias** exposes the entire underlying width parameter, including
+values beyond the printed slider range.
 
 Drag the faders vertically, click a slot to jump, or use the arrow keys
 after focusing a control. Press Space on a switch. ENV MOD has a center
@@ -281,7 +293,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.23.0.rfplugin
+rackforge-store pack package RF-8-0.24.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

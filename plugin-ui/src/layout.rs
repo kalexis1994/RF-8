@@ -1,4 +1,6 @@
 //! Physical order follows the right-hand panel of the JP-8.
+use crate::rotary::{DialKind, DialKind::*};
+use crate::routing::Choice;
 use Hardware::*;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -8,6 +10,9 @@ pub enum Hardware {
     Toggle(&'static str, &'static str),
     Polarity,
     Steps,
+    Dial(DialKind),
+    HighPass,
+    ThreeWay(Choice),
 }
 pub struct Control {
     pub id: &'static str,
@@ -31,7 +36,79 @@ const fn control(
 }
 const KEY_FOLLOW: Hardware = Toggle("OFF", "ON");
 
+impl Control {
+    pub fn width(&self) -> u16 {
+        match self.hardware {
+            Dial(WaveLfo | WaveTwo) => 168,
+            Dial(WaveOne) => 152,
+            Dial(Octave | Mix) => 128,
+            Dial(Coarse) => 148,
+            Dial(Fine) => 112,
+            ThreeWay(_) => 108,
+            HighPass => 104,
+            _ => 80,
+        }
+    }
+}
+
+pub fn lookup(id: &str) -> Option<&'static Control> {
+    MODULES
+        .iter()
+        .flat_map(|(_, controls)| *controls)
+        .find(|control| control.id == id)
+}
+
 pub const MODULES: &[(&str, &[Control])] = &[
+    (
+        "LFO",
+        &[
+            control("lfo-rate-hz", "RATE", Fader, ""),
+            control("lfo-delay-seconds", "DELAY|TIME", Fader, ""),
+            control("lfo-shape", "WAVE FORM", Dial(WaveLfo), ""),
+        ],
+    ),
+    (
+        "VCO MODULATOR",
+        &[
+            control("vibrato-depth", "LFO|MOD", Fader, "LFO"),
+            control("pitch-envelope-depth", "ENV|MOD", Bipolar, "ENV-1"),
+            control("pitch-modulation-target", "", ThreeWay(Choice::Pitch), ""),
+            control("pulse-width", "", Fader, ""),
+            control("pulse-width-modulation", "", Fader, ""),
+            control("pwm-source", "", ThreeWay(Choice::Pwm), ""),
+        ],
+    ),
+    (
+        "VCO-1",
+        &[
+            control("cross-modulation", "CROSS|MOD", Fader, "VCO-2"),
+            control("oscillator-one-octave", "RANGE", Dial(Octave), ""),
+            control("oscillator-one-waveform", "WAVEFORM", Dial(WaveOne), ""),
+        ],
+    ),
+    (
+        "VCO-2",
+        &[
+            control("oscillator-sync", "SYNC", Toggle("OFF", "ON"), "VCO-1"),
+            control(
+                "oscillator-two-low-range",
+                "",
+                Toggle("NORMAL", "LOW FREQ"),
+                "",
+            ),
+            control("oscillator-two-semitones", "", Dial(Coarse), ""),
+            control("oscillator-two-cents", "FINE|TUNE", Dial(Fine), ""),
+            control("oscillator-two-waveform", "WAVEFORM", Dial(WaveTwo), ""),
+        ],
+    ),
+    (
+        "MIX",
+        &[control("oscillator-mix", "SOURCE|MIX", Dial(Mix), "")],
+    ),
+    (
+        "HPF",
+        &[control("highpass-cutoff", "CUT OFF|FREQ", HighPass, "")],
+    ),
     (
         "VCF",
         &[

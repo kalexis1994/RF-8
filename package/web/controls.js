@@ -1,47 +1,16 @@
-import { actuator_y, travel_fraction, readout } from "./app.js";
+import { actuator_y, physical_position, dial_degrees, readout } from "./app.js";
+import { bindGesture } from "./gestures.js";
 import { parameterChannel } from "./bridge.js";
 import { labels } from "./labels.js";
 
-function drag(lane, input, edit, stepped) {
-  const art = lane.querySelector("svg");
-  let pointer, offset;
-  const position = event => {
-    const bounds = art.getBoundingClientRect();
-    return 304 * (event.clientY - bounds.top) / bounds.height;
-  };
-  function move(event) {
-    if (event.pointerId !== pointer) return;
-    const fraction = travel_fraction(position(event) - offset, stepped);
-    const start = Number(input.min), step = Number(input.step);
-    const stops = Math.round((input.max - start) * fraction / step);
-    edit(Number((start + stops * step).toFixed(6)));
-  }
-  input.onpointerdown = event => {
-    if (pointer !== undefined || !event.isPrimary || event.button !== 0) return;
-    event.preventDefault();
-    input.focus({ preventScroll: true });
-    input.setPointerCapture(event.pointerId);
-    pointer = event.pointerId;
-    const current = (input.valueAsNumber - input.min) / (input.max - input.min);
-    const delta = position(event) - actuator_y(current, stepped);
-    offset = Math.abs(delta) <= (stepped ? 22 : 16) ? delta : 0;
-    lane.classList.add("dragging");
-    if (Math.abs(delta) > (stepped ? 22 : 16)) move(event);
-  };
-  input.onpointermove = move;
-  input.onlostpointercapture = () => {
-    pointer = undefined;
-    lane.classList.remove("dragging");
-  };
-  input.onpointerup = event => {
-    if (pointer === event.pointerId) input.releasePointerCapture(pointer);
-  };
-}
-
-export function bindControl(lane, parameter, error) {
+export function bindControl(lane, parameter, error, targets) {
   const { id, index, kind, name } = parameter;
   const input = lane.querySelector("input,button");
   const output = lane.querySelector("output");
+  const positions = lane.dataset.positions;
+  const manual = id === "pulse-width";
+  const bias = manual && document.querySelector("#bias");
+  const dial = lane.classList.contains("dial");
   const toggle = input.tagName === "BUTTON";
   const moving = lane.querySelector(".moving");
   const stepped = lane.classList.contains("steps");
@@ -50,7 +19,9 @@ export function bindControl(lane, parameter, error) {
   const title = legend.startsWith(module + " ") ? legend : module + " " + legend;
   input.setAttribute("aria-label", title);
   lane.dataset.rackforgeParameterIndex = index;
-  if (!toggle) Object.assign(input, { min: kind.minimum, max: kind.maximum, step: kind.step });
+  const limits = { min: kind.minimum, max: kind.maximum, step: kind.step };
+  if (!toggle) Object.assign(input, manual ? { min: 0, max: 255, step: 1 } : limits);
+  if (bias) Object.assign(bias, limits);
   function paint(value) {
     const text = readout(id, value) || labels[id]?.[Math.round(value)] ||
       value.toFixed(kind.step === 1 ? 0 : kind.step < 0.01 ? 3 : 2);
@@ -60,21 +31,33 @@ export function bindControl(lane, parameter, error) {
       input.setAttribute("aria-label", title + " " + text);
       lane.classList.toggle("down", value === 1);
     } else {
-      input.value = value;
+      const fraction = physical_position(id, value, kind.minimum, kind.maximum);
+      input.dataset.fraction = fraction;
+      if (manual) input.dataset.code = Math.round(fraction * 255);
       input.setAttribute("aria-valuetext", text);
-      if (moving) {
-        const fraction = (value - kind.minimum) / (kind.maximum - kind.minimum);
-        moving.setAttribute("transform", "translate(0 " + actuator_y(fraction, stepped) + ")");
+      if (positions) {
+        const slot = positions.indexOf(String(Math.round(value)));
+        lane.dataset.slot = input.value = slot;
+        if (id === "pwm-source") {
+          targets.get("pulse-width").hidden = value !== 1;
+          targets.get("pulse-width-modulation").hidden = value === 1;
+        }
+      } else input.value = manual ? input.dataset.code : value;
+      if (bias) {
+        bias.value = value;
+        bias.nextElementSibling.value = text;
       }
+      if (dial) moving.setAttribute("transform", "rotate(" + dial_degrees(id, fraction) + ")");
+      else if (moving) moving.setAttribute("transform", "translate(0 " + actuator_y(fraction, stepped) + ")");
     }
   }
   const channel = parameterChannel(index, paint, error);
   if (toggle) {
     input.onclick = () => channel.edit(Number(input.getAttribute("aria-checked") !== "true"));
-  } else {
-    input.oninput = () => channel.edit(input.valueAsNumber);
-    if (moving) drag(lane, input, channel.edit, stepped);
-  }
+  } else if (moving || positions) {
+    bindGesture(lane, input, parameter, channel.edit);
+  } else input.oninput = () => channel.edit(input.valueAsNumber);
+  if (bias) bias.oninput = () => channel.edit(bias.valueAsNumber);
   paint(kind.default);
   return channel;
 }
@@ -94,6 +77,12 @@ export function remainingControls(schema, targets) {
       label.querySelector("input").type = "range";
       group.append(label);
       targets.set(param.id, label);
+    }
+    if (page.id === "motion") {
+      // The original slider ends at a square wave. Retain the full RF-8 duty range as a trim.
+      const label = document.createElement("label");
+      label.innerHTML = 'Pulse bias<input id="bias" type="range" aria-label="Pulse bias"><output></output>';
+      group.append(label);
     }
     if (group.children.length > 1) extended.append(group);
   }

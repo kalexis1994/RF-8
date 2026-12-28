@@ -1,7 +1,19 @@
 //! RF-8 control surface. This module never runs on the audio thread.
 mod faceplate;
 mod layout;
-use layout::{Hardware, MODULES};
+mod rotary;
+mod routing;
+mod travel;
+// Use the same PWM transfer function as the factory patch compiler.
+#[path = "../../build_support/emitter.rs"]
+mod emitter;
+#[allow(dead_code)]
+#[path = "../../build_support/modulation_depth.rs"]
+mod modulation_depth;
+#[path = "../../src/pulse_width.rs"]
+mod pulse_width;
+
+use layout::{Hardware, lookup};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -24,14 +36,22 @@ pub fn travel_fraction(y: f64, stepped: bool) -> f64 {
 
 #[wasm_bindgen]
 pub fn readout(id: &str, value: f64) -> String {
-    let Some(control) = MODULES
-        .iter()
-        .flat_map(|(_, controls)| *controls)
-        .find(|control| control.id == id)
-    else {
+    let Some(control) = lookup(id) else {
         return String::new();
     };
     match control.hardware {
+        Hardware::Dial(kind) => kind.readout(value),
+        Hardware::ThreeWay(choice) => choice
+            .positions()
+            .into_iter()
+            .find(|(_, code)| *code == value as u8)
+            .map_or("", |(label, _)| label)
+            .into(),
+        Hardware::Fader if id == "lfo-rate-hz" => format!("{value:.2} Hz"),
+        Hardware::Fader if id == "lfo-delay-seconds" => format!("{value:.2} s"),
+        Hardware::Fader if id == "vibrato-depth" => format!("{value:.3} st"),
+        Hardware::Fader if id == "pulse-width" => format!("{:.1}%", value * 100.),
+        Hardware::HighPass => format!("{:.1}", value * 10.),
         Hardware::Toggle(up, down) => if value < 0.5 { up } else { down }.to_owned(),
         Hardware::Polarity => if value < 0.5 { "Normal" } else { "Inverted" }.to_owned(),
         Hardware::Steps => {

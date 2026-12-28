@@ -20,7 +20,7 @@ function mount(schema) {
   }
   remainingControls(schema, targets);
   for (const parameter of schema.parameters) {
-    channels.set(parameter.index, bindControl(targets.get(parameter.id), parameter, error));
+    channels.set(parameter.index, bindControl(targets.get(parameter.id), parameter, error, targets));
   }
 }
 
