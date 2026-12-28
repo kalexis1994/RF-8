@@ -61,9 +61,9 @@ Solo with more keys held than fit.
 
 The manual does not specify the remainder order, the Solo trigger pulse
 policy, chord detection or the electrical time constant of Poly-2 damping.
-These choices are estimates. To test them on a JP-8, record gate and
-trigger edges with TP7 and TP8 during low-note trills, uneven Unison
-chords and successive long-release notes with different overlaps.
+The [hardware evidence and capture plan](assignment_evidence.md)
+covers the early Solo legato report, possible Poly-2 slot reuse and
+the missing per-voice measurements for Unison.
 The [regression tests](../src/assignment_tests.rs) check these model
 choices and block-independent rendering.
 
