@@ -13,7 +13,7 @@ pub struct Performance {
     pub amplifier: [crate::amplifier::Controller; 2],
     arpeggiator: Arpeggiator,
     pub lfo: crate::lfo::Controller,
-    noise_sources: [crate::controller_noise::ControllerNoise; 2],
+    pub noise_sources: [crate::controller_noise::ControllerNoise; 2],
     sustain_pedal: bool,
     voice_sequence: u64,
     pitch_bend_semitones: f32,
@@ -37,6 +37,10 @@ impl Performance {
             .map(|voice| voice.oscillators.calibration);
         *self = Self {
             thermal: self.thermal,
+            noise_sources: self
+                .noise_sources
+                .each_ref()
+                .map(|source| source.reset_signal()),
             amplifier: self
                 .amplifier
                 .each_ref()
@@ -172,19 +176,15 @@ impl Performance {
                 .advance_internal(parameters, sample_rate_hz);
             self.apply_gate(gate);
         }
-        let mut noise_volts = [0.; 2];
-        for (group, source) in self.noise_sources.iter_mut().enumerate() {
-            noise_volts[group] = source.sample(
-                &coefficients.noise,
-                parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5,
-                group,
-            );
-        }
-        let modulation_frame = self.lfo.advance(
+        let early = parameters[NOISE_BOARD] > 0.5;
+        let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
+        let noise: [_; 2] = std::array::from_fn(|group| {
+            self.noise_sources[group].sample(&coefficients.noise, early, low, group)
+        });
+        let modulation_frame = self.lfo.advance_with_noise(
             parameters,
             &coefficients.lfo,
-            self.noise_sources[0]
-                .sample_hold_input_volts(parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5),
+            &noise[0].sample_hold,
             self.modulation_wheel,
         );
         let filter = self
@@ -211,7 +211,7 @@ impl Performance {
                 common_pitch_octaves: self.pitch_bend_semitones / 12.
                     + modulation_frame.pad.pitch_octaves,
                 vibrato_octaves: modulation_frame.vibrato_octaves,
-                noise_volts: noise_volts[index / 4],
+                noise_volts: noise[index / 4].audio_volts,
             };
             sum += voice.render_sample(
                 parameters,

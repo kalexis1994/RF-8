@@ -1,126 +1,146 @@
-//! Late module controller, p. 36. TR4 and TR5 switch the feedback of IC4.
-//! One continuously running generator feeds each group of four voices.
-#[derive(Clone, Copy)]
-struct FeedbackBranch {
-    retained: f64,
-    excitation: f64,
-}
+//! One continuously running module controller per group of four voices.
+mod calibration;
+mod circuit;
+mod diodes;
+#[cfg(test)]
+mod processor_tests;
+mod regulator;
+#[cfg(test)]
+mod tests;
 
-impl FeedbackBranch {
-    fn new(seconds: f64, resistance: f64, capacitance: f64) -> Self {
-        let time_constant = resistance * capacitance;
-        let retained = (-seconds / time_constant).exp();
-        // Integrated white current over one step of a first-order RC.
-        // Section 24 gives 5 Vpp for dense peaks. Assume +/-3 sigma.
-        let rms =
-            (5. / 6.) * (resistance / NORMAL_OHMS) * (NORMAL_OHMS * 68e-12 / time_constant).sqrt();
-        Self {
-            retained,
-            excitation: rms * (1. - retained * retained).sqrt(),
-        }
-    }
-    fn advance(self, state: &mut f64, innovation: f64) {
-        *state = *state * self.retained + innovation * self.excitation;
-    }
-}
+use crate::oscillator::SUBSTEPS;
+pub use calibration::NoiseCalibration;
+use circuit::{Circuit, Components, Nodes};
 
-const NORMAL_OHMS: f64 = 1. / (1. / 100e3 + 1. / 1.8e6);
+const TICK_HZ: f64 = 192000.;
+const TICK_SECONDS: f64 = 1. / TICK_HZ;
+// At the lowest host rate a frame can span 24 ticks plus one partial tick.
+const MAX_INTERVALS: usize = 25;
+
 pub struct NoiseCoefficients {
-    normal: FeedbackBranch,
-    low: FeedbackBranch,
-    input_coupling: f64,
-    output_coupling: f64,
+    parts: Components,
+    substep_hz: f64,
 }
+
 impl NoiseCoefficients {
     pub fn new(sample_rate_hz: f32) -> Self {
-        let seconds = 1. / f64::from(sample_rate_hz);
         Self {
-            normal: FeedbackBranch::new(seconds, NORMAL_OHMS, 68e-12),
-            low: FeedbackBranch::new(seconds, 1.8e6, 1e-9),
-            input_coupling: 1. - (-seconds / (47e3 * 1e-6)).exp(),
-            output_coupling: 1. - (-seconds / (100e3 * 1e-6)).exp(),
+            parts: Components::default(),
+            substep_hz: f64::from(sample_rate_hz) * SUBSTEPS as f64,
         }
     }
+}
+
+pub(crate) struct CaptureSignal {
+    volts: [f64; MAX_INTERVALS],
+    first_end: f64,
+    count: usize,
+}
+
+impl CaptureSignal {
+    #[cfg(test)]
+    pub fn constant(volts: f64) -> Self {
+        Self {
+            volts: [volts; MAX_INTERVALS],
+            first_end: f64::INFINITY,
+            count: 1,
+        }
+    }
+
+    /// Intersect the aperture with the original board intervals, even at 8 kHz.
+    pub fn track(&self, start: f64, duration: f64, mut integrate: impl FnMut(f64, f64)) {
+        let mut left: f64 = 0.;
+        for (index, volts) in self.volts[..self.count].iter().enumerate() {
+            let right = self.first_end + index as f64 * TICK_SECONDS;
+            let overlap = right.min(start + duration) - left.max(start);
+            if overlap > 0. {
+                integrate(*volts, overlap);
+            }
+            left = right;
+        }
+    }
+}
+
+pub(crate) struct NoiseFrame {
+    pub audio_volts: [f32; SUBSTEPS],
+    pub sample_hold: CaptureSignal,
 }
 
 #[derive(Default)]
 pub struct ControllerNoise {
-    random_state: u32,
-    normal: f64,
-    low: f64,
-    input_bias: f64,
-    output_bias: f64,
+    pub calibration: NoiseCalibration,
+    random_state: u64,
+    circuit: Circuit,
+    nodes: Nodes,
+    remaining: f64,
 }
+
 impl ControllerNoise {
-    /// IC4 pin 1 reaches the TR7 sampling switch before C1 and R7.
-    pub(crate) fn sample_hold_input_volts(&self, low_range: bool) -> f64 {
-        let source = if low_range { self.low } else { self.normal };
-        source - self.input_bias
+    pub fn reset_signal(&self) -> Self {
+        Self {
+            calibration: self.calibration,
+            ..Self::default()
+        }
+    }
+
+    fn excitation(&mut self, group: usize) -> f64 {
+        // Distinct Weyl increments followed by the SplitMix64 finalizer.
+        let increment = [0x9e37_79b9_7f4a_7c15, 0xd1b5_4a32_d192_ed03][group];
+        self.random_state = self.random_state.wrapping_add(increment);
+        let mut bits = self.random_state;
+        bits = (bits ^ (bits >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        bits = (bits ^ (bits >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        bits ^= bits >> 31;
+        // Four centered uniforms, normalized to unit variance.
+        let pairs = (bits & 0x0000_ffff_0000_ffff) + ((bits >> 16) & 0x0000_ffff_0000_ffff);
+        let sum = (pairs as u32) + ((pairs >> 32) as u32);
+        (f64::from(sum) - 131070.) * (1.7320508075688772 / 65536.)
     }
 
     pub fn sample(
         &mut self,
-        coefficients: &NoiseCoefficients,
-        low_range: bool,
+        rates: &NoiseCoefficients,
+        early: bool,
+        low: bool,
         group: usize,
-    ) -> f32 {
-        // Three independent unit uniforms centered on zero have variance 1/4.
-        let mut innovation = 0.;
-        for _ in 0..3 {
-            self.random_state = self
-                .random_state
-                .wrapping_mul(1_664_525)
-                .wrapping_add(1_013_904_223 + 2 * group as u32);
-            innovation += f64::from(self.random_state as i32) / 2147483648.;
+    ) -> NoiseFrame {
+        let mut sample_hold = CaptureSignal {
+            volts: [0.; MAX_INTERVALS],
+            first_end: 0.,
+            count: 0,
+        };
+        // Express time in units of 1 / (substep_hz * TICK_HZ). This keeps
+        // tick boundaries exact for integer host rates without a drifting clock.
+        if self.remaining > 0. {
+            sample_hold.first_end = self.remaining / rates.substep_hz * TICK_SECONDS;
+            sample_hold.volts[0] = self.nodes.sample_hold;
+            sample_hold.count = 1;
+        } else {
+            sample_hold.first_end = TICK_SECONDS;
         }
-        coefficients.normal.advance(&mut self.normal, innovation);
-        coefficients.low.advance(&mut self.low, innovation);
-        let signal = if low_range { self.low } else { self.normal };
-        self.input_bias += coefficients.input_coupling * (signal - self.input_bias);
-        let coupled = signal - self.input_bias;
-        self.output_bias += coefficients.output_coupling * (coupled - self.output_bias);
-        (coupled - self.output_bias).clamp(-5., 10.) as f32
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn controller_noise_changes_bandwidth_with_range() {
-        for rate in [44100, 48000, 96000] {
-            let coefficients = NoiseCoefficients::new(rate as f32);
-            let mut normal = ControllerNoise::default();
-            let mut low = ControllerNoise::default();
-            let mut other = ControllerNoise::default();
-            let mut repeat = ControllerNoise::default();
-            let mut last = [0.; 2];
-            let mut differences = [0.; 2];
-            let mut energy = [0.; 2];
-            let mut correlation = 0.;
-            for _ in 0..rate {
-                let white = normal.sample(&coefficients, false, 0);
-                assert_eq!(repeat.sample(&coefficients, false, 0), white);
-                correlation += f64::from(white * other.sample(&coefficients, false, 1));
-                for (index, sample) in [white, low.sample(&coefficients, true, 0)]
-                    .into_iter()
-                    .enumerate()
-                {
-                    assert!((-5.0..=10.).contains(&sample));
-                    let voltage = f64::from(sample);
-                    energy[index] += voltage * voltage;
-                    differences[index] += (voltage - last[index]).powi(2);
-                    last[index] = voltage;
+        let audio_volts = std::array::from_fn(|_| {
+            let mut left = TICK_HZ;
+            let mut area = 0.;
+            while left > 0. {
+                if self.remaining == 0. {
+                    let excitation = self.excitation(group);
+                    self.nodes =
+                        self.circuit
+                            .tick(&rates.parts, self.calibration, excitation, early, low);
+                    self.remaining = rates.substep_hz;
+                    sample_hold.volts[sample_hold.count] = self.nodes.sample_hold;
+                    sample_hold.count += 1;
                 }
+                let overlap = self.remaining.min(left);
+                area += overlap * self.nodes.audio;
+                self.remaining -= overlap;
+                left -= overlap;
             }
-            let rms = energy.map(|total| (total / f64::from(rate)).sqrt());
-            let ratio = differences[1] / differences[0];
-            println!("{rate} Hz normal/LOW RMS {rms:.4?} V, difference energy ratio {ratio:.5}");
-            assert!((0.78..0.89).contains(&rms[0]));
-            assert!((0.65..1.3).contains(&rms[1]));
-            assert!(ratio < 0.04);
-            assert!((correlation / energy[0]).abs() < 0.03);
+            (area * TICK_SECONDS) as f32
+        });
+        NoiseFrame {
+            audio_volts,
+            sample_hold,
         }
     }
 }

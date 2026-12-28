@@ -75,8 +75,8 @@ runs from oscillator 2 to oscillator 1. Synchronization runs the other way.
 
 The [Rust oscillator model](vco/circuit_model.md) tracks nominal capacitor
 charge, integrates the selected waveform across fractional resets and
-preserves saw and pulse DC on the X-MOD route. Controller noise is shared
-in groups of four. The [results](vco/refinement_results.md) separate numerical checks
+preserves saw and pulse DC on the X-MOD route. [Controller noise](noise/circuit_model.md) is shared
+in groups of four. Board revision determines gain control and TR7 routing. The [results](vco/refinement_results.md) separate numerical checks
 from open measurements, including shaper symmetry, LOW tuning and TP4
 polarity. See also the [comparison projects](vco/public_projects.md).
 

@@ -5,7 +5,7 @@ const STILL: Modulation = Modulation {
     pulse_width_lfo: 0.,
     common_pitch_octaves: 0.,
     vibrato_octaves: 0.,
-    noise_volts: 0.,
+    noise_volts: [0.; crate::oscillator::SUBSTEPS],
 };
 
 #[test]
@@ -82,4 +82,25 @@ fn shaper_feedback_preserves_charge_and_area_across_subdivision() {
         assert!((split - full).abs() < 1e-12);
         assert!((sum / 5. - whole).abs() < 1e-12);
     }
+}
+
+#[test]
+fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
+    let mut settings = FACTORY_PROGRAMS[0].1;
+    settings[OSCILLATOR_TWO_WAVEFORM] = 3.;
+    settings[OSCILLATOR_MIX] = 1.;
+    settings[CROSS_MODULATION] = 1.;
+    let path = PitchPath::new(&settings, 48000.);
+    let motion = Modulation {
+        noise_volts: [-1., 2., 1., 3.],
+        ..STILL
+    };
+    let mut pair = OscillatorPair::default();
+    let mixed = pair.mix(&settings, &path, 69, 0., motion);
+    for (output, volts) in mixed.into_iter().zip(motion.noise_volts) {
+        assert!((output - f64::from(volts) / 5.).abs() < 1e-12);
+    }
+    settings[OSCILLATOR_MIX] = 0.;
+    let master = |motion| OscillatorPair::default().mix(&settings, &path, 69, 0., motion);
+    assert_ne!(master(motion), master(STILL));
 }

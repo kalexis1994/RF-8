@@ -120,7 +120,7 @@ mod tests {
             pulse_width_lfo: 0.,
             common_pitch_octaves: 0.,
             vibrato_octaves: 0.,
-            noise_volts: 0.,
+            noise_volts: [0.; crate::oscillator::SUBSTEPS],
         };
         let frame = crate::filter::Panel::default().advance(&parameters, &coefficients.filter, 0.);
         let mut voice = Voice::default();

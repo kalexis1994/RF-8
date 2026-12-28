@@ -14,6 +14,7 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "noise-board": ["Late", "Early"],
   "pad-hold": ["Off", "On"],
   "pad-pitch-profile": ["Circuit", "Reid JP-8"],
   "envelope-one-polarity": ["Normal", "Inverted"],

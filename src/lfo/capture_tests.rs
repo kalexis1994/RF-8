@@ -67,3 +67,30 @@ fn leakage_and_aperture_apply_only_in_their_respective_intervals() {
         assert!(calibration.with_sample_hold(400., 150., invalid).is_none());
     }
 }
+
+#[test]
+fn tr7_tracks_board_ticks_across_fractional_frame_edges() {
+    use crate::controller_noise::{ControllerNoise, NoiseCoefficients};
+    let mut parameters = FACTORY_PROGRAMS[0].1;
+    parameters[LFO_RATE_HZ] = 11.;
+    for early in [false, true] {
+        let mut reference = None;
+        for rate in [8000, 44100, 48000, 96000, 384000] {
+            let rates = Rates::new(&parameters, rate as f32);
+            let source_rates = NoiseCoefficients::new(rate as f32);
+            let mut source = ControllerNoise::default();
+            let mut controller = Controller::default();
+            for _ in 0..rate / 10 {
+                let frame = source.sample(&source_rates, early, true, 0);
+                controller.advance_with_noise(&parameters, &rates, &frame.sample_hold, 0.);
+            }
+            let held = controller.core.hold_volts;
+            assert!(held.abs() > 0.001);
+            let expected = *reference.get_or_insert(held);
+            assert!(
+                (held - expected).abs() < 1e-7,
+                "{rate} Hz, {held} vs {expected}"
+            );
+        }
+    }
+}

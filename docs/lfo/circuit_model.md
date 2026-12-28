@@ -2,7 +2,7 @@
 
 [Verification and calibration](results.md) · [Rust controller](../../src/lfo.rs) · [Waveform generation](../../src/lfo/oscillator.rs)
 
-RF-8 0.13.0 follows the [revised module controller, service sheet 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36).
+The LFO core follows the [revised module controller, service sheet 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36).
 Compare [sheet 11](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=11)
 before applying the same values to earlier instruments. The absolute levels
 below are computed from the drawing and explicit assumptions. No original
@@ -23,7 +23,7 @@ keyboard and modulation state.
 TR11 → IC8 / C8 → TR10 → IC7 comparator → square and IC8 feedback
                      ├─→ D9 / D10 → sine
                      └─→ IC6 / TR9 + comparator → ramp
-IC4 noise → TR7 / C4 clocked by TR6 → held voltage
+IC4 (Late) or IC3 (Early) noise → TR7 / C4 clocked by TR6 → held voltage
 four taps → IC5 → IC6 → AL-8 → panel A → AL-9 → IC16 → LM-26
                                                      ↑
                     gate edge → IC17 / C20 → TR24 → TR23
@@ -74,14 +74,14 @@ The equations use the sign after the IC6 and IC16 inversions.
   stage. Finite switch resistance can change the midpoint and curvature.
 - **Sample and hold.** The falling IC7 edge drives TR6 through C7. Model
   the [aperture](hardware_evidence.md) as 447.0 µs with a 150 Ω switch
-  charging C4 (68 nF). TR7 samples the upper controller's IC4 signal
-  before output coupling. The [noise source](../../src/controller_noise.rs)
-  runs with both oscillator ranges. Hold ideally after acquisition, apply
+  charging C4 (68 nF). TR7 samples the upper controller before
+  output coupling. The [noise board](../noise/circuit_model.md) supplies
+  white from early IC3 or the selected range from late IC4. Hold ideally after acquisition, apply
   the −5/+10 V clamp and the approximate 100/(47 + 2.2) gain. Both
   bandwidth and clock phase affect successive samples. Initial voltage
   is zero until the first falling edge. Aperture, switch resistance,
-  leakage and charge injection need measurements. The aperture is
-  represented at the host sample rate.
+  leakage and charge injection need measurements. The model integrates each overlapping
+  192 kHz noise interval during the aperture.
 
 All taps run from the same triangle. The held voltage keeps updating
 while another tap is selected. Model IC6 feedback R48/C89 with a 100 µs

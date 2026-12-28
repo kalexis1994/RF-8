@@ -63,10 +63,12 @@ impl Rates {
     }
 }
 
-struct Controls {
+use crate::controller_noise::CaptureSignal;
+
+struct Controls<'a> {
     waveform: u8,
     trim: LfoCalibration,
-    noise_volts: f64,
+    noise: &'a CaptureSignal,
 }
 
 #[derive(Default)]
@@ -131,11 +133,27 @@ impl Controller {
         gain
     }
 
+    #[cfg(test)]
     pub fn advance(
         &mut self,
         parameters: &Parameters,
         rates: &Rates,
         noise_volts: f64,
+        wheel: f32,
+    ) -> Frame {
+        self.advance_with_noise(
+            parameters,
+            rates,
+            &CaptureSignal::constant(noise_volts),
+            wheel,
+        )
+    }
+
+    pub fn advance_with_noise(
+        &mut self,
+        parameters: &Parameters,
+        rates: &Rates,
+        noise: &CaptureSignal,
         wheel: f32,
     ) -> Frame {
         let log_bias = settle(
@@ -152,7 +170,7 @@ impl Controller {
         let controls = Controls {
             waveform: parameters[LFO_SHAPE] as u8,
             trim: self.calibration,
-            noise_volts,
+            noise,
         };
         let send = self.core.advance(rates, speed, &controls);
         // IC16 and R136/R138 feed LM-26 and the three downstream OTA paths.

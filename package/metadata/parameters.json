@@ -1255,6 +1255,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 58,
+      "id": "noise-board",
+      "name": "Noise Board",
+      "page": "osc",
+      "order": 58,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

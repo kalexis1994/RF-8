@@ -71,23 +71,12 @@ of the shift by 47 mV, raising the estimate by about 3.3%.
 
 ## Controller noise and vibrato
 
-The [noise model](../../src/controller_noise.rs) reduces the two feedback
-paths around IC4 to first-order responses.
-
-| Range | Feedback resistance | Capacitance | Nominal corner |
-| --- | ---: | ---: | ---: |
-| Normal | R31 in parallel with R32, 94.74 kΩ | C76, 68 pF | 24.71 kHz |
-| LOW | R32, 1.8 MΩ | C2, 1 nF | 88.42 Hz |
-
-Each controller uses a deterministic random excitation shared by its four
-voices. Two running filter states approximate range switching. The discrete
-innovation scales with the square root of the integrated RC noise power.
-AC coupling uses C86/R44 and C1/R2. Normal level interprets the dense
-5 V peak-to-peak region in [section 24, p. 29](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=29)
-as six standard deviations. That conversion is an assumption. Switch
-transients, actual noise density, the TR8 source, gain regulation, diode
-clipping and loading need physical data. The switched low-pass does not
-establish an exact pink spectrum.
+The [noise circuit](../noise/circuit_model.md) supplies one signal per
+group of four voices. The late board regulates IC3 and switches IC4
+feedback between the 24.71 kHz and 88.42 Hz networks. The early board
+uses a manual trim and a separate 72.34 Hz inverter. Its TR7 input
+stays white. See the [TP4 simulation](../noise/results.md) for levels,
+range changes and remaining measurements.
 
 Section 22 calls for two octaves peak to peak. The existing vibrato control
 keeps semitones as its unit and now reaches 12 in either direction. CC1

@@ -42,7 +42,8 @@ settings, actual reset pulse duration and analog alias comparisons open.
   to +4.133830 V on IC13A with −39.775 mV mean. IC5A produced 0.000521
   to 9.999479 V with 5 V mean. The off-grid junction current residual
   was at most 0.031036 nA. This measures interpolation accuracy only.
-- Over one second at 48 kHz the controller noise RMS was 0.834 V in Normal
+- In the earlier model (see [current results](../noise/results.md)),
+  over one second at 48 kHz the controller noise RMS was 0.834 V in Normal
   and 0.942 V in LOW. The ratio of successive-sample difference energies
   was 0.01549. Across 44.1, 48 and 96 kHz the ratio stayed below 0.017.
 - The original C2 pulse, three-octave X-MOD and synchronized range checks

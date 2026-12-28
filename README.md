@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.13.0 reads states v1 through v9 and writes v9.
+a new Rust implementation. Version 0.14.0 reads states v1 through v10 and writes v10.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 58 controls across seven sections.
+internal arpeggiator. The panel exposes 59 controls across seven sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -38,6 +38,25 @@ silence. All three controls default to zero for existing and factory programs.
 [Measurements and limits](docs/vco/refinement_results.md) ·
 [Public projects](docs/vco/public_projects.md)
 
+## Noise generator
+
+In **VCO 1 + 2**, select **Noise** on VCO-2 and move the mixer towards
+VCO-2. Open the filter and switch between **Normal** and **Low**.
+Each group of four voices shares one continuously running noise generator.
+
+**Noise Board** selects the circuit independently of VCF calibration.
+**Late** uses the BA662 gain loop. LOW darkens the audio and the sample
+and hold input together. **Early** uses the manually trimmed TL082.
+LOW selects a separate inverter while sample and hold keeps receiving
+white noise. To hear the modulation alone, select a pitched waveform on
+VCO-1, move the mixer fully towards it and try S&H with vibrato.
+
+Factory programs and states v1–v9 select Late. The noise sequence and
+sample and hold response have changed, so earlier patches may sound different.
+
+[Controller schematics and assumptions](docs/noise/circuit_model.md) ·
+[TP4 simulation and measurements still needed](docs/noise/results.md)
+
 ## Filter model
 
 In **HPF + VCF**, **VCF calibration** selects the two service setups.
@@ -67,7 +86,7 @@ The service oscillation trim is available to the Rust test harness.
 In **Modulator**, set **LFO Hz** from 0.05 to 40 Hz and choose sine,
 descending ramp, square or sample and hold. One free-running oscillator
 drives all eight voices in Whole mode. The random tap samples the upper
-controller noise even while a different waveform is selected. Switching
+controller noise even while a different waveform is selected. On the Late board,
 the VCO-2 range changes that noise source.
 
 Try **Reed** with a 5 Hz sine, 0.3 semitones of vibrato and **LFO Delay (s)**
@@ -152,7 +171,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.13.0.rfplugin
+rackforge-store pack package RF-8-0.14.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

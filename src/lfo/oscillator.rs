@@ -55,6 +55,7 @@ pub(super) fn saw_volts(triangle: f64, falling: bool, trim: LfoCalibration) -> f
 impl Oscillator {
     fn segment(
         &mut self,
+        offset: f64,
         seconds: f64,
         speed: f64,
         controls: &super::Controls,
@@ -67,8 +68,10 @@ impl Oscillator {
         // TR7 and C4 track during the edge pulse, even with another tap selected.
         let tracking = seconds.min(self.aperture_left);
         if tracking > 0. {
-            let acquired = -(-tracking / controls.trim.acquisition_seconds).exp_m1();
-            self.hold_volts += acquired * (controls.noise_volts - self.hold_volts);
+            controls.noise.track(offset, tracking, |volts, duration| {
+                let acquired = -(-duration / controls.trim.acquisition_seconds).exp_m1();
+                self.hold_volts += acquired * (volts - self.hold_volts);
+            });
             self.aperture_left -= tracking;
         }
         if controls.trim.leakage_volts_per_second != 0. {
@@ -107,7 +110,7 @@ impl Oscillator {
         // Even 120 Hz at 8 kHz cannot cross two thresholds per frame.
         if speed * rates.seconds >= distance {
             let before = (distance / speed).clamp(0., rates.seconds);
-            self.segment(before, speed, controls, None);
+            self.segment(0., before, speed, controls, None);
             self.triangle_volts = if self.falling {
                 -TRIP_VOLTS
             } else {
@@ -117,9 +120,9 @@ impl Oscillator {
             if self.falling {
                 self.aperture_left = controls.trim.aperture_seconds;
             }
-            self.segment(rates.seconds - before, speed, controls, None);
+            self.segment(before, rates.seconds - before, speed, controls, None);
         } else {
-            self.segment(rates.seconds, speed, controls, Some(rates.send_step));
+            self.segment(0., rates.seconds, speed, controls, Some(rates.send_step));
         }
         self.send_volts
     }

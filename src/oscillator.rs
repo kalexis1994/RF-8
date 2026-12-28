@@ -37,7 +37,7 @@ pub struct Modulation {
     pub pulse_width_lfo: f32,
     pub common_pitch_octaves: f32,
     pub vibrato_octaves: f32,
-    pub noise_volts: f32,
+    pub noise_volts: [f32; SUBSTEPS],
 }
 
 struct Controls {
@@ -74,7 +74,7 @@ impl Controls {
             0 => Tap::SineJunction,
             1 => Tap::Ramp,
             2 => Tap::Pulse(duty),
-            _ => Tap::Noise(modulation.noise_volts as f64),
+            _ => Tap::Noise(f64::from(modulation.noise_volts[0])),
         };
         let modulation_volts =
             (modulation.vibrato_octaves + 3. * envelope * parameters[PITCH_ENVELOPE_DEPTH]) as f64;
@@ -112,7 +112,7 @@ impl OscillatorPair {
         envelope: f32,
         modulation: Modulation,
     ) -> [f64; SUBSTEPS] {
-        let controls = Controls::read(
+        let mut controls = Controls::read(
             &self.calibration,
             parameters,
             path,
@@ -120,7 +120,12 @@ impl OscillatorPair {
             envelope,
             modulation,
         );
-        std::array::from_fn(|_| self.advance(&controls, path))
+        std::array::from_fn(|index| {
+            if let Tap::Noise(volts) = &mut controls.second_tap {
+                *volts = f64::from(modulation.noise_volts[index]);
+            }
+            self.advance(&controls, path)
+        })
     }
 }
 

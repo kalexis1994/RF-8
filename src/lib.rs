@@ -12,6 +12,7 @@ mod patch_state;
 mod performance;
 mod voice;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
+pub use controller_noise::NoiseCalibration;
 pub use envelope::{EnvelopeCalibration, EnvelopeTiming};
 pub use filter::FilterCalibration;
 pub use lfo::LfoCalibration;
@@ -43,6 +44,13 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Install independent noise profiles for A–D and E–H without resetting C90.
+    pub fn set_noise_calibration(&mut self, profiles: [NoiseCalibration; 2]) {
+        for (source, profile) in self.performance.noise_sources.iter_mut().zip(profiles) {
+            source.calibration = profile;
+        }
+    }
+
     /// Calibrate the selected Whole-mode controller without restarting the oscillator.
     pub fn set_lfo_calibration(&mut self, profile: LfoCalibration) {
         self.performance.lfo.calibration = profile;

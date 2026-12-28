@@ -8,6 +8,8 @@ mod emitter;
 mod filter_bias;
 #[path = "build_support/lfo_tables.rs"]
 mod lfo_tables;
+#[path = "build_support/noise_diodes.rs"]
+mod noise_diodes;
 #[path = "build_support/oscillator_tables.rs"]
 mod oscillator_tables;
 #[path = "build_support/switching_diode.rs"]
@@ -101,6 +103,12 @@ fn main() {
     )
     .unwrap();
     println!("cargo:rerun-if-changed=build_support/switching_diode.rs");
+    println!("cargo:rerun-if-changed=build_support/noise_diodes.rs");
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("noise_diodes.rs"),
+        noise_diodes::tables(),
+    )
+    .unwrap();
     println!("cargo:rerun-if-changed=build_support/lfo_tables.rs");
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("lfo_tables.rs"),
