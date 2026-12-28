@@ -11,6 +11,7 @@ mod patch_state;
 mod performance;
 mod voice;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
+pub use envelope::{EnvelopeCalibration, EnvelopeTiming};
 pub use filter::FilterCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
@@ -22,21 +23,40 @@ mod processor_tests;
 pub struct Rf8Processor {
     sample_rate_hz: f32,
     parameters: Parameters,
+    envelope_timing: [EnvelopeTiming; 2],
     coefficients: VoiceCoefficients,
     performance: Performance,
 }
 impl Default for Rf8Processor {
     fn default() -> Self {
         let parameters = FACTORY_PROGRAMS[0].1;
+        let envelope_timing = Default::default();
         Self {
             sample_rate_hz: 48000.,
             parameters,
-            coefficients: VoiceCoefficients::new(&parameters, 48000.),
+            envelope_timing,
+            coefficients: VoiceCoefficients::new(&parameters, 48000., &envelope_timing),
             performance: Performance::default(),
         }
     }
 }
 impl Rf8Processor {
+    fn refresh_coefficients(&mut self) {
+        self.coefficients =
+            VoiceCoefficients::new(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+    }
+
+    /// Set the shared panel law for ENV-1 and ENV-2 without interrupting notes.
+    pub fn set_envelope_timing(&mut self, timing: [EnvelopeTiming; 2]) {
+        self.envelope_timing = timing;
+        self.refresh_coefficients();
+    }
+
+    /// Set independent IR3R01 profiles in voice order A..H, ENV-1 then ENV-2.
+    pub fn set_envelope_calibration(&mut self, profiles: [[EnvelopeCalibration; 2]; 8]) {
+        self.performance.set_envelope_calibration(profiles);
+    }
+
     /// Install separate LM-39 calibrations for the A–D and E–H controllers.
     pub fn set_amplifier_controllers(&mut self, profiles: [AmplifierControllerCalibration; 2]) {
         for (controller, profile) in self.performance.amplifier.iter_mut().zip(profiles) {
@@ -79,7 +99,7 @@ impl Processor for Rf8Processor {
     }
     fn reset(&mut self) {
         self.performance.reset();
-        self.coefficients = VoiceCoefficients::new(&self.parameters, self.sample_rate_hz);
+        self.refresh_coefficients();
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {
         let parameter_index = index as usize;
@@ -95,7 +115,7 @@ impl Processor for Rf8Processor {
             if parameter_index == ARPEGGIATOR_ENABLED || parameter_index == ARP_CLOCK {
                 self.reset();
             } else {
-                self.coefficients = VoiceCoefficients::new(&self.parameters, self.sample_rate_hz);
+                self.refresh_coefficients();
             }
         }
         true

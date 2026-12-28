@@ -20,10 +20,10 @@ fn previous_programs_recall_full_level_without_tremolo() {
         assert!(instrument.set_parameter(VCA_LFO_MODULATION as u32, 3.));
         assert!(instrument.load_state(&previous), "{name}");
         assert_eq!(instrument.parameters, values);
-        assert_eq!(&instrument.parameters[47..], &[1., 0.]);
-        let mut state = [0; 200];
-        assert_eq!(instrument.save_state(&mut state), Some(200));
-        state[196..].copy_from_slice(&1.5f32.to_le_bytes());
+        assert_eq!(&instrument.parameters[47..49], &[1., 0.]);
+        let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(instrument.save_state(&mut state), Some(state.len()));
+        state[196..200].copy_from_slice(&1.5f32.to_le_bytes());
         assert!(!instrument.load_state(&state));
         assert_eq!(instrument.parameters, values);
     }

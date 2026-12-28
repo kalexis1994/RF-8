@@ -9,6 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
     panel: crate::filter::Panel,
+    envelopes: [crate::envelope::Controller; 2],
     pub amplifier: [crate::amplifier::Controller; 2],
     arpeggiator: Arpeggiator,
     random_state: u32,
@@ -26,6 +27,10 @@ fn vibrato_octaves(panel_semitones: f32, wheel: f32, waveform: f32) -> f32 {
 
 impl Performance {
     pub fn reset(&mut self) {
+        let envelope_profiles = self
+            .voices
+            .each_ref()
+            .map(|voice| voice.envelopes.map(|chip| chip.calibration));
         let amplifiers = self
             .voices
             .each_ref()
@@ -44,6 +49,7 @@ impl Performance {
             ..Self::default()
         };
         self.set_calibration(calibration);
+        self.set_envelope_calibration(envelope_profiles);
         for ((voice, filter), amplifier) in self.voices.iter_mut().zip(filters).zip(amplifiers) {
             voice.filter.calibration = filter;
             voice.amplifier.calibration = amplifier;
@@ -53,6 +59,14 @@ impl Performance {
     pub fn set_calibration(&mut self, calibration: [[crate::OscillatorCalibration; 2]; 8]) {
         for (voice, pair) in self.voices.iter_mut().zip(calibration) {
             voice.oscillators.calibration = pair;
+        }
+    }
+
+    pub fn set_envelope_calibration(&mut self, profiles: [[crate::EnvelopeCalibration; 2]; 8]) {
+        for (voice, pair) in self.voices.iter_mut().zip(profiles) {
+            for (chip, profile) in voice.envelopes.iter_mut().zip(pair) {
+                chip.install(profile);
+            }
         }
     }
 
@@ -196,6 +210,10 @@ impl Performance {
         let filter = self
             .panel
             .advance(parameters, &coefficients.filter, modulator);
+        let shapes = self
+            .envelopes
+            .each_mut()
+            .map(|controller| controller.advance(&coefficients.envelopes));
         let levels = self.amplifier.each_mut().map(|controller| {
             controller.advance(parameters, coefficients.amplifier_control, modulator)
         });
@@ -214,6 +232,7 @@ impl Performance {
                 coefficients,
                 filter.for_voice(index, &voice.filter.calibration),
                 levels[index / 4],
+                shapes[index / 4],
                 modulation,
             );
         }

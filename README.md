@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.10.0 reads states v1 through v6 and writes v6.
+a new Rust implementation. Version 0.11.0 reads states v1 through v7 and writes v7.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 49 controls across six sections.
+internal arpeggiator. The panel exposes 52 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -62,6 +62,22 @@ The service oscillation trim is available to the Rust test harness.
 [Filter circuit and sources](docs/vcf/circuit_model.md) ·
 [Calibration and measured simulation results](docs/vcf/results.md)
 
+## Envelopes
+
+Each of the eight voices has two IR3R01 models. **Polarity** reverses
+Env I at the pitch, PWM and filter inputs. The filter can also take Env II.
+Env II always controls the amplifier. Each **Key Follow** switch shortens
+attack, decay and release as you move up the keyboard. Try holding a chord
+on **Glass Canopy** and switching Env II tracking on and off.
+
+Older patches open with normal polarity and tracking off. The new slider
+law, attack curvature and retained charge on voice reuse change the sound
+even when the saved values match. Version 0.11.0 uses a nominal 5 s maximum
+attack. The 6 s service setup is available through the native Rust API.
+
+[Envelope circuit and sources](docs/envelopes/circuit_model.md) ·
+[Timing predictions, verification and calibration](docs/envelopes/results.md)
+
 ## Amplifier model
 
 In **Env II · VCA**, **VCA Level** controls the envelope gain of each
@@ -96,7 +112,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.10.0.rfplugin
+rackforge-store pack package RF-8-0.11.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

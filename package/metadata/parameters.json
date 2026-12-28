@@ -1061,6 +1061,69 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 49,
+      "id": "envelope-one-polarity",
+      "name": "Polarity",
+      "page": "env1",
+      "order": 49,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 50,
+      "id": "envelope-one-key-follow",
+      "name": "Key Follow",
+      "page": "env1",
+      "order": 50,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 51,
+      "id": "envelope-two-key-follow",
+      "name": "Key Follow",
+      "page": "env2",
+      "order": 51,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

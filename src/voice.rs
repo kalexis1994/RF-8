@@ -6,49 +6,29 @@ use crate::{
     oscillator::{Modulation, OscillatorPair, PitchPath},
     parameters::*,
 };
-// Recomputed on edits, outside the per-voice loop. Time knobs use exponential
-// interpolation. Decay and release reach 1% of the initial error at time T.
+// Recomputed on edits, outside the per-voice loop.
 pub struct VoiceCoefficients {
     pub(crate) thermal: crate::oscillator::thermal::ThermalCoefficients,
     pub noise: crate::controller_noise::NoiseCoefficients,
-    envelopes: [[f32; 4]; 2],
+    pub envelopes: crate::envelope::ControllerRates,
     pub filter: FilterCoefficients,
     pub amplifier_control: ControllerRates,
     output_rates: OutputRates,
     pitch_path: PitchPath,
 }
 impl VoiceCoefficients {
-    pub fn new(parameters: &Parameters, sample_rate_hz: f32) -> Self {
-        let rates = |[attack, decay, sustain, release]: [usize; 4]| {
-            let tail =
-                |duration: f32| (-4605.17 / (sample_rate_hz * 10000f32.powf(duration))).exp();
-            [
-                1. - (-1609.438 / (sample_rate_hz * 5000f32.powf(parameters[attack]))).exp(),
-                1. - tail(parameters[decay]),
-                parameters[sustain],
-                tail(parameters[release]),
-            ]
-        };
+    pub fn new(
+        parameters: &Parameters,
+        sample_rate_hz: f32,
+        timing: &[crate::EnvelopeTiming; 2],
+    ) -> Self {
         Self {
             thermal: crate::oscillator::thermal::ThermalCoefficients::new(
                 parameters,
                 1. / f64::from(sample_rate_hz),
             ),
             noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz),
-            envelopes: [
-                rates([
-                    ENVELOPE_ONE_ATTACK,
-                    ENVELOPE_ONE_DECAY,
-                    ENVELOPE_ONE_SUSTAIN,
-                    ENVELOPE_ONE_RELEASE,
-                ]),
-                rates([
-                    ENVELOPE_TWO_ATTACK,
-                    ENVELOPE_TWO_DECAY,
-                    ENVELOPE_TWO_SUSTAIN,
-                    ENVELOPE_TWO_RELEASE,
-                ]),
-            ],
+            envelopes: crate::envelope::ControllerRates::new(parameters, sample_rate_hz, timing),
             filter: FilterCoefficients::new(sample_rate_hz),
             amplifier_control: ControllerRates::new(1. / f64::from(sample_rate_hz)),
             output_rates: OutputRates::new(
@@ -66,7 +46,7 @@ pub struct Voice {
     pub active: bool,
     pub age: u64,
     pub(crate) oscillators: OscillatorPair,
-    envelopes: [Envelope; 2],
+    pub(crate) envelopes: [Envelope; 2],
     pub(crate) filter: VoiceFilter,
     pub(crate) amplifier: Amplifier,
     decimator: Decimator,
@@ -74,17 +54,13 @@ pub struct Voice {
 
 impl Voice {
     pub fn start(&mut self, key: u8, age: u64) {
-        *self = Self {
-            key,
-            active: true,
-            gate: true,
-            age,
-            oscillators: self.oscillators,
-            filter: self.filter,
-            amplifier: self.amplifier,
-            decimator: self.decimator,
-            ..Self::default()
-        };
+        self.key = key;
+        self.active = true;
+        self.gate = true;
+        self.age = age;
+        for chip in &mut self.envelopes {
+            chip.trigger(key);
+        }
     }
     pub fn render_sample(
         &mut self,
@@ -92,17 +68,12 @@ impl Voice {
         coefficients: &VoiceCoefficients,
         filter_frame: FilterFrame,
         level: Level,
+        shapes: [crate::envelope::Shape; 2],
         modulation: Modulation,
     ) -> f32 {
         let key = if self.age == 0 { 69 } else { self.key };
-        let (first_envelope, amplitude) = if self.active {
-            (
-                self.envelopes[0].advance(self.gate, &coefficients.envelopes[0]),
-                self.envelopes[1].advance(self.gate, &coefficients.envelopes[1]),
-            )
-        } else {
-            (0., 0.)
-        };
+        let first_envelope = self.envelopes[0].advance(self.gate, shapes[0]);
+        let amplitude = self.envelopes[1].advance(self.gate, shapes[1]);
         let contour = if parameters[FILTER_ENVELOPE_SOURCE] == 0. {
             first_envelope
         } else {
@@ -142,7 +113,7 @@ mod tests {
         let mut parameters = FACTORY_PROGRAMS[0].1;
         parameters[PITCH_ENVELOPE_DEPTH] = 0.;
         parameters[PULSE_WIDTH_MODULATION] = 0.;
-        let coefficients = VoiceCoefficients::new(&parameters, 48000.);
+        let coefficients = VoiceCoefficients::new(&parameters, 48000., &Default::default());
         let modulation = Modulation {
             lfo: 0.,
             bend_octaves: 0.,
@@ -162,6 +133,7 @@ mod tests {
                     &coefficients,
                     frame,
                     Level::default(),
+                    crate::envelope::Controller::default().advance(&coefficients.envelopes),
                     modulation
                 ),
                 0.

@@ -14,6 +14,9 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "envelope-one-polarity": ["Normal", "Inverted"],
+  "envelope-one-key-follow": ["Off", "On"],
+  "envelope-two-key-follow": ["Off", "On"],
   "oscillator-two-low-range": ["Normal", "Low"],
   "pitch-modulation-target": ["Both", "VCO I", "VCO II"],
   "pwm-source": ["LFO", "Manual", "Env I"],

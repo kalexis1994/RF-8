@@ -107,18 +107,16 @@ envelope can independently shorten attack, decay and release at high keys
 The controller's IC50 timer and IC40 switching network feed the key-follow
 path. [AMSynths](https://amsynths.co.uk/2019/05/09/roland-ir3r01-clone/)
 reports a 68 nF timing capacitor, a roughly 28 kHz source and a 4.7 kΩ
-slider load. Verify those values on the selected revision. The internal
-relationship between modulation duty and charging current remains uncertain.
-Test gate retriggering with a partially charged capacitor before assuming
-every attack starts at zero.
+slider load. The [envelope model](envelopes/circuit_model.md) uses the
+controller ramp, comparator divider and a provisional duty-to-speed law.
+Each chip retains its own charge when triggered again.
 
 [Roland's specification](https://support.roland.com/hc/en-us/articles/201945109-JUPITER-8-Technical-Specifications)
 gives 1 ms to 5 s for attack and up to 10 s for decay and release.
 [Service adjustment 20, p. 28](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=28)
-sets a 6 s attack on the reference voice. Preserve both observations.
-RF-8 currently uses the 5 s endpoint, an exponential rise toward 1.25 times
-peak and a 1% residual convention for decay and release. These are engineering
-choices. Key-dependent timing remains open.
+sets a 6 s attack on the reference voice. RF-8 defaults to 5 s with a
+separate 6 s service profile. See [predictions and verification](envelopes/results.md)
+for the estimated attack asymptote, tail convention and physical calibration.
 
 The [voice amplifier](vca/circuit_model.md) models the two voice-board
 BA662 stages, [two level controllers](vca/hardware_evidence.md),
