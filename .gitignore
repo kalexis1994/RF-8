@@ -1,0 +1,27 @@
+# Cargo and packaging outputs
+target/
+/dist/
+/renders/
+/package/component.wasm
+/package/web/app.js
+/package/web/app_bg.wasm
+*.rfplugin
+
+# Local reference material and captures
+/local/
+/roms/
+/captures/
+*.syx
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.private
+credentials.*
+secrets.*
+Thumbs.db
+.DS_Store
