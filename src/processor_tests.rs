@@ -285,7 +285,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x0f");
+    assert_eq!(&bytes[..4], b"RF8\x10");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);
@@ -414,4 +414,53 @@ fn factory_bank_keeps_panel_numbers_and_interval_programs() {
     }
     assert!(!synth.load_preset("jp-19"));
     assert!(!synth.load_preset("jp-89"));
+}
+
+#[test]
+fn panel_and_midi_gestures_share_destinations_at_the_same_sample() {
+    let render = |panel: bool, filter: bool, bend_enabled: bool| {
+        let mut processor = Rf8Processor::default();
+        processor.set_parameter(BEND_VCF_DEPTH as u32, 0.5);
+        processor.set_parameter(BEND_VCF as u32, f64::from(filter && bend_enabled));
+        processor.set_parameter(BEND_VCO_ONE as u32, f64::from(!filter && bend_enabled));
+        processor.set_parameter(BEND_VCO_TWO as u32, f64::from(!filter && bend_enabled));
+        let mut events = vec![midi_event(0, [0x90, 60, 112])];
+        let mut automation = vec![];
+        if panel {
+            for (frame, index, value) in [
+                (243, BENDER_POSITION, 0.5),
+                (786, PAD_PRESS, 1.),
+                (1699, BENDER_POSITION, 0.),
+                (1801, PAD_PRESS, 0.),
+            ] {
+                automation.push(ParameterEvent {
+                    frame,
+                    index: index as u32,
+                    value,
+                });
+            }
+        } else {
+            events.extend([
+                midi_event(243, [0xe0, 0, 96]),
+                midi_event(786, [0xb0, 80, 127]),
+                midi_event(1699, [0xe0, 0, 64]),
+                midi_event(1801, [0xb0, 80, 0]),
+            ]);
+        }
+        let mut output = vec![0.; 2048];
+        processor.process(&[], &mut output, &events, &automation, 2048, 0, 1);
+        output
+    };
+    let rest = render(true, false, false);
+    for filter in [false, true] {
+        let panel = render(true, filter, true);
+        assert_eq!(panel, render(false, filter, true));
+        assert_eq!(&panel[..243], &rest[..243]);
+        assert!(
+            panel[243..]
+                .iter()
+                .zip(&rest[243..])
+                .any(|(a, b)| (a - b).abs() > 1e-6)
+        );
+    }
 }

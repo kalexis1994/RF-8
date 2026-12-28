@@ -14,6 +14,8 @@ mod output_stage;
 mod parameters;
 mod patch_state;
 mod performance;
+mod program_editor;
+mod program_memory;
 mod rc_feedback;
 mod voice;
 mod white_noise;
@@ -38,6 +40,7 @@ pub struct Rf8Processor {
     envelope_timing: [EnvelopeTiming; 2],
     controllers: [Board; 2],
     performance: Performance,
+    programs: program_memory::Library,
 }
 impl Default for Rf8Processor {
     fn default() -> Self {
@@ -56,6 +59,7 @@ impl Default for Rf8Processor {
                 )
             }),
             performance: Performance::default(),
+            programs: Default::default(),
         }
     }
 }
@@ -168,6 +172,11 @@ impl Processor for Rf8Processor {
             self.parameters[parameter_index] = setting;
             if parameter_index == ARPEGGIATOR_ENABLED || parameter_index == ARP_CLOCK {
                 self.reset();
+            } else if matches!(parameter_index, BENDER_POSITION | PAD_PRESS) {
+                // Live gestures feed the summing nodes directly, outside the scanned controls.
+                for board in &mut self.controllers {
+                    board.settings[parameter_index] = setting;
+                }
             } else {
                 self.refresh_coefficients();
             }
@@ -180,6 +189,11 @@ impl Processor for Rf8Processor {
             .map(|&setting| setting as f64)
     }
     fn load_preset(&mut self, id: &str) -> bool {
+        if let Some(settings) = self.programs.recall(id) {
+            self.parameters = settings;
+            self.reset();
+            return true;
+        }
         let Some((_, parameters)) = FACTORY_PROGRAMS
             .iter()
             .find(|(preset_id, _)| *preset_id == id)
@@ -190,6 +204,41 @@ impl Processor for Rf8Processor {
         self.reset();
         true
     }
+    fn write_program_catalog(&mut self, destination: &mut [u8]) -> Option<usize> {
+        self.programs.catalog(destination)
+    }
+
+    fn program_editing_capabilities(&self) -> u32 {
+        rackforge_plugin_sdk::PROGRAM_EDIT_BASIC
+            | rackforge_plugin_sdk::PROGRAM_EDIT_PREVIEW
+            | rackforge_plugin_sdk::PROGRAM_EDIT_DECLARATIVE
+    }
+
+    fn begin_program_edit(&mut self, request: &[u8], destination: &mut [u8]) -> Option<usize> {
+        self.programs.begin(&self.parameters, request, destination)
+    }
+
+    fn program_editor_view(&mut self, document: &[u8], destination: &mut [u8]) -> Option<usize> {
+        program_editor::view(document, destination)
+    }
+
+    fn prepare_program_save(&mut self, document: &[u8], destination: &mut [u8]) -> Option<usize> {
+        program_memory::prepare(document, destination)
+    }
+
+    fn install_program(&mut self, prepared: &[u8]) -> bool {
+        self.programs.install(prepared)
+    }
+
+    fn preview_program(&mut self, prepared: &[u8]) -> bool {
+        let Some(settings) = program_memory::preview(prepared) else {
+            return false;
+        };
+        self.parameters = settings;
+        self.reset();
+        true
+    }
+
     fn save_state(&self, destination: &mut [u8]) -> Option<usize> {
         patch_state::encode(&self.parameters, destination)
     }
@@ -247,5 +296,8 @@ export_processor!(
     max_output_channels = 2,
     max_midi_events = 256,
     max_parameter_events = 256,
-    max_transfer_bytes = 16384
+    max_transfer_bytes = 65536
 );
+
+#[cfg(test)]
+mod memory_tests;

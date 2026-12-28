@@ -5,6 +5,11 @@
       "id": "jp8",
       "name": "Jupiter-8 · Patch sheets",
       "order": 0
+    },
+    {
+      "id": "user",
+      "name": "User memory",
+      "order": 1
     }
   ],
   "presets": [

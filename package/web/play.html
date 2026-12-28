@@ -6,6 +6,7 @@
   <title>RF-8</title>
   <link rel="stylesheet" href="panel.css">
   <link rel="stylesheet" href="hardware.css">
+  <link rel="stylesheet" href="performance.css">
 </head>
 <body>
   <main>
@@ -25,11 +26,14 @@
       </div>
       <div class="bezel"><div id="digits" role="img"></div><strong>PATCH NUMBER</strong></div>
       <div class="address"><h3>PATCH NUMBER &nbsp;11–88</h3><div id="keys"></div></div>
+      <div class="memory"><h3>PATCH PRESET &nbsp;·&nbsp; USER</h3><div id="slots"></div></div>
+      <div class="write"><h3>MEMORY</h3><button id="write" disabled aria-haspopup="dialog">WRITE</button></div>
       <div class="views"><h3>PANEL</h3>
         <div><button aria-pressed="true" aria-controls="voice">SYNTH</button>
           <button aria-pressed="false" aria-controls="extended">MORE</button></div>
       </div>
     </footer>
+    <rf-program-save primary="new"></rf-program-save>
     <div class="lip"><i></i><span id="status" role="status">Waiting for RackForge</span><i></i></div>
   </main>
   <script type="module" src="panel.js"></script>

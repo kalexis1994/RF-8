@@ -194,7 +194,7 @@ impl Controller {
             shared: shared as f32,
             pad: self.pad.advance(
                 &rates.pad,
-                self.pad_pressed || parameters[PAD_HOLD] > 0.5,
+                self.pad_pressed || parameters[PAD_PRESS] > 0.5 || parameters[PAD_HOLD] > 0.5,
                 send,
             ),
             filter: frequency_modulation as f32,

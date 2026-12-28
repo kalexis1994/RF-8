@@ -3,6 +3,7 @@ use super::*;
 
 const STILL: Modulation = Modulation {
     pulse_width_lfo: 0.,
+    bend_octaves: 0.,
     common_pitch_octaves: 0.,
     vibrato_octaves: 0.,
     noise_volts: [0.; crate::oscillator::SUBSTEPS],
@@ -106,4 +107,33 @@ fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
             .map(|pair| pair.volts[0])
     };
     assert_ne!(master(motion), master(STILL));
+}
+
+#[test]
+fn bend_switches_isolate_each_pitch_summing_node() {
+    for (one, two) in [(0., 0.), (1., 0.), (0., 1.), (1., 1.)] {
+        let mut settings = PANEL_DEFAULTS;
+        settings[BEND_VCO_ONE] = one;
+        settings[BEND_VCO_TWO] = two;
+        let path = PitchPath::new(&settings, 48000.);
+        let targets = |bend_octaves| {
+            Controls::read(
+                &Default::default(),
+                &settings,
+                &path,
+                60,
+                0.,
+                Modulation {
+                    bend_octaves,
+                    ..STILL
+                },
+            )
+            .targets
+        };
+        let rest = targets(0.);
+        let raised = targets(0.25);
+        for (index, enabled) in [one, two].into_iter().enumerate() {
+            assert!((raised[index] - rest[index] - 0.25 * f64::from(enabled)).abs() < 1e-12);
+        }
+    }
 }

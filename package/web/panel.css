@@ -47,9 +47,9 @@ button,select,input { cursor: pointer }
 button:focus-visible,select:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
 footer {
   border-block: 1.6px solid var(--rule); display: grid;
-  grid-template-columns: 29fr 14fr 36fr 21fr; align-items: stretch;
+  grid-template-columns: 21fr 9fr 25fr 25fr 7fr 13fr; align-items: stretch;
 }
-footer > div { padding: .85cqw 1.5cqw 1.05cqw; min-width: 0; display: grid; align-content: center }
+footer > div { padding: .85cqw .82cqw 1.05cqw; min-width: 0; display: grid; align-content: center }
 footer > div + div { border-left: 1px solid #cccac4 }
 h3,.bezel strong {
   font: 600 clamp(10px,.92cqw,17px)/1 Arial; margin: 0 0 .64em; text-align: center;
@@ -60,8 +60,8 @@ h3::before { border-left: 1px solid var(--rule) }
 h3::after { border-right: 1px solid var(--rule) }
 .program { grid-template-columns: minmax(0,1fr) }
 rf-program-select,select {
-  width: 100%; --rf-ps-accent: var(--orange); --rf-ps-height: clamp(38px,4cqw,72px);
-  min-width: 0; height: var(--rf-ps-height); font: 600 clamp(13px,1.25cqw,24px) Arial;
+  width: 100%; --rf-ps-accent: var(--orange); --rf-ps-height: clamp(34px,3.4cqw,63px); --rf-ps-gap: 4px;
+  min-width: 0; height: var(--rf-ps-height); font: 600 clamp(13px,1.1cqw,22px) Arial;
 }
 select { color: #f4efe2; padding: 0 .8em; background: #161618; border: 1px solid #646362; border-radius: 3px; box-shadow: inset 1px 3px 7px #000 }
 .bezel { position: relative; padding: 1.4cqw; align-content: center; grid-template-columns: 1fr }
@@ -79,7 +79,7 @@ select { color: #f4efe2; padding: 0 .8em; background: #161618; border: 1px solid
 #digits .lit { stroke: #ff6251; filter: drop-shadow(0 0 3px #f12310) }
 .bezel strong { display: block; margin: .5em 0 0; font-size: clamp(8px,.75cqw,15px) }
 #keys,.views > div { display: flex; gap: .45cqw }
-footer button {
+footer button,.keybank button {
   position: relative; padding: 1.2em 0 .2em; color: #2c261e;
   font: 700 clamp(11px,1.05cqw,19px) Arial; flex: 1; min-width: 0;
   border: 1px solid #100f0b; border-radius: 4px; height: clamp(38px,4cqw,72px);
@@ -87,17 +87,15 @@ footer button {
   box-shadow: 0 0 0 2px #151515, inset 1px 1px 1px #fff8,inset -1px -1px 2px #543a1e55,1px 5px 5px #000b;
   touch-action: manipulation;
 }
-footer button::before {
+footer button::before,.keybank button::before {
   content: ""; position: absolute; top: 9%; left: 50%; transform: translateX(-50%);
   width: .69em; height: .69em; background: radial-gradient(at 36% 22%,#ffa483,#5b2015 20%,#32110e 66%,#a45646);
   border-radius: 50%; box-shadow: 0 1px 1px #fff9,0 0 1px 1px #3a1f15;
 }
-footer button.active::before,footer button[aria-pressed=true]::before {
+footer button.active::before,footer button[aria-pressed=true]::before,.keybank button[aria-pressed=true]::before {
   background: radial-gradient(#fffaca,#ff3b14 40%,#d91202 75%); box-shadow: 0 0 5px 2px #ff3700aa,0 0 1px 1px #601005;
 }
-footer button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #191716,inset 1px 2px 4px #69441080 }
-.views button:first-child { --plastic: #f9a01f }
-.views button:last-child { --plastic: #5db9b4 }
+footer button:active,.keybank button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #191716,inset 1px 2px 4px #69441080 }
 .lip { display: flex; align-items: center; justify-content: space-between; padding: .55cqw 1cqw; color: #b8b7b2; font: 600 10px Arial; letter-spacing: .12em }
 .lip i { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(43deg,transparent 42%,#0c0c0d 42% 57%,transparent 57%),radial-gradient(at 30% 20%,#888,#242424 64%); box-shadow: 0 1px #777,0 -1px 2px #000 }
 .error { color: #ff9572 }
@@ -106,10 +104,13 @@ footer button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #191716
 #extended label { display: grid; align-items: center; gap: 8px; grid-template-columns: 1.3fr minmax(52px,1fr) .85fr; min-height: 36px; font-size: 13px }
 #extended input { min-width: 0; accent-color: var(--orange) }
 #extended output { text-align: right; font-variant-numeric: tabular-nums }
-@container (max-width: 800px) {
+@container (max-width: 1120px) {
   footer { grid-template-columns: 1fr 1fr 1fr }
   footer > div { padding: 10px }
-  .program,.address { grid-column: span 2 }
+  .program,.address,.memory { grid-column: span 2 }
+  .memory,.write { border-top: 1px solid var(--rule) }
+  .memory { border-left: none }
+  .views { grid-area: 2 / 3 }
   .address,.views { border-top: 1px solid var(--rule) }
   .address { border-left: none }
   .views button { font-size: 10px }
@@ -121,7 +122,8 @@ footer button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #191716
 @container (max-width: 520px) {
   footer { grid-template-columns: 2fr 1fr }
   .program { grid-column: 1 }
-  .views { grid-column: span 2; border-left: 0 }
+  .views { grid-area: auto; border-left: 0 }
+  .write { grid-area: 4 / 2 }
   .views h3 { display: none }
-  footer button { height: 42px }
+  footer button,.keybank button { height: 42px }
 }

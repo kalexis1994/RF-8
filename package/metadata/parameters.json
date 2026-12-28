@@ -33,7 +33,7 @@
     },
     {
       "id": "performance",
-      "name": "LFO Pad · CC80",
+      "name": "Performance",
       "order": 6
     },
     {
@@ -1481,6 +1481,195 @@
         "type": "float",
         "minimum": 0,
         "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 69,
+      "id": "bender-position",
+      "name": "Bender",
+      "page": "performance",
+      "order": 69,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.001
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 70,
+      "id": "bend-vco-depth",
+      "name": "VCO bend (semitones)",
+      "page": "performance",
+      "order": 70,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 2,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 71,
+      "id": "bend-vcf-depth",
+      "name": "VCF bend",
+      "page": "performance",
+      "order": 71,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.001
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 72,
+      "id": "bend-vco-one",
+      "name": "Bend VCO-1",
+      "page": "performance",
+      "order": 72,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 73,
+      "id": "bend-vco-two",
+      "name": "Bend VCO-2",
+      "page": "performance",
+      "order": 73,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 74,
+      "id": "bend-vcf",
+      "name": "Bend VCF",
+      "page": "performance",
+      "order": 74,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 75,
+      "id": "pad-vco-enabled",
+      "name": "LFO pad to VCO",
+      "page": "performance",
+      "order": 75,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 76,
+      "id": "pad-vcf-enabled",
+      "name": "LFO pad to VCF",
+      "page": "performance",
+      "order": 76,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 77,
+      "id": "pad-press",
+      "name": "LFO modulation pad",
+      "page": "performance",
+      "order": 77,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
         "default": 0,
         "step": 1
       },

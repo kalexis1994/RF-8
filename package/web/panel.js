@@ -1,6 +1,7 @@
 import init, { faceplate } from "./app.js";
 import { connect, request } from "./bridge.js";
 import { bindControl, remainingControls } from "./controls.js";
+import { bindPerformance } from "./performance.js";
 import { programBar } from "./programs.js";
 
 const voice = document.querySelector("#voice");
@@ -20,7 +21,9 @@ function mount(schema) {
   }
   remainingControls(schema, targets);
   for (const parameter of schema.parameters) {
-    channels.set(parameter.index, bindControl(targets.get(parameter.id), parameter, error, targets));
+    const target = targets.get(parameter.id);
+    const bind = target.hasAttribute("data-action") ? bindPerformance : bindControl;
+    channels.set(parameter.index, bind(target, parameter, error, targets));
   }
 }
 
@@ -54,7 +57,7 @@ async function load() {
 async function start() {
   await init();
   voice.innerHTML = faceplate();
-  const programs = programBar(error);
+  const programs = programBar(error, load);
   const views = document.querySelectorAll(".views button");
   for (const button of views) {
     button.onclick = () => {

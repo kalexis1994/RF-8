@@ -77,3 +77,19 @@ test("program changes cancel unsent edits and invalidate old responses", async (
   assert.equal(painted.at(-1), 0.8);
   assert.equal(tick(), undefined);
 });
+
+test("pad edges survive a sub-frame tap and a late host acknowledgement", async () => {
+  channel.immediate(1);
+  const press = messages.shift();
+  assert.equal(press.params.value, 1);
+  channel.immediate(0);
+  assert.equal(painted.at(-1), 0);
+  receive({ kind: "response", request_id: press.request_id, ok: true, result: { value: 1 } });
+  await Promise.resolve();
+  const release = messages.shift();
+  assert.equal(release.params.value, 0);
+  receive({ kind: "response", request_id: release.request_id, ok: true, result: { value: 0 } });
+  await Promise.resolve();
+  assert.equal(painted.at(-1), 0);
+  assert.equal(tick(), undefined);
+});

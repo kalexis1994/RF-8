@@ -143,8 +143,8 @@ impl Panel {
 }
 
 impl FilterFrame {
-    // AL-6 enters the cutoff summer separately from the programmable IC15 depth.
-    pub(crate) fn with_pad_voltage(mut self, volts: f64) -> Self {
+    // Pad (AL-6) and bender bypass the programmable IC15 depth.
+    pub(crate) fn with_performance_voltage(mut self, volts: f64) -> Self {
         self.panel_octaves += volts * self.octaves_per_volt;
         self
     }

@@ -20,7 +20,7 @@ pub struct Performance {
     output: crate::output_stage::Board,
     sustain_pedal: bool,
     voice_sequence: u64,
-    pitch_bend_semitones: f32,
+    midi_bender_position: f32,
     modulation_wheel: f32,
 }
 impl Performance {
@@ -174,8 +174,8 @@ impl Performance {
                 _ => {}
             },
             0xe0 => {
-                self.pitch_bend_semitones =
-                    ((value as u16 * 128 + key as u16) as f32 - 8192.) / 4096.
+                self.midi_bender_position =
+                    ((value as u16 * 128 + key as u16) as f32 - 8192.) / 8192.
             }
             _ => {}
         }
@@ -203,13 +203,19 @@ impl Performance {
             &noise[0].sample_hold,
             self.modulation_wheel,
         );
+        let bend = (self.midi_bender_position + parameters[BENDER_POSITION]).clamp(-1., 1.);
+        // Approximate full-scale lever travel as one volt at the filter summing node.
+        let filter_bend = bend * parameters[BEND_VCF_DEPTH] * parameters[BEND_VCF];
         let groups: [_; 2] = std::array::from_fn(|i| {
             let board = &boards[i];
             let settings = &board.settings;
             let rates = &board.rates;
             let filter = self.panel[i]
                 .advance(settings, &rates.filter, modulation_frame.filter)
-                .with_pad_voltage(modulation_frame.pad.filter_volts);
+                .with_performance_voltage(
+                    modulation_frame.pad.filter_volts * f64::from(settings[PAD_VCF_ENABLED])
+                        + f64::from(filter_bend),
+                );
             let frame = crate::voice::ControllerFrame {
                 mixer: rates.mixer.advance_board(&mut self.mixers[i], i),
                 amplifier: self.amplifier[i].advance(
@@ -246,8 +252,9 @@ impl Performance {
             };
             let modulation = crate::oscillator::Modulation {
                 pulse_width_lfo,
-                common_pitch_octaves: self.pitch_bend_semitones / 12.
-                    + modulation_frame.pad.pitch_octaves,
+                bend_octaves: bend * settings[BEND_VCO_DEPTH] / 12.,
+                common_pitch_octaves: modulation_frame.pad.pitch_octaves
+                    * settings[PAD_VCO_ENABLED],
                 vibrato_octaves,
                 noise_volts: noise[index / 4].audio_volts,
             };

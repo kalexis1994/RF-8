@@ -132,6 +132,7 @@ mod tests {
         let coefficients = VoiceCoefficients::new(&parameters, 48000., &Default::default());
         let modulation = Modulation {
             pulse_width_lfo: 0.,
+            bend_octaves: 0.,
             common_pitch_octaves: 0.,
             vibrato_octaves: 0.,
             noise_volts: [0.; crate::oscillator::SUBSTEPS],

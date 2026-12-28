@@ -47,6 +47,8 @@ pub fn readout(id: &str, value: f64) -> String {
             .find(|(_, code)| *code == value as u8)
             .map_or("", |(label, _)| label)
             .into(),
+        Hardware::Fader if id == "tempo-bpm" => format!("{value:.0} BPM"),
+        Hardware::Fader if id == "bend-vco-depth" => format!("±{value:.2} st"),
         Hardware::Fader if id == "lfo-rate-hz" => format!("{value:.2} Hz"),
         Hardware::Fader if id == "lfo-delay-seconds" => format!("{value:.2} s"),
         Hardware::Fader if id == "vibrato-depth" => format!("{value:.3} st"),

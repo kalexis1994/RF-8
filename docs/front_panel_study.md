@@ -1,11 +1,10 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.24.0 PLAY surface](../package/web/play.html)
-adds the LFO, VCO modulator, both VCOs, source mixer and HPF to the
-filter, amplifier and envelope controls. The [schema](../package/metadata/parameters.json)
-already supplies 69 parameters. The [catalog](../package/metadata/presets.json)
-has 64 factory programs in one bank. The UI can evolve independently of
-the audio processor and state v15.
+Design references gathered on 0.22.1. The [0.25.0 PLAY surface](../package/web/play.html)
+adds master controls, arpeggio, performance and user memory to the
+synthesis panel. The [schema](../package/metadata/parameters.json)
+supplies 78 parameters. The [catalog](../package/metadata/presets.json)
+defines the factory and user banks. State v16 adds the performance routes.
 
 ## Twelve photographs of original instruments
 
@@ -56,7 +55,7 @@ mode. Leave out the second part, A–H patch combinations, tape keys and
 other functions without an engine action. Keep oscillator mix distinct
 from the original Upper/Lower balance knob.
 
-## Proposed parameter map
+## Parameter map
 
 Each ID has one owner. The first two groups of rows below cover synthesis
 and performance. The last three collect infrequent RF-8 adjustments under
@@ -75,7 +74,8 @@ Advanced in PLAY. Keep patch-dependent settings available while editing.
 | ENV-1 | ADSR, key follow and polarity | `envelope-one-attack`, `envelope-one-decay`, `envelope-one-sustain`, `envelope-one-release`, `envelope-one-key-follow`, `envelope-one-polarity` |
 | ENV-2 | ADSR and key follow | `envelope-two-attack`, `envelope-two-decay`, `envelope-two-sustain`, `envelope-two-release`, `envelope-two-key-follow` |
 | Arpeggio | Rate, clock, division, enable, orange range and yellow direction keys | `tempo-bpm`, `arp-clock`, `clock-division`, `arpeggiator-enabled`, `octave-span`, `playback-direction` |
-| Performance | Modulation hold, rise and depth controls | `pad-hold`, `pad-rise-seconds`, `pad-vco-depth`, `pad-vcf-depth` |
+| Bender | Spring lever, three toggles and two depth faders | `bender-position`, `bend-vco-one`, `bend-vco-two`, `bend-vcf`, `bend-vco-depth`, `bend-vcf-depth` |
+| LFO modulation | Pad, hold, rise, two toggles and depth controls | `pad-press`, `pad-hold`, `pad-rise-seconds`, `pad-vco-enabled`, `pad-vcf-enabled`, `pad-vco-depth`, `pad-vcf-depth` |
 | Advanced · Voice | Thermal, oscillator and filter variation | `thermal-rise-celsius`, `tuning-spread-cents`, `flyback-microseconds`, `vcf-spread` |
 | Advanced · Hardware | Board and controller profiles | `noise-board`, `lower-noise-board`, `mixer-board`, `control-path`, `vcf-calibration`, `pad-pitch-profile` |
 | Advanced · Output | Jack, attenuation, loads and noise | `output-jack`, `line-pad`, `phones-level`, `line-load-kohms`, `xlr-load-ohms`, `phones-load-ohms`, `output-noise` |
@@ -123,3 +123,27 @@ The full width remains editable in More using the same write queue.
 Low-range base frequency stays with the hardware adjustments.
 The [coverage tests](../plugin-ui/src/tests.rs) check all 39 mapped IDs
 against the packaged schema and exercise transfer curves and switch order.
+
+## Performance and memory in 0.25.0
+
+The Soundgas overhead and SynthMania close-ups above guide the master
+knobs, orange range keys, yellow mode keys, five toggle stems, four depth
+faders and the textured lever. A third strip places the controls from the
+left of the keyboard alongside the arpeggiator. This keeps the panel usable
+without a virtual keyboard. DIN, CC119, local clock, division and pad hold
+are RF-8 adaptations. A double-click centers master tuning. RF-8 has no
+autotune cycle, Upper/Lower balance, portamento or tape transport.
+
+The lever and incoming MIDI bend sum before limiting. Full travel feeds
+up to one octave of pitch modulation. Full filter bend is an estimated
+±1 V at the cutoff summing node. The end stops and linear lever response
+are design assumptions awaiting measurements. The momentary pad uses
+the existing AL-6 model. Neither gesture is latched in stored state.
+
+The original A–H keys recall combinations of patches. RF-8 assigns them
+to the first eight Whole-mode user slots. The red WRITE key calls the host
+save dialog. The [program library](../src/program_memory.rs) validates
+numbered IDs, payloads and storage paths before installing snapshots.
+A fresh save uses the first free slot. Replacement keeps the slot and
+captures the current panel. Selecting the same address restores its saved
+values. Empty keys stay inactive. No preview or test patches ship.

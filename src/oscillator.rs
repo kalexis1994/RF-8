@@ -47,6 +47,7 @@ pub struct OscillatorPair {
 #[derive(Clone, Copy)]
 pub struct Modulation {
     pub pulse_width_lfo: f32,
+    pub bend_octaves: f32,
     pub common_pitch_octaves: f32,
     pub vibrato_octaves: f32,
     pub noise_volts: [f32; SUBSTEPS],
@@ -131,8 +132,11 @@ impl Controls {
                 ),
             ]
         });
-        let first_cv = common_pitch + if routing == 2 { 0. } else { modulation_volts };
+        let first_cv = common_pitch
+            + f64::from(modulation.bend_octaves * parameters[BEND_VCO_ONE])
+            + if routing == 2 { 0. } else { modulation_volts };
         let second_cv = common_pitch
+            + f64::from(modulation.bend_octaves * parameters[BEND_VCO_TWO])
             + path.fine_volts
             + if low { path.low_offset_volts } else { 0. }
             + if routing == 1 { 0. } else { modulation_volts };

@@ -3,7 +3,7 @@ use crate::Rf8Processor;
 use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor};
 
 #[test]
-fn v14_migrates_to_direct_and_v15_keeps_unquantized_host_values() {
+fn v14_migrates_to_direct_and_current_state_keeps_unquantized_host_values() {
     let mut synth = Rf8Processor::default();
     for &(_, settings) in FACTORY_PROGRAMS {
         let mut old = b"RF8\x0e".to_vec();
@@ -15,9 +15,9 @@ fn v14_migrates_to_direct_and_v15_keeps_unquantized_host_values() {
         for mode in [1., 2.] {
             assert!(synth.set_parameter(CONTROL_PATH as u32, mode));
             assert!(synth.set_parameter(FILTER_CUTOFF as u32, 0.4321));
-            let mut state = [0; 280];
-            assert_eq!(synth.save_state(&mut state), Some(280));
-            assert_eq!(&state[..4], b"RF8\x0f");
+            let mut state = [0; 4 + PARAMETER_COUNT * 4];
+            assert_eq!(synth.save_state(&mut state), Some(state.len()));
+            assert_eq!(&state[..4], b"RF8\x10");
             assert!(synth.load_state(&state));
             assert_eq!(synth.parameters[FILTER_CUTOFF], 0.4321);
             assert_ne!(synth.controllers[0].settings[FILTER_CUTOFF], 0.4321);

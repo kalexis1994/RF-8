@@ -38,6 +38,7 @@ fn all_synthesis_controls_match_the_schema_once() {
     for id in ids {
         assert_eq!(html.matches(&format!("data-control=\"{id}\"")).count(), 1);
     }
+    let html = html.split("strip performance").next().unwrap();
     assert_eq!(html.matches("data-control=").count(), 39);
     assert_eq!(html.matches("role=\"switch\"").count(), 7);
 }
@@ -145,4 +146,26 @@ fn manual_arrow_keys_advance_past_plateaus_in_both_directions() {
         assert!(steps > 180);
     }
     assert_eq!(position, 0.);
+}
+
+#[test]
+fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
+    let schema: Value =
+        serde_json::from_str(include_str!("../../package/metadata/parameters.json")).unwrap();
+    let html = faceplate();
+    let strip = html.split("strip performance").nth(1).unwrap();
+    let mut count = 0;
+    for parameter in schema["parameters"].as_array().unwrap() {
+        let id = parameter["id"].as_str().unwrap();
+        let hits = strip.matches(&format!("data-control=\"{id}\"")).count();
+        assert!(hits <= 1);
+        count += hits;
+    }
+    assert_eq!(count, 21);
+    assert_eq!(strip.matches("data-control=").count(), count);
+    assert_eq!(strip.matches("role=\"switch\"").count(), 5);
+    assert_eq!(readout("master-tune-hz", 440.), "440.0 Hz");
+    assert_eq!(rotary::dial_degrees("master-tune-hz", 0.5), 0.);
+    assert_eq!(readout("tempo-bpm", 112.), "112 BPM");
+    assert_eq!(readout("bend-vco-depth", 2.), "±2.00 st");
 }

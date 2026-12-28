@@ -34,7 +34,7 @@ const fn control(
         source,
     }
 }
-const KEY_FOLLOW: Hardware = Toggle("OFF", "ON");
+const ON_OFF: Hardware = Toggle("OFF", "ON");
 
 impl Control {
     pub fn width(&self) -> u16 {
@@ -44,6 +44,7 @@ impl Control {
             Dial(Octave | Mix) => 128,
             Dial(Coarse) => 148,
             Dial(Fine) => 112,
+            Dial(Volume | Tuning | Rise) => 120,
             ThreeWay(_) => 108,
             HighPass => 104,
             _ => 80,
@@ -140,7 +141,7 @@ pub const MODULES: &[(&str, &[Control])] = &[
             control("envelope-one-decay", "D", Fader, ""),
             control("envelope-one-sustain", "S", Fader, ""),
             control("envelope-one-release", "R", Fader, ""),
-            control("envelope-one-key-follow", "KEY|FOLLOW", KEY_FOLLOW, "KYBD"),
+            control("envelope-one-key-follow", "KEY|FOLLOW", ON_OFF, "KYBD"),
             control("envelope-one-polarity", "POLARITY", Polarity, ""),
         ],
     ),
@@ -151,7 +152,35 @@ pub const MODULES: &[(&str, &[Control])] = &[
             control("envelope-two-decay", "D", Fader, ""),
             control("envelope-two-sustain", "S", Fader, ""),
             control("envelope-two-release", "R", Fader, ""),
-            control("envelope-two-key-follow", "KEY|FOLLOW", KEY_FOLLOW, "KYBD"),
+            control("envelope-two-key-follow", "KEY|FOLLOW", ON_OFF, "KYBD"),
+        ],
+    ),
+    (
+        "MASTER",
+        &[
+            control("output-level", "VOLUME", Dial(Volume), ""),
+            control("master-tune-hz", "MASTER|TUNE", Dial(Tuning), ""),
+        ],
+    ),
+    ("ARPEGGIO", &[control("tempo-bpm", "RATE", Fader, "LOCAL")]),
+    (
+        "BENDER",
+        &[
+            control("bend-vco-one", "VCO-1", ON_OFF, ""),
+            control("bend-vco-two", "VCO-2", ON_OFF, ""),
+            control("bend-vcf", "VCF", ON_OFF, ""),
+            control("bend-vco-depth", "VCO", Fader, "BEND"),
+            control("bend-vcf-depth", "VCF", Fader, "BEND"),
+        ],
+    ),
+    (
+        "LFO MOD",
+        &[
+            control("pad-vco-enabled", "VCO", ON_OFF, ""),
+            control("pad-vcf-enabled", "VCF", ON_OFF, ""),
+            control("pad-vco-depth", "VCO", Fader, "MOD"),
+            control("pad-vcf-depth", "VCF", Fader, "MOD"),
+            control("pad-rise-seconds", "RISE|TIME", Dial(Rise), ""),
         ],
     ),
 ];

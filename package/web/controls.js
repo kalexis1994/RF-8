@@ -56,6 +56,10 @@ export function bindControl(lane, parameter, error, targets) {
     input.onclick = () => channel.edit(Number(input.getAttribute("aria-checked") !== "true"));
   } else if (moving || positions) {
     bindGesture(lane, input, parameter, channel.edit);
+    if (id === "master-tune-hz") {
+      input.title = "Double-click to center at 440 Hz";
+      input.ondblclick = () => channel.edit(kind.default);
+    }
   } else input.oninput = () => channel.edit(input.valueAsNumber);
   if (bias) bias.oninput = () => channel.edit(bias.valueAsNumber);
   paint(kind.default);

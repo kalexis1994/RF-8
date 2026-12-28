@@ -37,7 +37,7 @@ export function connect(context, changed) {
 
 // Keep only the latest unsent gesture per control. A new program retires the old queue.
 export function parameterChannel(index, paint, error) {
-  let canonical, queued, frame, waiting = false, generation = 0, updates = 0;
+  let canonical, queued, frame, urgent = false, waiting = false, generation = 0, updates = 0;
   function accept(value) {
     if (!Number.isFinite(value)) return;
     updates++;
@@ -47,6 +47,7 @@ export function parameterChannel(index, paint, error) {
   async function flush() {
     frame = undefined;
     if (waiting || queued === undefined) return;
+    urgent = false;
     waiting = true;
     const value = queued, revision = generation, before = updates;
     queued = undefined;
@@ -59,6 +60,7 @@ export function parameterChannel(index, paint, error) {
       if (generation === revision) {
         waiting = false;
         if (queued === undefined) paint(canonical);
+        else if (urgent) flush();
         else frame = requestAnimationFrame(flush);
       }
     }
@@ -68,8 +70,16 @@ export function parameterChannel(index, paint, error) {
     retire() {
       generation++;
       cancelAnimationFrame(frame);
+      urgent = false;
       frame = queued = undefined;
       waiting = false;
+    },
+    immediate(value) {
+      cancelAnimationFrame(frame);
+      paint(value);
+      queued = value;
+      urgent = true;
+      flush();
     },
     edit(value) {
       paint(value);

@@ -1,0 +1,71 @@
+use super::*;
+use rackforge_program_api::{PreparedProgram, ProgramEditRequest};
+
+#[test]
+fn v15_defaults_and_new_programs_never_recall_live_gestures() {
+    let mut processor = Rf8Processor::default();
+    let mut old = b"RF8\x0f".to_vec();
+    for value in &processor.parameters[..69] {
+        old.extend(value.to_le_bytes());
+    }
+    assert!(processor.load_state(&old));
+    assert_eq!(processor.parameters[BEND_VCO_DEPTH], 2.);
+    assert_eq!(processor.parameters[BEND_VCO_ONE], 1.);
+    assert_eq!(processor.parameters[BEND_VCO_TWO], 1.);
+    processor.set_parameter(BENDER_POSITION as u32, -0.75);
+    processor.set_parameter(PAD_PRESS as u32, 1.);
+    processor.set_parameter(PAD_HOLD as u32, 1.);
+    let mut saved = [0; 4 + 4 * PARAMETER_COUNT];
+    processor.save_state(&mut saved).unwrap();
+    assert!(processor.load_state(&saved));
+    assert_eq!(processor.parameters[BENDER_POSITION], 0.);
+    assert_eq!(processor.parameters[PAD_PRESS], 0.);
+    assert_eq!(processor.parameters[PAD_HOLD], 1.);
+}
+
+#[test]
+fn write_replace_reinstall_and_reject_malformed_programs() {
+    let mut instrument = Rf8Processor::default();
+    let mut buffer = vec![0; 65536];
+    let mut restored = Rf8Processor::default();
+    for (target, depth) in [(None, 7.), (Some("custom.user-01".to_owned()), 11.)] {
+        instrument.set_parameter(BEND_VCO_DEPTH as u32, depth);
+        let request = serde_json::to_vec(&ProgramEditRequest::new(target)).unwrap();
+        let n = instrument
+            .begin_program_edit(&request, &mut buffer)
+            .unwrap();
+        let mut draft: PreparedProgram = serde_json::from_slice(&buffer[..n]).unwrap();
+        assert_eq!(draft.preview_sound_id, "custom.user-01");
+        draft.document.name = "Glass".to_owned();
+        let bytes = serde_json::to_vec(&draft.document).unwrap();
+        assert!(
+            instrument
+                .program_editor_view(&bytes, &mut buffer)
+                .is_some()
+        );
+        let n = instrument
+            .prepare_program_save(&bytes, &mut buffer)
+            .unwrap();
+        assert!(instrument.install_program(&buffer[..n]));
+        assert!(restored.preview_program(&buffer[..n]));
+        assert_eq!(restored.parameters[BEND_VCO_DEPTH], depth as f32);
+        assert!(restored.install_program(&buffer[..n]));
+        assert!(restored.load_preset("jp-11"));
+        assert_eq!(restored.parameters[BEND_VCO_DEPTH], 2.);
+        assert!(restored.load_preset("custom.user-01"));
+        assert_eq!(restored.parameters[BEND_VCO_DEPTH], depth as f32);
+        draft.storage_path = "programs/different.json".into();
+        assert!(!restored.install_program(&serde_json::to_vec(&draft).unwrap()));
+        draft.document.payload["state"][0] = 0.into();
+        assert!(
+            restored
+                .prepare_program_save(&serde_json::to_vec(&draft.document).unwrap(), &mut buffer)
+                .is_none()
+        );
+    }
+    let n = restored.write_program_catalog(&mut buffer).unwrap();
+    let catalog: serde_json::Value = serde_json::from_slice(&buffer[..n]).unwrap();
+    assert_eq!(catalog["presets"].as_array().unwrap().len(), 65);
+    assert_eq!(catalog["presets"][64]["name"], "Glass");
+    assert!(!restored.load_preset("custom.user-00"));
+}

@@ -1,0 +1,83 @@
+/* Key spacing is measured against each module, so the legends scale with the caps. */
+.arp-keys {
+  flex: 560 1 0; min-width: 0; display: grid; align-content: center;
+  padding: 0 2.6cqw 0 1.3cqw; gap: 3.6cqw;
+}
+.arp-keys .row,.row > div > div,#slots,.pad-row { display: flex; gap: max(4px, .98cqw) }
+.arp-keys .row { gap: 2cqw }
+.arp-keys .row > div { flex: 1 1 0; min-width: 0 }
+.arp-keys .row [data-control="arpeggiator-enabled"] { flex: .32 1 0; --plastic: #93bf7a }
+[data-control="octave-span"] { --plastic: #f89b3b }
+[data-control="playback-direction"] { --plastic: #f9d459 }
+[data-control="arp-clock"] { --plastic: #75c3bf }
+.arp-keys h3 { font-size: max(9px,2.45cqw) }
+.arp-keys button { font-size: max(8px,1.95cqw); height: max(32px,12cqw); letter-spacing: -.04em }
+[data-control="playback-direction"] button:last-child { flex: 1.26 }
+.inactive { color: #b1b0ac }
+.hand { padding: 4cqw 6cqw; border-left: 1px solid var(--rule) }
+.hand h3 { font-size: 5.1cqw; margin-bottom: 4cqw }
+.pad-row { margin: 0 0 10cqw; gap: 5cqw }
+[data-control="pad-hold"] { display: flex; width: 21cqw }
+.pad-row .keybank button { font-size: 5cqw; height: 20cqw; --plastic: #8fb976 }
+[data-action="pad"] {
+  flex: 1; border: 1px solid #16140d; padding: 0; touch-action: none; border-radius: 4px;
+  background: linear-gradient(#fff5bf,#edd58a 65%,#dbc580 87%,#968058);
+  box-shadow: 0 0 0 3px #151515, inset 1px 1px 2px #fff9,0 5px 4px #000b;
+}
+[data-action="pad"][aria-pressed=true] {
+  transform: translateY(2px); background: #ebd995; box-shadow: 0 0 0 3px #151515,inset 1px 3px 6px #68492788;
+}
+[data-action="spring"] {
+  cursor: ew-resize; position: relative; touch-action: none; border-radius: 4px; padding: 8cqw 0 9cqw;
+  background: linear-gradient(90deg,transparent 49.5%,#ddd 49.5% 50.5%,transparent 50.5%);
+}
+[data-action="spring"]:focus-visible { outline: 2px solid #ffb662 }
+.slot {
+  height: 16cqw; position: relative; border-radius: 20% / 50%;
+  box-shadow: inset 1px 4px 4px #000,0 1px 1px #fff6,0 -1px 2px #121212;
+  background: linear-gradient(#090908,#171716 58%,#0e0e0d);
+}
+.slot i {
+  position: absolute; width: 18%; height: 195%; left: calc(41% + 40% * var(--bend,0)); top: -47%;
+  transform: perspective(90px) rotateZ(calc(var(--bend,0) * 14deg)) rotateX(-12deg);
+  border: 1px solid #0b0b0c; border-radius: 28% / 13%;
+  background: linear-gradient(90deg,#0b0b0c,#464545 13%,#252424 25%,#161616 75%,#343333 87%,#050505);
+  box-shadow: inset 0 2px 1px #888, inset 0 -5px 4px #090909, 3px 6px 6px #000b;
+}
+.slot i::before {
+  content: ""; position: absolute; inset: 6% 11% 10%; border-radius: 20% / 8%;
+  background: repeating-linear-gradient(#363637,#151516 2px,#0d0d0e 3px,#4b4948 4px);
+}
+#slots { gap: max(4px,.45cqw) }
+#slots button { --plastic: #ffda61 }
+#slots button:nth-child(n+5) { --plastic: #fa9e42 }
+footer button:disabled { cursor: default; filter: saturate(.72) brightness(.88) }
+#write { --plastic: #ef644f }
+.write { grid-template-columns: minmax(0,1fr) }
+.views button,#write { font-size: clamp(10px,.86cqw,16px) }
+.views button:first-child { --plastic: #78bfc9 }
+.views button:last-child { --plastic: #72a6c9 }
+@container instrument (max-width: 1120px) {
+  .performance section { flex-basis: calc(var(--units) * .08%) }
+  .performance section:nth-child(-n+2) { flex-basis: calc(var(--units) * .105%) }
+}
+@container instrument (max-width: 750px) {
+  .performance section { flex-basis: 100%; max-width: 100% }
+  .performance section[aria-label="MASTER"],.performance section[aria-label="Performance"] { flex-basis: 60%; max-width: 60%; margin: auto }
+  .performance section[aria-label="ARPEGGIO"] { flex-basis: 100% }
+  .performance .hand { border-left: none }
+  .arp-keys button { height: max(36px,12cqw) }
+}
+@container instrument (max-width: 470px) {
+  .performance section[aria-label="ARPEGGIO"] .lanes { flex-wrap: wrap; align-items: center }
+  .arp-keys { gap: 14px; padding: 12px 1cqw }
+  .arp-keys .row { display: grid; gap: 12px; grid-template-columns: 1fr }
+  .arp-keys .row + .row { grid-template-columns: 1fr 3fr; gap: 9px }
+  .arp-keys [data-control="clock-division"] { grid-column: span 2 }
+  .arp-keys button { font-size: clamp(9px,2.6cqw,11px); height: 39px }
+  .arp-keys .row > div > div { gap: 3px }
+  .arp-keys .row:first-child button { font-size: 10px }
+  .performance [data-control="tempo-bpm"] { flex-basis: 20% }
+  .performance .arp-keys { flex-basis: 79% }
+  .performance section[aria-label="MASTER"],.performance section[aria-label="Performance"] { flex-basis: 78%; max-width: 78% }
+}

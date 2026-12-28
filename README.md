@@ -1,20 +1,26 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.24.0 reads states v1 through v15 and writes v15.
+a new Rust implementation. Version 0.25.0 reads states v1 through v16 and writes v16.
 
 ## Play
 
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-69 controls across eight schema pages.
+78 controls across eight schema pages.
 
 The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
 Escape cancels the first digit. The host program selector also supports search.
-**Synth** directly controls 39 parameters. Choose **More** for the other
-30 parameters and the full-range **Pulse bias** trim.
+**Synth** controls 39 synthesis and 21 performance parameters. Choose **More**
+for the other 18 parameters and the full-range **Pulse bias** trim.
+
+**WRITE** opens RackForge's save dialog. Save a new snapshot of the panel
+or replace the selected user program. Slots 01–08 light the A–H keys.
+The selector also reaches user programs 09–64. Factory programs stay
+read-only. The A–H keys recall single sounds in this Whole-mode instrument.
+User programs live in the host library, separate from the current patch state.
 
 Drag a rotary control up or down. Hold Shift when starting the drag for
 fine movement. You can also click a waveform symbol, VCO-1 range or
@@ -39,7 +45,22 @@ Turn on the arpeggiator and choose DIN to wait for MIDI Start and Clock.
 On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
-holds non-arpeggiated notes and pitch bend spans roughly two semitones either way.
+holds non-arpeggiated notes. **Rate** controls the local clock only.
+CC119 supplies both edges and bypasses **Division**.
+
+## Performance controls
+
+Double-click **Master Tune** to return to 440 Hz. Drag the bender horizontally
+or hold Left or Right while focused. Shift reduces keyboard travel to a
+quarter. The lever springs back on release. The two pitch switches route
+bend independently to the oscillators. VCO bend defaults to ±2 semitones
+and can reach ±12. VCF bend has an independent depth and switch.
+
+Hold the pale **LFO Modulation** pad with a pointer or Space. The pad,
+**Hold** and CC80 share a gate. Each destination has a switch and fader.
+The pad and bender return to rest on recall. State v16 appends the bender,
+depths, routing switches and momentary pad at indices 69–77. Earlier
+states retain their MIDI bend range and pad routing.
 
 Each voice mixes two oscillators before a high-pass and a resonant four-stage
 filter with selectable outputs. Envelope II drives amplitude. The filter
@@ -293,7 +314,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.24.0.rfplugin
+rackforge-store pack package RF-8-0.25.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

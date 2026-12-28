@@ -9,26 +9,39 @@ pub fn render() -> String {
         if *module == "MIX" {
             html.push_str(r#"</div><div class="strip processing">"#);
         }
-        let units: u16 = controls
-            .iter()
-            .filter(|control| control.id != "pulse-width")
-            .map(Control::width)
-            .sum();
+        if *module == "MASTER" {
+            html.push_str(r#"</div><div class="strip performance">"#);
+        }
+        let extra = if *module == "ARPEGGIO" { 560 } else { 0 };
+        let units = extra
+            + controls
+                .iter()
+                .filter(|control| control.id != "pulse-width")
+                .map(Control::width)
+                .sum::<u16>();
         let heading = match *module {
             "MIX" => r#"<span>VCO-1</span><span>VCO-2</span>"#.to_owned(),
             _ => format!("<span>{module}</span>"),
         };
         write!(html,r#"<section aria-label="{module}" style="--units:{units}"><h2>{heading}</h2><div class="lanes">"#).unwrap();
         for control in *controls {
-            lane(&mut html, control);
+            lane(
+                &mut html,
+                control,
+                !matches!(*module, "MASTER" | "ARPEGGIO" | "BENDER" | "LFO MOD"),
+            );
+        }
+        if *module == "ARPEGGIO" {
+            html.push_str(include_str!("../art/arpeggio.html"));
         }
         html.push_str("</div></section>");
     }
+    html.push_str(include_str!("../art/lever.html"));
     html.push_str("</div>");
     html
 }
 
-fn lane(html: &mut String, control: &Control) {
+fn lane(html: &mut String, control: &Control, signal_path: bool) {
     let id = control.id;
     let toggle = matches!(control.hardware, Toggle(..) | Polarity);
     let kind = match control.hardware {
@@ -50,7 +63,7 @@ fn lane(html: &mut String, control: &Control) {
     };
     write!(html,r#"<div class="lane {kind}" style="--width:{width}" data-control="{id}"{extra}><svg viewBox="{left} 0 {width} 304" aria-hidden="true">"#).unwrap();
     if !control.legend.is_empty() {
-        if !matches!(id, "vibrato-depth" | "pitch-envelope-depth") {
+        if signal_path && !matches!(id, "vibrato-depth" | "pitch-envelope-depth") {
             html.push_str(r##"<use href="#arrow" x="40" y="3"/>"##);
         }
         for (line, text) in control.legend.rsplit('|').enumerate() {

@@ -166,6 +166,7 @@ fn actual_a2_pulse_stays_calibrated_through_both_selector_paths() {
             let pitch = PitchPath::new(&p, rate);
             let motion = Modulation {
                 pulse_width_lfo: 0.,
+                bend_octaves: 0.,
                 common_pitch_octaves: 0.,
                 vibrato_octaves: 0.,
                 noise_volts: [0.; SUBSTEPS],
