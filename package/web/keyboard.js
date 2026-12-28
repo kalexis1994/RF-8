@@ -1,3 +1,4 @@
+import { patchAddress, patchIndex, programGroups } from "./banks.js";
 import { split_note } from "./app.js";
 import { parameterChannel, request } from "./bridge.js";
 import { bindControl } from "./controls.js";
@@ -74,11 +75,8 @@ export function partPanel(voice, error, refreshPatches) {
   const buttons = panel.querySelectorAll("button");
   const selectors = new Map();
   const addresses = { upper: -1, lower: -1 };
-  let mode = 0, assignment = 2, active = "upper", changed = () => {}, sounds = [];
-  const address = part => {
-    const index = addresses[part];
-    return index < 0 ? "--" : String(11 + 10 * Math.floor(index / 8) + index % 8);
-  };
+  let mode = 0, assignment = 2, active = "upper", changed = () => {}, sounds = [], banks = [];
+  const address = part => patchAddress(addresses[part]);
   function switchPanel(part) {
     active = mode === 0 ? "upper" : part;
     for (const strip of voice.querySelectorAll("[data-part]")) strip.hidden = strip.dataset.part !== active;
@@ -95,15 +93,12 @@ export function partPanel(voice, error, refreshPatches) {
   }
   for (const button of buttons) button.onclick = () => switchPanel(button.value);
   function populate(select) {
-    const options = sounds.filter(sound => /^jp-[1-8][1-8]$/.test(sound.id)).map(sound => {
-      const [bank, number] = sound.id.slice(3);
-      return new Option(sound.name, (Number(bank) - 1) * 8 + Number(number) - 1);
-    });
+    const options = programGroups(sounds, banks, true);
     select.replaceChildren(new Option("Panel", "-1"), ...options);
     select.options[0].disabled = true;
   }
   async function choose(part, index) {
-    if (index < 0 || index > 63) return;
+    if (!sounds.some(sound => patchIndex(sound.id) === index) || index < 0) return;
     const { parameter, select } = selectors.get(part);
     switchPanel(part);
     select.disabled = true;
@@ -132,8 +127,9 @@ export function partPanel(voice, error, refreshPatches) {
     get active() { return active; },
     address,
     onChange(handler) { changed = handler; },
-    catalog(items) {
-      if (JSON.stringify(items) === JSON.stringify(sounds)) return;
+    catalog(items, labels) {
+      if (JSON.stringify(items) === JSON.stringify(sounds) && JSON.stringify(labels) === JSON.stringify(banks)) return;
+      banks = labels;
       sounds = items;
       for (const [part, { select }] of selectors) {
         populate(select);
@@ -141,7 +137,7 @@ export function partPanel(voice, error, refreshPatches) {
       }
     },
     selectNumber(number) {
-      return choose(active, (Number(number[0]) - 1) * 8 + Number(number[1]) - 1);
+      return choose(active, patchIndex("jp-" + number));
     },
     changeMode(value) {
       mode = value;

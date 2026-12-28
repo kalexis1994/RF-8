@@ -250,9 +250,7 @@ impl Processor for Rf8Processor {
             self.reset();
             return true;
         }
-        let Some((_, parameters)) = FACTORY_PROGRAMS
-            .iter()
-            .find(|(preset_id, _)| *preset_id == id)
+        let Some((_, parameters)) = built_in_programs().find(|(preset_id, _)| *preset_id == id)
         else {
             return false;
         };

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF-8 · Sound sets</title>
+<style>
+* { box-sizing: border-box }
+body { background:#16191b; color:#f6efe1; margin:0; font:16px system-ui,sans-serif }
+main { max-width:1200px; margin:auto; padding:clamp(18px,4vw,60px) }
+header,footer,h2,button { display:flex; align-items:center; gap:14px }
+header,footer { justify-content:space-between; flex-wrap:wrap }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(32px,5vw,62px); letter-spacing:-.055em; line-height:1.05 }
+h1 span { color:#ff9551 }
+p,output,footer { font:13px/1.6 ui-monospace,monospace; color:#c7c8c3 }
+p { margin-top:12px }
+output { border:1px solid #505253; padding:10px 16px; color:#ffc589 }
+article { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr)); margin:32px 0 }
+section { --stripe:#ff9654; border-top:5px solid var(--stripe) }
+section:nth-child(2) { --stripe:#8bd0ee }
+section:nth-child(3) { --stripe:#ffc958 }
+h2 { font-size:17px; letter-spacing:.07em; text-transform:uppercase; margin:18px 0 }
+button { width:100%; min-height:62px; padding:10px 12px; margin:5px 0; background:#262a2d; color:inherit;
+ font:600 15px/1.25 system-ui,sans-serif; text-align:left; border:1px solid #3b4042; border-radius:4px; cursor:pointer }
+button::before { content:attr(data-slot); font:bold 16px ui-monospace,monospace; color:var(--stripe) }
+button::after { content:"▶"; color:#bdc0bc; font-size:12px; margin-left:auto }
+button:hover,button:focus-visible { border-color:var(--stripe); background:#323638 }
+button[aria-pressed=true] { color:#131719; background:var(--stripe) }
+button[aria-pressed=true]::before,button[aria-pressed=true]::after { color:inherit }
+button[aria-pressed=true]::after { content:"■" }
+small { display:block; font-weight:400; margin-top:3px; opacity:.85 }
+footer { border-top:1px solid #474a4a; padding-top:14px }
+</style>
+<main>
+<header><div><h1><span>RF-8</span> Sound sets</h1><p>One note per program · MIDI 60 · Velocity 96 · Dry mono</p></div>
+<output aria-live="polite">Select a sound</output></header>
+<article></article>
+<footer><span>RackForge / RF-8 v{{version}}</span><span>Original patches · Click again or press Esc to stop</span></footer>
+</main>
+<script>
+const groups = {{groups}};
+const statusText = document.querySelector("output");
+let player;
+function stop() {
+  if (!player) return;
+  player.pause();
+  player = undefined;
+  document.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
+  statusText.textContent = "Select a sound";
+}
+document.addEventListener("keydown", event => { if (event.key === "Escape") stop(); });
+for (const group of groups) {
+  const section = document.createElement("section");
+  const heading = document.createElement("h2");
+  heading.textContent = group.name;
+  section.append(heading);
+  for (const sound of group.sounds) {
+    const button = document.createElement("button");
+    button.dataset.slot = sound.address;
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", sound.address + " " + sound.name);
+    const [title, role] = sound.name.split(" · ");
+    const label = document.createElement("span");
+    label.textContent = title;
+    if (role) {
+      const detail = document.createElement("small");
+      detail.textContent = role;
+      label.append(detail);
+    }
+    button.append(label);
+    button.onclick = async () => {
+      const playing = button.getAttribute("aria-pressed") === "true";
+      stop();
+      if (playing) return;
+      const audio = new Audio("data:audio/wav;base64," + sound.audio);
+      player = audio;
+      button.setAttribute("aria-pressed", "true");
+      statusText.textContent = sound.address + " / " + title;
+      audio.onended = () => { if (audio === player) stop(); };
+      try { await audio.play(); } catch {
+        if (audio === player) {
+          stop();
+          statusText.textContent = "Audio unavailable";
+        }
+      }
+    };
+    section.append(button);
+  }
+  document.querySelector("article").append(section);
+}
+</script>
+</html>

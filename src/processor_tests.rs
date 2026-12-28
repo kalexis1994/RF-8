@@ -16,7 +16,7 @@ fn render(processor: &mut Rf8Processor, events: &[MidiEvent]) -> Vec<f32> {
 #[test]
 fn state_is_atomic_and_round_trips_every_program() {
     let mut processor = Rf8Processor::default();
-    for &(name, values) in FACTORY_PROGRAMS {
+    for &(name, values) in built_in_programs() {
         assert!(processor.load_preset(name));
         let mut state_bytes = [0; 4 + PARAMETER_COUNT * 4];
         assert_eq!(
@@ -34,7 +34,7 @@ fn state_is_atomic_and_round_trips_every_program() {
 }
 #[test]
 fn every_patch_sounds_and_stops() {
-    for &(name, _) in FACTORY_PROGRAMS {
+    for &(name, _) in built_in_programs() {
         for sample_rate_hz in [44100., 48000., 96000.] {
             let mut processor = Rf8Processor::default();
             assert!(processor.prepare(sample_rate_hz, 4096, 0, 1));

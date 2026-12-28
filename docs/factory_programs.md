@@ -1,6 +1,6 @@
 # Jupiter-8 programs and comparison procedure
 
-RF-8 exposes 64 programs in panel order. In PLAY, press the two
+The factory bank contains 64 programs in panel order. The [additional sound sets](sound_sets.md) have their own banks. In PLAY, press the two
 digits in sequence or use RackForge's program selector. The identifier
 for 35 Lo Brass is `jp-35`. A fresh processor opens on 11 Neg Sync.
 All entries select the later pitch interface and the scanned module

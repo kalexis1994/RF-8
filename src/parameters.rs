@@ -1,6 +1,10 @@
 pub type Parameters = [f32; PARAMETER_COUNT];
 include!(concat!(env!("OUT_DIR"), "/compiled_catalog.rs"));
 
+pub fn built_in_programs() -> impl Iterator<Item = &'static (&'static str, Parameters)> {
+    FACTORY_PROGRAMS.iter().chain(SOUND_SET_PROGRAMS)
+}
+
 pub fn mirror_upper_patch(panel: &mut Parameters) {
     for &(upper, lower) in PART_BINDINGS {
         panel[lower] = panel[upper];
@@ -8,7 +12,10 @@ pub fn mirror_upper_patch(panel: &mut Parameters) {
 }
 
 pub fn select_patch(panel: &mut Parameters, selector: usize, index: usize) {
-    let patch = &FACTORY_PROGRAMS[index].1;
+    let patch = &built_in_programs()
+        .nth(index)
+        .expect("Validated patch address")
+        .1;
     for &(upper, lower) in PART_BINDINGS {
         panel[if selector == LOWER_PROGRAM {
             lower

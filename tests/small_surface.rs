@@ -145,13 +145,25 @@ fn program_addresses_and_page_hints_cover_the_entire_catalog() {
     let catalog: Value =
         serde_json::from_str(include_str!("../package/metadata/presets.json")).unwrap();
     let cards = spec["programs"]["items"].as_array().unwrap();
-    assert_eq!(cards.len(), 64);
-    for (card, preset) in cards.iter().zip(catalog["presets"].as_array().unwrap()) {
+    let programs = catalog["presets"].as_array().unwrap();
+    assert_eq!(cards.len(), programs.len());
+    for (card, preset) in cards.iter().zip(programs) {
         assert_eq!(card["program"], preset["id"]);
-        assert_eq!(
-            card["address"],
-            preset["id"].as_str().unwrap().strip_prefix("jp-").unwrap()
-        );
+        let (bank, number) = preset["id"].as_str().unwrap().split_once('-').unwrap();
+        let address = match bank {
+            "jp" => number.to_owned(),
+            "radio" => format!("A{}", &number[1..]),
+            "screen" => format!("B{}", &number[1..]),
+            "workshop" => format!("C{}", &number[1..]),
+            _ => panic!("Unexpected program bank"),
+        };
+        assert!(preset["name"].as_str().unwrap().starts_with(&address));
+        if bank == "jp" {
+            assert_eq!(card["address"], address);
+        } else {
+            // SMALL only accepts numeric addresses alongside the sheet layout.
+            assert!(card.get("address").is_none());
+        }
     }
 }
 

@@ -93,7 +93,7 @@ impl Library {
                 (index, self.0.get(&index)?.0.clone(), panel)
             }
             Some(id) => {
-                let (_, values) = FACTORY_PROGRAMS.iter().find(|(key, _)| *key == id)?;
+                let (_, values) = built_in_programs().find(|(key, _)| *key == id)?;
                 let catalog: Value = serde_json::from_str(CATALOG).ok()?;
                 let preset = catalog["presets"]
                     .as_array()?

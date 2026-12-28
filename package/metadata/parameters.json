@@ -2054,7 +2054,7 @@
       "kind": {
         "type": "integer",
         "minimum": -1,
-        "maximum": 63,
+        "maximum": 87,
         "default": -1,
         "step": 1
       },
@@ -2075,7 +2075,7 @@
       "kind": {
         "type": "integer",
         "minimum": -1,
-        "maximum": 63,
+        "maximum": 87,
         "default": -1,
         "step": 1
       },

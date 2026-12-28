@@ -7,9 +7,24 @@
       "order": 0
     },
     {
+      "id": "radio",
+      "name": "Radio Icons",
+      "order": 1
+    },
+    {
+      "id": "screen",
+      "name": "Screen Icons",
+      "order": 2
+    },
+    {
+      "id": "workshop",
+      "name": "Patch Workshop",
+      "order": 3
+    },
+    {
       "id": "user",
       "name": "User memory",
-      "order": 1
+      "order": 4
     }
   ],
   "presets": [
@@ -526,6 +541,270 @@
       "bank": "jp8",
       "order": 63,
       "tags": []
+    },
+    {
+      "id": "radio-01",
+      "name": "A1 Jump · Arena Brass",
+      "category": "Brass",
+      "bank": "radio",
+      "order": 64,
+      "tags": [
+        "van-halen",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-02",
+      "name": "A2 Take On Me · Pluck",
+      "category": "Keys",
+      "bank": "radio",
+      "order": 65,
+      "tags": [
+        "a-ha",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-03",
+      "name": "A3 Sweet Dreams · Strings",
+      "category": "Strings",
+      "bank": "radio",
+      "order": 66,
+      "tags": [
+        "eurythmics",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-04",
+      "name": "A4 Thriller · Bass",
+      "category": "Bass",
+      "bank": "radio",
+      "order": 67,
+      "tags": [
+        "michael-jackson",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-05",
+      "name": "A5 The Final Countdown · Lead",
+      "category": "Lead",
+      "bank": "radio",
+      "order": 68,
+      "tags": [
+        "europe",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-06",
+      "name": "A6 Radio Ga Ga · Pulse",
+      "category": "Bass",
+      "bank": "radio",
+      "order": 69,
+      "tags": [
+        "queen",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-07",
+      "name": "A7 Let's Go · Sync",
+      "category": "Sync",
+      "bank": "radio",
+      "order": 70,
+      "tags": [
+        "the-cars",
+        "radio"
+      ]
+    },
+    {
+      "id": "radio-08",
+      "name": "A8 Blue Monday · Low End",
+      "category": "Bass",
+      "bank": "radio",
+      "order": 71,
+      "tags": [
+        "new-order",
+        "radio"
+      ]
+    },
+    {
+      "id": "screen-01",
+      "name": "B1 Blade Runner · Brass",
+      "category": "Brass",
+      "bank": "screen",
+      "order": 72,
+      "tags": [
+        "vangelis",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-02",
+      "name": "B2 Axel F · Lead",
+      "category": "Lead",
+      "bank": "screen",
+      "order": 73,
+      "tags": [
+        "beverly-hills-cop",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-03",
+      "name": "B3 Stranger Things · Eight Fifteen",
+      "category": "Keys",
+      "bank": "screen",
+      "order": 74,
+      "tags": [
+        "survive",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-04",
+      "name": "B4 Twin Peaks · Velvet",
+      "category": "Pad",
+      "bank": "screen",
+      "order": 75,
+      "tags": [
+        "angelo-badalamenti",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-05",
+      "name": "B5 The Terminator · Steel",
+      "category": "Effects",
+      "bank": "screen",
+      "order": 76,
+      "tags": [
+        "brad-fiedel",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-06",
+      "name": "B6 Chariots of Fire · Air",
+      "category": "Pad",
+      "bank": "screen",
+      "order": 77,
+      "tags": [
+        "vangelis",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-07",
+      "name": "B7 Escape from New York · Bass",
+      "category": "Bass",
+      "bank": "screen",
+      "order": 78,
+      "tags": [
+        "john-carpenter",
+        "screen"
+      ]
+    },
+    {
+      "id": "screen-08",
+      "name": "B8 Tron Legacy · Grid",
+      "category": "Sequence",
+      "bank": "screen",
+      "order": 79,
+      "tags": [
+        "daft-punk",
+        "screen"
+      ]
+    },
+    {
+      "id": "workshop-01",
+      "name": "C1 Resonant Octaves",
+      "category": "Bass",
+      "bank": "workshop",
+      "order": 80,
+      "tags": [
+        "the-g",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-02",
+      "name": "C2 Double Saw Foundation",
+      "category": "Bass",
+      "bank": "workshop",
+      "order": 81,
+      "tags": [
+        "eight-fifteen",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-03",
+      "name": "C3 Mellow Octave Keys",
+      "category": "Keys",
+      "bank": "workshop",
+      "order": 82,
+      "tags": [
+        "eight-fifteen",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-04",
+      "name": "C4 Glass Decay",
+      "category": "Pluck",
+      "bank": "workshop",
+      "order": 83,
+      "tags": [
+        "eight-fifteen",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-05",
+      "name": "C5 Slow Saw Bloom",
+      "category": "Pad",
+      "bank": "workshop",
+      "order": 84,
+      "tags": [
+        "roland",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-06",
+      "name": "C6 Pitch Scoop Brass",
+      "category": "Brass",
+      "bank": "workshop",
+      "order": 85,
+      "tags": [
+        "roland",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-07",
+      "name": "C7 Moving Silk",
+      "category": "Strings",
+      "bank": "workshop",
+      "order": 86,
+      "tags": [
+        "pwm",
+        "workshop"
+      ]
+    },
+    {
+      "id": "workshop-08",
+      "name": "C8 Sample and Hold Radio",
+      "category": "Effects",
+      "bank": "workshop",
+      "order": 87,
+      "tags": [
+        "random",
+        "workshop"
+      ]
     }
   ]
 }

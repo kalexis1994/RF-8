@@ -1,3 +1,4 @@
+import { programGroups } from "./banks.js";
 import { display_segments } from "./app.js";
 import { request } from "./bridge.js";
 
@@ -37,14 +38,14 @@ export function programBar(error, reload, parts) {
     for (const [i, part] of ["lower", "upper"].entries()) {
       const value = number(part);
       pixels[i].forEach((svg, position) => {
-        const mask = display_segments(Number(value[position]) || 10);
+        const mask = display_segments("0123456789-ABC".indexOf(value[position]));
         [...svg.children].forEach((bar, index) => bar.classList.toggle("lit", !!(mask & (1 << index))));
       });
     }
     display.setAttribute("aria-label", parts.layered ? "Lower " + number("lower") + " Upper " + number("upper") :
       (user ? "User memory " : "Patch number ") + address);
     for (const key of keys.children) {
-      key.classList.toggle("active", !user && key.value === (first ?? address[1]));
+      key.classList.toggle("active", !user && !/^[ABC]/.test(address) && key.value === (first ?? address[1]));
     }
     for (const key of slots.children) {
       const program = catalog.find(sound => sound.id === key.value);
@@ -124,17 +125,17 @@ export function programBar(error, reload, parts) {
     cancel();
   });
   show();
-  return ({ sounds = [], selected_sound_id }) => {
+  return ({ sounds = [], banks = [], selected_sound_id }) => {
     const useFallback = !customElements.get("rf-program-select");
     write.disabled = typeof save.open !== "function";
     write.title = write.disabled ? "Saving requires RackForge" : "Save the current panel to user memory";
     fallback.hidden = !useFallback;
     selector.hidden = useFallback;
     if (useFallback && JSON.stringify(catalog) !== JSON.stringify(sounds)) {
-      fallback.replaceChildren(...sounds.map(sound => new Option(sound.name, sound.id)));
+      fallback.replaceChildren(...programGroups(sounds, banks));
     }
     catalog = sounds;
-    parts.catalog(sounds);
+    parts.catalog(sounds, banks);
     if (selected !== selected_sound_id) {
       selected = selected_sound_id;
       cancel();

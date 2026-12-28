@@ -17,6 +17,30 @@ fn gates(synth: &Rf8Processor, part: usize) -> Vec<u8> {
 }
 
 #[test]
+fn sound_sets_can_be_mixed_without_recalling_performance_settings() {
+    let mut synth = Rf8Processor::default();
+    for mode in [1., 2.] {
+        set(&mut synth, KEY_MODE, mode);
+        for (index, &(_, settings)) in SOUND_SET_PROGRAMS.iter().enumerate() {
+            let address = (FACTORY_PROGRAMS.len() + index) as f64;
+            let upper_before = synth.parameters;
+            set(&mut synth, LOWER_PROGRAM, address);
+            for &(upper, lower) in PART_BINDINGS {
+                assert_eq!(synth.parameters[lower], settings[upper]);
+                assert_eq!(synth.parameters[upper], upper_before[upper]);
+            }
+            set(&mut synth, UPPER_PROGRAM, address);
+            assert_eq!(synth.parameters[KEY_MODE], mode as f32);
+            assert_eq!(synth.parameters[ASSIGN_MODE], 2.);
+            for &(upper, lower) in PART_BINDINGS {
+                assert_eq!(synth.parameters[upper], settings[upper]);
+                assert_eq!(synth.parameters[lower], settings[upper]);
+            }
+        }
+    }
+}
+
+#[test]
 fn dual_layers_four_pairs_and_respects_held_key_priority() {
     let mut synth = Rf8Processor::default();
     set(&mut synth, KEY_MODE, 1.);

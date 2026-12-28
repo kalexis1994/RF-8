@@ -20,6 +20,8 @@ mod noise_diodes;
 mod oscillator_tables;
 #[path = "src/pulse_width.rs"]
 mod pulse_width;
+#[path = "build_support/sound_sets.rs"]
+mod sound_sets;
 #[path = "build_support/switching_diode.rs"]
 mod switching_diode;
 use serde_json::Value;
@@ -63,7 +65,7 @@ fn main() {
         .map(|p| numeric_domain(&p["kind"]))
         .collect();
     let programs = catalog["presets"].as_array().unwrap();
-    let overrides = factory::programs(programs);
+    let overrides = sound_sets::programs(programs);
     let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
     let mut ids = Vec::new();
     for (index, parameter) in descriptors.iter().enumerate() {
@@ -104,11 +106,14 @@ fn main() {
     assert_eq!(programs.len(), overrides.as_object().unwrap().len());
     source.push_str("pub const FACTORY_PROGRAMS: &[(&str, Parameters)] = &[\n");
     for (address, program) in programs.iter().enumerate() {
+        if address == 64 {
+            source.push_str("];\npub const SOUND_SET_PROGRAMS: &[(&str, Parameters)] = &[\n");
+        }
         let id = program["id"].as_str().unwrap();
         let edits = overrides[id].as_object().expect("Missing program");
         for key in edits.keys() {
             assert!(
-                ids.contains(&key.as_str()),
+                ids.contains(&key.as_str()) && !key.starts_with("lower-") && key != "upper-program",
                 "Unknown parameter {key} in {id}"
             );
         }
@@ -120,6 +125,7 @@ fn main() {
                 key
             };
             let value = if matches!(*key, "upper-program" | "lower-program") {
+                assert_eq!(kind["maximum"], programs.len() - 1);
                 address as f64
             } else {
                 edits

@@ -24,6 +24,39 @@ fn v15_defaults_and_new_programs_never_recall_live_gestures() {
 }
 
 #[test]
+fn sound_sets_are_distinct_and_copy_into_user_memory() {
+    let mut instrument = Rf8Processor::default();
+    let mut buffer = vec![0; 65536];
+    assert_eq!(SOUND_SET_PROGRAMS.len(), 24);
+    for (index, &(id, voice)) in SOUND_SET_PROGRAMS.iter().enumerate() {
+        let address = FACTORY_PROGRAMS.len() + index;
+        assert_eq!(voice[UPPER_PROGRAM], address as f32);
+        assert_eq!(voice[LOWER_PROGRAM], address as f32);
+        assert_eq!(voice[CONTROL_PATH], 1.);
+        assert_eq!(voice[ARPEGGIATOR_ENABLED], 0.);
+        for (_, previous) in built_in_programs().take(address) {
+            assert!(
+                PART_BINDINGS
+                    .iter()
+                    .any(|&(lane, _)| voice[lane] != previous[lane]),
+                "{id}"
+            );
+        }
+        let request = ProgramEditRequest::new(Some(id.to_owned()));
+        let n = instrument
+            .begin_program_edit(&serde_json::to_vec(&request).unwrap(), &mut buffer)
+            .unwrap();
+        let draft: PreparedProgram = serde_json::from_slice(&buffer[..n]).unwrap();
+        assert!(instrument.install_program(&buffer[..n]));
+        assert!(instrument.load_preset(&draft.preview_sound_id));
+        assert_eq!(instrument.parameters, voice);
+    }
+    for id in ["radio-00", "screen-09", "workshop-11", "user-01"] {
+        assert!(!instrument.load_preset(id));
+    }
+}
+
+#[test]
 fn write_replace_reinstall_and_reject_malformed_programs() {
     let mut instrument = Rf8Processor::default();
     let mut buffer = vec![0; 65536];
@@ -65,7 +98,8 @@ fn write_replace_reinstall_and_reject_malformed_programs() {
     }
     let n = restored.write_program_catalog(&mut buffer).unwrap();
     let catalog: serde_json::Value = serde_json::from_slice(&buffer[..n]).unwrap();
-    assert_eq!(catalog["presets"].as_array().unwrap().len(), 65);
-    assert_eq!(catalog["presets"][64]["name"], "Glass");
+    let programs = catalog["presets"].as_array().unwrap();
+    assert_eq!(programs.len(), built_in_programs().count() + 1);
+    assert_eq!(programs.last().unwrap()["name"], "Glass");
     assert!(!restored.load_preset("custom.user-00"));
 }

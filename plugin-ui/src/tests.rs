@@ -61,6 +61,7 @@ fn legends_preserve_special_ranges() {
     assert_eq!(readout("envelope-one-polarity", 0.), "Normal");
     assert_eq!(display_segments(8), 127);
     assert_eq!(display_segments(10), 64);
+    assert_eq!([11, 12, 13].map(display_segments), [0x77, 0x7c, 0x39]);
 }
 
 #[test]

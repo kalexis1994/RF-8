@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.30.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.31.0 reads states v1 through v18 and writes v18.
 
 ## Hardware controls
 
@@ -18,6 +18,10 @@ panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
 127 saved parameters across ten schema pages, a momentary **TUNE** key
 and a read-only [Computune](docs/vco/computune.md) indicator.
+
+The [24 additional programs](docs/sound_sets.md) bring the total to **88**.
+Search **Radio Icons**, **Screen Icons** or **Patch Workshop** by bank or
+title. Use A1–C8 from either part selector to layer or split sounds.
 
 A fresh instance scans all 16 oscillators twice. An early MIDI note completes
 startup immediately. Press **TUNE** beside **Master Tune** for a single
@@ -369,12 +373,12 @@ cargo test --locked --examples
 cargo fmt --manifest-path plugin-ui/Cargo.toml --check
 cargo clippy --locked --manifest-path plugin-ui/Cargo.toml --target-dir target --all-targets -- -D warnings
 cargo test --locked --manifest-path plugin-ui/Cargo.toml --target-dir target
-node --test plugin-ui/tests/bridge.mjs
+node --test plugin-ui/tests/bridge.mjs plugin-ui/tests/banks.mjs
 ./tools/build.ps1
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.30.0.rfplugin
+rackforge-store pack package RF-8-0.31.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`
