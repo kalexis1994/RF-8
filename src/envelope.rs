@@ -5,6 +5,8 @@ mod timing;
 pub use timing::EnvelopeTiming;
 pub(crate) use timing::loaded_wiper;
 #[cfg(test)]
+mod articulation_tests;
+#[cfg(test)]
 mod measurements;
 #[cfg(test)]
 mod processor_tests;
@@ -39,10 +41,15 @@ impl Envelope {
         self.key_rate = calibration.key_rate(self.key);
     }
 
-    // Pin 14 retriggers the attack independently of the level on pin 13.
-    pub fn trigger(&mut self, key: u8) {
+    pub fn track_key(&mut self, key: u8) {
         self.key = key;
         self.key_rate = self.calibration.key_rate(key);
+    }
+
+    // The coupling capacitor feeds a gate edge to pin 14. A KCV change
+    // under a continuous gate can change the rate without restarting attack.
+    pub fn trigger(&mut self, key: u8) {
+        self.track_key(key);
         self.phase = Phase::Attack;
     }
 

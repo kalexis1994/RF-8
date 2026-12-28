@@ -23,6 +23,16 @@ impl Assignment {
         }
     }
 
+    fn free_slot(self, voices: &[Voice; 8], zone: Zone) -> Option<usize> {
+        let mut available = zone.slots().filter(|&i| !voices[i].gate);
+        if self == Self::PolyTwo {
+            // Fixed priority keeps the same glide capacitors in play across chords.
+            available.next()
+        } else {
+            available.min_by_key(|&i| voices[i].age)
+        }
+    }
+
     fn capacity(self, zone: Zone) -> usize {
         if self == Self::Solo {
             128
@@ -54,7 +64,11 @@ impl Keyboard {
             };
             held.release(reusable);
         }
-        let first = held.notes().iter().all(|&note| note == key);
+        let first = if mode == Assignment::Solo {
+            held.notes().is_empty()
+        } else {
+            held.notes().iter().all(|&note| note == key)
+        };
         held.press(key);
         self.distribute(voices, zone, mode, Some(key));
         first
@@ -76,9 +90,11 @@ impl Keyboard {
         };
         if mode == Assignment::Solo {
             let first = zone.slots().start;
-            if !voices[first].gate || voices[first].key != low || strike == Some(low) {
+            if !voices[first].gate {
                 self.sequence += 1;
                 zone.start_slot(voices, first, low, self.sequence);
+            } else if voices[first].key != low {
+                zone.retune_slot(voices, first, low);
             }
             for slot in zone.slots().skip(1) {
                 zone.release_slot(voices, slot, true);
@@ -95,10 +111,15 @@ impl Keyboard {
         for slot in zone.slots() {
             let key = voices[slot].key;
             if voices[slot].gate
-                && strike != Some(key)
+                && (strike != Some(key) || mode == Assignment::PolyTwo)
                 && let Some(i) = notes.iter().position(|&note| note == key)
                 && needed[i] > 0
             {
+                // A Poly-2 re-strike under Hold already has the correct glide origin.
+                if strike == Some(key) {
+                    self.sequence += 1;
+                    zone.start_slot(voices, slot, key, self.sequence);
+                }
                 needed[i] -= 1;
                 continue;
             }
@@ -109,12 +130,7 @@ impl Keyboard {
         }
         for (&key, copies) in notes.iter().zip(needed) {
             for _ in 0..copies {
-                // Order by original attack, even when release times differ.
-                let Some(slot) = zone
-                    .slots()
-                    .filter(|&i| !voices[i].gate)
-                    .min_by_key(|&i| voices[i].age)
-                else {
+                let Some(slot) = mode.free_slot(voices, zone) else {
                     return;
                 };
                 self.sequence += 1;
@@ -143,6 +159,13 @@ impl Zone {
         voices[slot].start(key, age);
         if self == Self::Dual {
             voices[slot + 4].start(key, age);
+        }
+    }
+
+    fn retune_slot(self, voices: &mut [Voice; 8], slot: usize, key: u8) {
+        voices[slot].retune_legato(key);
+        if self == Self::Dual {
+            voices[slot + 4].retune_legato(key);
         }
     }
 

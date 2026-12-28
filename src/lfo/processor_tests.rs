@@ -177,3 +177,22 @@ fn board_settings_survive_recall_prepare_and_all_sound_off() {
     );
     assert_eq!(processor.performance.lfo.calibration, profile);
 }
+
+#[test]
+fn solo_keeps_the_delay_running_until_the_last_gate_closes() {
+    let mut synth = Rf8Processor::default();
+    synth.set_parameter(ASSIGN_MODE as u32, 0.);
+    synth.set_parameter(LFO_DELAY_SECONDS as u32, 1.);
+    let mut block = |bytes| {
+        synth.process(&[], &mut [0.; 480], &[midi(0, bytes)], &[], 480, 0, 1);
+        synth.performance.lfo.progress.unwrap()
+    };
+    let first = block([144, 72, 90]);
+    for (step, message) in [[144, 60, 90], [128, 60, 0], [144, 72, 90], [128, 72, 0]]
+        .into_iter()
+        .enumerate()
+    {
+        assert!((block(message) - (step + 2) as f64 * first).abs() < 1e-10);
+    }
+    assert_eq!(block([144, 60, 90]), first);
+}

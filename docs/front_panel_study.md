@@ -1,6 +1,6 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.27.0 PLAY surface](../package/web/play.html)
+Design references gathered on 0.22.1. The [0.28.0 PLAY surface](../package/web/play.html)
 adds master controls, arpeggio, performance and user memory to the
 synthesis panel. The [schema](../package/metadata/parameters.json)
 supplies 127 parameters. The [catalog](../package/metadata/presets.json)

@@ -144,8 +144,9 @@ balance, control currents and signal distortion.
 ## Performance, memory and interfaces
 
 - [Assignment and arpeggio, pp. 13–14](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13).
-  Solo prioritizes the low note. Unison redistributes voices as the chord
-  changes. Poly 1 preserves release tails and Poly 2 shortens earlier tails.
+  RF-8 models Solo with low-note priority and legato. Unison redistributes
+  voices as the chord changes. Poly-1 preserves release tails and Poly-2
+  reuses free slots in fixed order while damping unused tails.
   The arpeggiator follows key entry order and offers four directions and one
   to four octaves. The [allocator](../src/assignment.rs) gives held notes
   priority in every bank. See [assignment evidence and estimates](keyboard_modes.md#assign-mode).

@@ -19,14 +19,18 @@ fn lift(synth: &mut Rf8Processor, key: u8) {
     event(synth, [128, key, 0]);
 }
 
-fn sounding(synth: &Rf8Processor) -> Vec<u8> {
-    let mut notes: Vec<_> = synth
+fn gates_in_order(synth: &Rf8Processor) -> Vec<u8> {
+    synth
         .performance
         .voices
         .iter()
-        .filter(|v| v.gate)
-        .map(|v| v.key)
-        .collect();
+        .filter(|voice| voice.gate)
+        .map(|voice| voice.key)
+        .collect()
+}
+
+fn sounding(synth: &Rf8Processor) -> Vec<u8> {
+    let mut notes = gates_in_order(synth);
     notes.sort_unstable();
     notes
 }
@@ -111,7 +115,7 @@ fn split_latch_and_dual_pairs_survive_live_assignment_changes() {
 }
 
 #[test]
-fn full_pools_reject_extra_keys_and_reuse_slots_in_attack_order() {
+fn full_pools_reject_extra_keys_and_retire_in_reverse_order() {
     for assignment in 1..=3 {
         for mode in 0..3 {
             let mut synth = instrument(mode, assignment);
@@ -252,4 +256,41 @@ fn assignment_automation_and_midi_are_sample_accurate_across_block_edges() {
         audio
     };
     assert_eq!(render(2048), render(97));
+}
+
+#[test]
+fn poly_two_skips_held_voices_and_rearticulates_a_latched_note_in_place() {
+    for glide in [0., 1.] {
+        let mut synth = instrument(0, 3);
+        synth.set_parameter(PORTAMENTO_MODE as u32, glide);
+        synth.set_parameter(PORTAMENTO_TIME as u32, 0.7);
+        for key in [48, 60, 67] {
+            press(&mut synth, key);
+        }
+        lift(&mut synth, 48);
+        event(&mut synth, [176, 64, 127]);
+        lift(&mut synth, 60);
+        let previous = synth.performance.voices[1].age;
+        let held = synth.performance.voices[2].age;
+        press(&mut synth, 60);
+        assert!(synth.performance.voices[1].age > previous);
+        assert!(!synth.performance.voices[0].gate);
+        press(&mut synth, 53);
+        event(&mut synth, [176, 64, 0]);
+        assert_eq!(gates_in_order(&synth), [53, 60, 67]);
+        assert_eq!(synth.performance.voices[2].age, held);
+    }
+}
+
+#[test]
+fn two_separated_notes_rotate_in_poly_one_and_reuse_in_poly_two() {
+    for (mode, expected_slot) in [(2, 1), (3, 0)] {
+        let mut synth = instrument(0, mode);
+        press(&mut synth, 48);
+        lift(&mut synth, 48);
+        press(&mut synth, 60);
+        let slot = &synth.performance.voices[expected_slot];
+        assert!(slot.gate && slot.key == 60);
+        assert_eq!(sounding(&synth), [60]);
+    }
 }

@@ -60,11 +60,13 @@ also leaves the MOD transfer open. RF-8 represents pin 10 charge by
 its equivalent positive output voltage V. The conversion from the actual
 capacitor voltage to the output remains unknown.
 
-Gate at pin 13 is a level. RF-8 treats pin 14 as an edge on assignment,
-including a stolen voice. The drawn 3.3 nF and 22 kΩ suggest a 72.6 µs
-RC scale before chip loading. The trigger threshold and minimum spacing
-are unknown. RF-8 preserves charge, assumes a valid trigger on every
-assignment and makes no assumption about a fixed pulse dead time.
+Gate at pin 13 is a level. C58A and C55A couple a gate edge to pin 14.
+The drawn 3.3 nF and 22 kΩ suggest a 72.6 µs RC scale before chip loading.
+The trigger threshold and minimum spacing are unknown. RF-8 preserves
+charge on each attack and assumes no fixed dead time. In [Solo legato](../keyboard_modes.md#assign-mode)
+a pitch change under a sustained gate updates the key-follow rate and
+leaves both contour phases intact. Poly-2 rearticulates a reused slot
+from its current charge.
 
 ```text
 speed       = (68 nF / C) × key_rate / common_time_multiplier

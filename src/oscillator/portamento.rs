@@ -46,6 +46,9 @@ impl Glide {
 }
 
 #[cfg(test)]
+mod assignment_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

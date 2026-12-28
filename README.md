@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.27.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.28.0 reads states v1 through v18 and writes v18.
 
 ## Play
 
@@ -48,10 +48,10 @@ release with **31 Lo Strings** to hear the difference between the two Poly keys.
 
 | Key | Playing behavior |
 | --- | --- |
-| Solo | The lowest note wins. Release it to return to the next held key. |
+| Solo | The lowest note wins. Overlap notes to play legato without restarting the envelopes. |
 | Unison | All available voices follow the chord, spreading out as you add notes and stacking again as you lift them. |
 | Poly-1 | Each key gets its own release. This is the power-on setting. |
-| Poly-2 | A new attack quickly damps earlier release tails in that section. |
+| Poly-2 | Reuse voices for chord glides. A new attack quickly damps unused tails in that section. |
 
 In the last three modes, the first eight held keys in Whole or four per
 part have priority. Turn on **Arp** to select Poly-2, then press another
@@ -78,8 +78,11 @@ Whole bypasses this control. Mix and Phones sum the parts. Choose Line
 or XLR in More for Lower on the left and Upper on the right.
 
 **Portamento** follows the previous pitch of each physical voice.
-Start with On and a nonzero Time, then alternate four-note chords in
-Dual. Upper Only confines glide to the upper keys in Split.
+Select **Poly-2**, turn portamento **On** and raise **Time**. Play a triad
+from low to high, lift all three keys, then play the same shape higher up
+in the same order. Each voice glides from its own earlier note. With
+**Solo**, hold a key, tap a lower one and release it. Both changes share
+one envelope attack. **Upper Only** confines glide to Upper in Split.
 See the [routing, circuit assumptions and validation](docs/keyboard_modes.md).
 
 Turn on the arpeggiator and choose DIN to wait for MIDI Start and Clock.
@@ -355,7 +358,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.27.0.rfplugin
+rackforge-store pack package RF-8-0.28.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

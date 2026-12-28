@@ -71,6 +71,13 @@ impl Voice {
         self.gate = false;
         self.damped |= damp;
     }
+    pub fn retune_legato(&mut self, key: u8) {
+        self.key = key;
+        for chip in &mut self.envelopes {
+            chip.track_key(key);
+        }
+    }
+
     pub fn start(&mut self, key: u8, age: u64) {
         if self.age == 0 {
             self.oscillators.initialize_glide();

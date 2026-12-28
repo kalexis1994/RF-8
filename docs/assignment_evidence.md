@@ -9,7 +9,7 @@ identified original JP-8.
 | Question | Strongest evidence | Implication for RF-8 |
 | --- | --- | --- |
 | Unison with three held keys | Roland describes the one-, two- and eight-key cases | Keep 3+3+2 in press order provisional. Redistribution on key-up is also open. |
-| Solo with overlapping notes | An early unit's owner reports legato. The trigger is derived from a gate edge. | Test pitch changes under one continuous gate against the current attack on every change of winning key. |
+| Solo with overlapping notes | An early unit's owner reports legato. The trigger is derived from a gate edge. | Test pitch changes under one continuous gate against the 0.27.0 attack on every change of winning key. |
 | Poly-2 release suppression | A hardware review describes voice reuse. Roland specifies the audible effect. | Determine which slots get reused before fitting a time constant to discarded tails. |
 
 ## Unison
@@ -57,8 +57,8 @@ The [owner's manual](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13
 describes a natural release on the last note or chord and an immediate
 end to earlier tails. [MusicTech's Jupiter-8 review](https://musictech.com/reviews/roland-jupiter-8/)
 reports preferential reuse of the same oscillators in Poly Mode 2,
-audible with portamento between chords. RF-8 currently takes the oldest
-free slot in both Poly modes and accelerates both contours on previously
+audible with portamento between chords. RF-8 0.27.0 took the oldest
+free slot in both Poly modes and accelerated both contours on previously
 released slots in Poly-2. A reused slot can lose its former pitch even
 while its envelope still carries charge. A recording of the old pitch
 disappearing cannot by itself identify a separate damping circuit.
@@ -77,6 +77,34 @@ and use of the minimum setting for damping are RF-8 conventions.
 gave roughly 45 seconds at maximum release. That observation has no
 specified Poly-2 interruption or common voltage endpoint. Neither source
 measures how quickly an interrupted tail falls.
+
+## Implementation in RF-8 0.28.0
+
+[Keyboard modes](keyboard_modes.md#assign-mode) now use continuous-gate
+legato in Solo and fixed slot priority in Poly-2. These are testable
+interpretations of the reports above. The precise slot order and the
+damping time on unused voices still need measurements. Unison retains
+the 0.27.0 allocation and trigger rules.
+
+### Software comparison
+
+The 0.27.0 and 0.28.0 Wasm components rendered the same 10,240 stereo
+frames per case at 48 kHz in blocks of 128. Each assignment ran in Whole,
+Dual and Split with Direct, 14-bit and 12-bit control. The test used
+program 11, portamento on at 0.48 travel and ADSR positions of 0, 0.08,
+0.32 and 0.77 on both envelopes in both parts. Each event fell 13 frames
+into its block. Frames and blocks here start at zero.
+
+| Mode | Comparison across nine cases |
+| --- | --- |
+| Solo | First change at frame 2061, pressing MIDI 64 while holding 79 |
+| Poly-2 | First change at frame 3981, attacking 72, 68 and 63 after releasing both keys |
+| Unison | Bit-identical stereo output through the entire test |
+| Poly-1 | Bit-identical stereo output through the entire test |
+
+The pattern added a lower chord, released all notes, then struck a
+six-note chord. The comparison checks software behavior only. It cannot
+validate the slot order, gate or release timing of a physical JP-8.
 
 ## Captures that would distinguish the models
 

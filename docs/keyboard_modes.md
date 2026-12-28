@@ -35,8 +35,13 @@ treats A/E through D/H as paired slots in Dual, even when their releases
 differ. Split has independent lists. The following rules apply per pool.
 
 - **Solo** uses one slot with low-note priority. Higher keys stay in
-  memory. Lifting the lowest key returns to the next lowest. RF-8 uses
-  A and/or E, and assumes a trigger on a change of sounding pitch.
+  memory. In RF-8 0.28.0 the first key opens a gate on A, E or both.
+  Pressing a lower key and returning to the next held key change pitch
+  and envelope key follow under that gate. Both contours retain phase
+  and charge. The LFO delay keeps running. Hold extends the phrase.
+  Closing the final gate allows the next strike to start a fresh attack
+  even if the previous release is unfinished. Arpeggiator steps close
+  the gate between strikes.
 - **Unison** uses all available slots. With one, two or eight keys in
   Whole, this gives eight, four or one voice per key. RF-8 divides
   uneven chords as evenly as possible and gives the remainder to earlier
@@ -47,11 +52,14 @@ differ. Split has independent lists. The following rules apply per pool.
   automatic gain compensation.
 - **Poly-1** lets released notes ring. A new key uses the oldest free
   slot by original attack order, including voices still in release.
-- **Poly-2** keeps the last chord's natural release. RF-8 treats notes
-  still gated together as a chord. An accepted attack damps released
-  tails in that pool. A rejected key has no effect. Both [IR3R01 models](envelopes/circuit_model.md)
-  use their minimum release times for damping, nominally 1 ms to 1%
-  before trim and key follow. The filter and amplifier keep running.
+- **Poly-2** reuses the first available slot in physical order. RF-8
+  scans A–H in Whole, A–D and E–H separately in Split and A/E through
+  D/H in Dual. This order is a model choice. Held notes retain their
+  slots. A repeated strike on a latched key retriggers its own slot.
+  A reused voice starts a new attack from residual charge. Unused
+  released voices in the same section switch to the minimum release
+  of both [IR3R01 models](envelopes/circuit_model.md), nominally 1 ms
+  to 1% before trim and key follow. Rejected notes leave tails alone.
 
 Unison and both Poly modes protect physically held keys. The ninth key
 in Whole or fifth in a four-slot pool must be struck again after a slot
@@ -62,7 +70,7 @@ Solo with more keys held than fit.
 The manual does not specify the remainder order, the Solo trigger pulse
 policy, chord detection or the electrical time constant of Poly-2 damping.
 The [hardware evidence and capture plan](assignment_evidence.md)
-covers the early Solo legato report, possible Poly-2 slot reuse and
+covers the early Solo legato report, evidence for Poly-2 reuse and
 the missing per-voice measurements for Unison.
 The [regression tests](../src/assignment_tests.rs) check these model
 choices and block-independent rendering.
@@ -102,8 +110,14 @@ and the first IR3109 cell with C41. The [glide model](../src/oscillator/portamen
 keeps one voltage per core, following the pitch DAC and preceding bend,
 fine tuning and modulation. A fixed LOW oscillator therefore does not
 track the played note. Each voice glides from its own previous voltage.
-Its first assignment seeds the memory. A rotating allocator may play
-several notes before it revisits a voice.
+Its first assignment seeds the memory. Poly-1 can play several notes
+before revisiting a voice. Poly-2 uses the same priority with glide on
+or off. For example, after releasing G4, C4 and E4 on slots A, B and C,
+playing G5, C5 and E5 in that order raises each voice by an octave.
+Reversing the second chord's entry order changes the destinations.
+Assignment uses MIDI event order without a chord detection window or
+pitch sorting. If a glide reverses mid-flight, its new starting point
+is the instantaneous capacitor voltage.
 
 For a constant command over one sample, let e be target minus present
 voltage. A differential-pair approximation gives an error scale
@@ -133,7 +147,10 @@ The optional residual noise reference remains common.
 
 ## Verification
 
-[Regression tests](../src/part_tests.rs) cover paired allocation, split
+[Articulation tests](../src/envelope/articulation_tests.rs) inspect both
+contours at gate and key transitions. [Glide tests](../src/oscillator/portamento/assignment_tests.rs)
+inspect the two core voltages per voice during chord changes in Direct,
+14-bit and 12-bit modes. [Part tests](../src/part_tests.rs) cover paired allocation, split
 edges, moved boundaries, hold, clock isolation, recall, balance endpoints,
 mono summing and block boundaries. A second strike on all eight voices
 checks Upper Only against Off and On at the audio outputs in Direct,
