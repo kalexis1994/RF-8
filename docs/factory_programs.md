@@ -71,6 +71,8 @@ when matching recordings. The transfer also informs the
 
 ## Reproduce a comparison
 
+[Three-program attack study and paired WAV analysis](program_comparison.md)
+
 ```sh
 cargo run --release --locked --example measure_factory -- 60 > local/levels.csv
 ```
