@@ -1,14 +1,22 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.28.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.29.0 reads states v1 through v18 and writes v18.
 
 ## Play
 
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-127 parameters across ten schema pages.
+127 saved parameters across ten schema pages, a momentary **TUNE** key
+and a read-only [Computune](docs/vco/computune.md) indicator.
+
+A fresh instance scans all 16 oscillators twice. An early MIDI note completes
+startup immediately. Press **TUNE** beside **Master Tune** for a single
+muted pass. Follow A1 through H2 on the eight patch lamps. Release the keys
+before tuning and play again once the lamps return to the patch. To hear
+a correction, set **Warm-up** above zero in **More**, let audio run for a
+few minutes and press **TUNE**. Factory settings start at thermal equilibrium.
 
 The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
@@ -358,7 +366,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.28.0.rfplugin
+rackforge-store pack package RF-8-0.29.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

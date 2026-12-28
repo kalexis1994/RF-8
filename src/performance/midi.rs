@@ -133,7 +133,11 @@ impl Performance {
             return;
         }
         match status & 0xf0 {
-            0x90 if value > 0 => self.press(key, settings),
+            0x90 if value > 0 => {
+                if self.computune.accept_note() {
+                    self.press(key, settings);
+                }
+            }
             0x80 | 0x90 => self.release_key(key, settings),
             0xb0 => match key {
                 80 => {

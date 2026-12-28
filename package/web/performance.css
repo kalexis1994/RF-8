@@ -81,3 +81,24 @@ footer button:disabled { cursor: default; filter: saturate(.72) brightness(.88) 
   .performance .arp-keys { flex-basis: 79% }
   .performance section[aria-label="MASTER"],.performance section[aria-label="Performance"] { flex-basis: 78%; max-width: 78% }
 }
+
+/* Red pushbutton to the right of Master Tune, with an integral lens. */
+.computune {
+  flex: 92 1 0; min-width: 0; display: grid; justify-items: center;
+  align-content: center; grid-template-rows: 10cqw 22cqw 10cqw;
+  font: 700 max(9px,3.8cqw)/1 Arial; letter-spacing: .025em;
+}
+.computune button {
+  --plastic: #e74839; width: 66%; height: 100%; padding: 0;
+  font-size: max(12px,5.8cqw); color: #36100c;
+}
+.computune button:disabled { cursor: wait; opacity: 1 }
+.computune button::before { top: 12% }
+.computune [data-control="tuning-progress"] {
+  align-self: end; color: #ffb482; font: bold max(10px,4.2cqw)/1 monospace;
+}
+.computune.fault span { animation: tuning-fault .5s steps(2,end) infinite }
+@keyframes tuning-fault { 50% { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) {
+  .computune.fault span { animation: none }
+}

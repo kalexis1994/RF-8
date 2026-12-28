@@ -93,3 +93,42 @@ test("pad edges survive a sub-frame tap and a late host acknowledgement", async 
   assert.equal(painted.at(-1), 0);
   assert.equal(tick(), undefined);
 });
+
+test("Computune follows both startup passes, manual scans, a stopped voice and patch restoration", async () => {
+  const { bindComputune } = await import("../../package/web/computune.js");
+  function lamp() {
+    const flags = new Set();
+    const toggle = (flag, active) => active ? flags.add(flag) : flags.delete(flag);
+    return { flags, toggleAttribute: toggle, classList: { toggle } };
+  }
+  const button = { ...lamp(), parentElement: lamp() };
+  const module = {};
+  const keys = { children: Array.from({ length: 8 }, (_, i) => ({ ...lamp(), value: i + 1 })) };
+  const heading = { textContent: "PATCH NUMBER" };
+  globalThis.document = { querySelector: id => id === "#keys" ? keys : heading };
+  const bindings = bindComputune(new Map([["computune", button], ["tuning-progress", module]]),
+    new Map([["computune", 127]]), assert.fail);
+  const update = bindings.get("tuning-progress").accept;
+  for (let step = 1; step <= 48; ++step) {
+    update(step);
+    const core = (step - 1) % 16;
+    assert.equal(module.textContent, "ABCDEFGH"[core >> 1] + (core % 2 + 1));
+    assert.equal(button.disabled, true);
+    assert.equal(button.flags.has("lit"), core % 4 < 2);
+    assert.deepEqual(keys.children.filter(key => key.flags.has("data-scanning")).map(key => key.value),
+      [1 + core % 8]);
+  }
+  update(62);
+  assert.equal(module.textContent, "G2");
+  assert.equal(button.disabled, false);
+  assert.ok(button.parentElement.flags.has("fault"));
+  update(0);
+  assert.equal(heading.textContent, "PATCH NUMBER");
+  assert.ok(!keys.inert && keys.children.every(key => !key.flags.size));
+  button.onclick();
+  const press = messages.shift();
+  assert.deepEqual(press.params, { parameter_index: 127, value: 1 });
+  receive({ kind: "response", request_id: press.request_id, ok: true, result: { value: 0 } });
+  await Promise.resolve();
+  assert.equal(tick(), undefined);
+});

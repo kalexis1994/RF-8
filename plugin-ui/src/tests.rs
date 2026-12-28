@@ -161,7 +161,10 @@ fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
         assert!(hits <= 1);
         count += hits;
     }
-    assert_eq!(count, 31);
+    assert_eq!(count, 33);
+    let master = strip.split("</section>").next().unwrap();
+    assert!(master.contains("data-control=\"computune\""));
+    assert!(master.contains("data-control=\"tuning-progress\""));
     let assignment = strip
         .split("data-control=\"assign-mode\"")
         .nth(1)

@@ -12,7 +12,11 @@ pub fn render() -> String {
         if *module == "MASTER" {
             html.push_str(r#"</div><div class="strip performance">"#);
         }
-        let extra = if *module == "ARPEGGIO" { 560 } else { 0 };
+        let extra = match *module {
+            "ARPEGGIO" => 560,
+            "MASTER" => 92,
+            _ => 0,
+        };
         let units = extra
             + controls
                 .iter()
@@ -32,6 +36,15 @@ pub fn render() -> String {
                     *module,
                     "MASTER" | "ARPEGGIO" | "BENDER" | "LFO MOD" | "PORTAMENTO"
                 ),
+            );
+        }
+        if *module == "MASTER" {
+            html.push_str(
+                r#"<div class="computune keybank">
+                <span id="tune-legend">TUNE</span>
+                <button data-control="computune" aria-labelledby="tune-legend" disabled></button>
+                <span data-control="tuning-progress"></span>
+            </div>"#,
             );
         }
         if *module == "ARPEGGIO" {

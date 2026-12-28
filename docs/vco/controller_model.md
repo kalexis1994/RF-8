@@ -32,8 +32,9 @@ two measured errors per oscillator. Check the raw 3 V and 8 V readings
 against the modeled 0–10 V span, require positive slope and require the
 corrected keyboard endpoints to fit the DAC. The inverse uses full precision.
 The service example rounds the slope before its final subtraction.
-The PROM's exact rounding, measurement counter, two startup passes, drift
-and high-frequency curvature are unverified.
+[Computune](computune.md) runs both startup passes and samples the
+thermal response on demand. The PROM's exact rounding, measurement
+counter and high-frequency curvature are unverified.
 
 ```rust
 use rf8::{OscillatorCalibration, Rf8Processor};

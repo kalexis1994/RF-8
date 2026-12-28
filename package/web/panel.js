@@ -3,6 +3,7 @@ import { connect, request } from "./bridge.js";
 import { bindControl, remainingControls } from "./controls.js";
 import { bindPerformance } from "./performance.js";
 import { mountLower, partPanel, bindSplitPoint } from "./keyboard.js";
+import { bindComputune } from "./computune.js";
 import { programBar } from "./programs.js";
 
 const voice = document.querySelector("#voice");
@@ -33,11 +34,13 @@ function mount(schema) {
   }
   arpIndex = byId.get("arpeggiator-enabled");
   assignmentIndex = byId.get("assign-mode");
+  const tuning = bindComputune(targets, byId, error);
   remainingControls(schema, targets);
   for (const parameter of schema.parameters) {
     const target = targets.get(parameter.id);
     let channel;
-    if (parameter.page === "lower") channel = lower(parameter);
+    if (tuning.has(parameter.id)) channel = tuning.get(parameter.id);
+    else if (parameter.page === "lower") channel = lower(parameter);
     else if (parameter.id === "split-point") channel = bindSplitPoint(target, parameter, error);
     else if (parameter.id.endsWith("-program")) {
       channel = parts.bind(target, parameter);

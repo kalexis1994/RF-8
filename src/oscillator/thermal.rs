@@ -39,10 +39,16 @@ fn slope_change(die_rise: f64, sensor_rise: f64) -> f64 {
 pub(crate) struct PitchDrift {
     slope_change: f64,
     intercept_change: f64,
+    residual: f64,
 }
 
 impl PitchDrift {
-    pub(super) fn apply(self, volts: f64) -> f64 {
+    pub(crate) fn apply(self, volts: f64) -> f64 {
+        self.for_tuning(volts) + self.residual
+    }
+
+    // Spread is specified as the residual after tuning.
+    pub(super) fn for_tuning(self, volts: f64) -> f64 {
         volts + self.slope_change * volts + self.intercept_change
     }
 }
@@ -136,7 +142,8 @@ impl ThermalBank {
                     f64::from(RESIDUAL_STEPS[voice][oscillator]) * coefficients.residual_step;
                 drifts[voice][oscillator] = PitchDrift {
                     slope_change: slope,
-                    intercept_change: residual - slope * coefficients.pivot_volts,
+                    intercept_change: -slope * coefficients.pivot_volts,
+                    residual,
                 };
             }
         }

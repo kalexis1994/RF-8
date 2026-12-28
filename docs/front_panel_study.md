@@ -1,9 +1,9 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.28.0 PLAY surface](../package/web/play.html)
+Design references gathered on 0.22.1. The [0.29.0 PLAY surface](../package/web/play.html)
 adds master controls, arpeggio, performance and user memory to the
 synthesis panel. The [schema](../package/metadata/parameters.json)
-supplies 127 parameters. The [catalog](../package/metadata/presets.json)
+supplies 127 saved parameters and two transient Computune bindings. The [catalog](../package/metadata/presets.json)
 defines the factory and user banks. State v18 stores both parts and the assignment mode.
 
 ## Twelve photographs of original instruments
@@ -131,8 +131,9 @@ knobs, orange range keys, yellow mode keys, five toggle stems, four depth
 faders and the textured lever. A third strip places the controls from the
 left of the keyboard alongside the arpeggiator. This keeps the panel usable
 without a virtual keyboard. DIN, CC119, local clock, division and pad hold
-are RF-8 adaptations. A double-click centers master tuning. RF-8 has no
-autotune cycle or tape transport. The [Assign Mode drawing, printed p. 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13)
+are RF-8 adaptations. A double-click centers master tuning. The red [TUNE key](vco/computune.md) follows the Master Tune knob as shown on the
+[front panel, printed p. 2](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=3).
+Tape transport remains outside this panel. The [Assign Mode drawing, printed p. 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13)
 places four white caps before Hold, with the numbers above and a shared
 Poly bracket below. RF-8 uses the same legends and a red lamp on each
 cap. The status line reports Solo's single voice or pair of voices.

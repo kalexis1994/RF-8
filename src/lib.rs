@@ -3,6 +3,7 @@ mod amplifier;
 mod arpeggiator;
 mod assignment;
 mod bipolar;
+mod computune;
 mod controller_noise;
 mod envelope;
 mod filter;
@@ -177,6 +178,12 @@ impl Processor for Rf8Processor {
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {
         let parameter_index = index as usize;
+        if parameter_index == COMPUTUNE && (0.0..=1.0).contains(&value) {
+            if value >= 0.5 {
+                self.performance.computune.press();
+            }
+            return true;
+        }
         if parameter_index >= PARAMETER_COUNT || !value.is_finite() {
             return false;
         }
@@ -228,6 +235,11 @@ impl Processor for Rf8Processor {
         true
     }
     fn get_parameter(&self, index: u32) -> Option<f64> {
+        match index as usize {
+            COMPUTUNE => return Some(0.),
+            TUNING_PROGRESS => return Some(self.performance.computune.progress().into()),
+            _ => {}
+        }
         self.parameters
             .get(index as usize)
             .map(|&setting| setting as f64)

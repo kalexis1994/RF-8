@@ -58,7 +58,9 @@ time but cannot determine either constant.
 **Warm-up** sets the final rise from 0 to 15 °C. Processing silence advances
 the thermal state. Transport resets, note stealing and patch changes keep
 the temperatures. Zero bypasses drift immediately while the model cools.
-A fresh instance starts at 25 °C. There is no automatic retuning pass.
+A fresh instance starts at 25 °C. [Computune](computune.md) runs twice at
+startup. Press TUNE to measure the current warm board again. Setting the
+rise to zero also clears the thermal correction.
 For +10 °C with zero spread, these are VCO-1 A offsets from its initial
 frequency, before flyback correction.
 

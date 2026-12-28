@@ -33,17 +33,24 @@ fn read_json(path: &str) -> Value {
 fn main() {
     let schema = read_json("package/metadata/parameters.json");
     let catalog = read_json("package/metadata/presets.json");
-    let parameters = schema["parameters"].as_array().unwrap();
+    let descriptors = schema["parameters"].as_array().unwrap();
+    // Momentary commands and panel telemetry never enter a patch or a saved state.
+    let (parameters, panel) = descriptors.split_at(descriptors.len() - 2);
+    assert_eq!(panel[0]["id"], "computune");
+    assert_eq!(panel[1]["id"], "tuning-progress");
+    assert_eq!(panel[1]["flags"]["read_only"], true);
     let programs = catalog["presets"].as_array().unwrap();
     let overrides = factory::programs(programs);
     let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
     let mut ids = Vec::new();
-    for (index, parameter) in parameters.iter().enumerate() {
+    for (index, parameter) in descriptors.iter().enumerate() {
         assert_eq!(parameter["index"], index, "Preserve parameter order");
         let id = parameter["id"].as_str().unwrap();
         let symbol = id.to_ascii_uppercase().replace('-', "_");
         writeln!(source, "pub const {symbol}: usize = {index};").unwrap();
-        ids.push(id);
+        if index < parameters.len() {
+            ids.push(id);
+        }
     }
     source.push_str("pub const PART_BINDINGS: &[(usize,usize)] = &[\n");
     for parameter in parameters.iter().filter(|p| p["page"] == "lower") {

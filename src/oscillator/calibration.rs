@@ -7,6 +7,7 @@ pub struct OscillatorCalibration {
     octaves_per_volt: f64,
     volts_per_octave: f64,
     offset_octaves: f64,
+    command_offset: f64,
     pub(super) residual_octaves: f64,
     pub(super) flyback_seconds: f64,
 }
@@ -17,6 +18,7 @@ impl Default for OscillatorCalibration {
             octaves_per_volt: 1.,
             volts_per_octave: 1.,
             offset_octaves: 0.,
+            command_offset: 0.,
             residual_octaves: 0.,
             flyback_seconds: 0.,
         }
@@ -43,6 +45,7 @@ impl OscillatorCalibration {
             octaves_per_volt: slope,
             volts_per_octave: slope.recip(),
             offset_octaves: offset,
+            command_offset: offset,
             ..Self::default()
         };
         if !(result.control_voltage(1.) >= 0.
@@ -72,7 +75,49 @@ impl OscillatorCalibration {
     }
 
     fn control_voltage(self, ideal: f64) -> f64 {
-        (ideal - self.offset_octaves) * self.volts_per_octave
+        (ideal - self.command_offset) * self.volts_per_octave
+    }
+
+    pub(crate) fn reference_trim(self) -> Self {
+        Self {
+            command_offset: self.offset_octaves,
+            volts_per_octave: self.octaves_per_volt.recip(),
+            ..self
+        }
+    }
+
+    /// Read the unmodulated log-frequency response at Kn24 and Kn84. Only
+    /// the inverse keyboard law changes. The physical converter stays put.
+    pub(crate) fn measure(
+        self,
+        drift: super::thermal::PitchDrift,
+        first_pass: bool,
+    ) -> Option<(Self, f64)> {
+        let response = |volts| drift.for_tuning(self.effective_pitch(volts));
+        let error = |volts| (response(volts) - volts) * 1200.;
+        // Preserve the bench profile bit for bit at its reference temperature.
+        let fit = if drift.for_tuning(3.) == 3. && drift.for_tuning(8.) == 8. {
+            self.reference_trim()
+        } else {
+            Self::from_errors_cents(error(3.), error(8.))?
+        };
+        let remaining = |target| {
+            let command = if first_pass {
+                target
+            } else {
+                self.control_voltage(target)
+            };
+            (response(command) - target).abs() * 1200.
+        };
+        let detune_cents = remaining(3.).max(remaining(8.));
+        Some((
+            Self {
+                command_offset: fit.command_offset,
+                volts_per_octave: fit.volts_per_octave,
+                ..self
+            },
+            detune_cents,
+        ))
     }
 
     pub(crate) fn effective_pitch(self, volts: f64) -> f64 {

@@ -9,6 +9,9 @@ use crate::{
 #[derive(Default)]
 pub struct Performance {
     pub voices: [Voice; 8],
+    pub(crate) computune: crate::computune::Computune,
+    mute_seconds: f64,
+    warm_up_enabled: bool,
     thermal: crate::oscillator::thermal::ThermalBank,
     panel: [crate::filter::Panel; 2],
     pitch: PitchScanner,
@@ -50,6 +53,9 @@ impl Performance {
             .map(|voice| voice.oscillators.calibration);
         *self = Self {
             thermal: self.thermal,
+            computune: self.computune,
+            mute_seconds: self.mute_seconds,
+            warm_up_enabled: self.warm_up_enabled,
             pitch: self.pitch.restart(),
             noise_sources: self
                 .noise_sources
@@ -91,6 +97,35 @@ impl Performance {
     pub fn sample(&mut self, boards: &[Board; 2], sample_rate_hz: f32) -> [f32; 2] {
         let parameters = &boards[0].settings;
         let coefficients = &boards[0].rates;
+        let warm_up = parameters[THERMAL_RISE_CELSIUS] > 0.;
+        if self.warm_up_enabled && !warm_up {
+            // Bypassing the simulated temperature also removes its stored correction.
+            for voice in &mut self.voices {
+                voice.oscillators.calibration = voice
+                    .oscillators
+                    .calibration
+                    .map(|trim| trim.reference_trim());
+            }
+        }
+        self.warm_up_enabled = warm_up;
+        let drift = self.thermal.advance(&coefficients.thermal);
+        let tuning = self.computune.manual();
+        self.computune
+            .advance(&mut self.voices, &drift, sample_rate_hz);
+        const FADE_SECONDS: f64 = 0.004;
+        if tuning {
+            if self.mute_seconds >= FADE_SECONDS {
+                return [0.; 2];
+            }
+            self.mute_seconds += 1. / f64::from(sample_rate_hz);
+            if self.mute_seconds >= FADE_SECONDS {
+                // Clear gates, held keys, arpeggio and stale KCV holds at silence.
+                self.reset();
+                return [0.; 2];
+            }
+        } else {
+            self.mute_seconds = 0.;
+        }
         if parameters[ARPEGGIATOR_ENABLED] > 0.5 && parameters[ARP_CLOCK] == 2. {
             let gate = self
                 .arpeggiator
@@ -153,7 +188,6 @@ impl Performance {
             };
             (filter, frame)
         });
-        let drift = self.thermal.advance(&coefficients.thermal);
         let mut buses = [[0.; crate::oscillator::SUBSTEPS]; 2];
         for (index, voice) in self.voices.iter_mut().enumerate() {
             voice.oscillators.drift = drift[index];
@@ -196,6 +230,11 @@ impl Performance {
                 *bus += volts;
             }
         }
-        self.output.render_stereo(buses, &coefficients.output)
+        let stereo = self.output.render_stereo(buses, &coefficients.output);
+        if tuning {
+            stereo.map(|sample| sample * (1. - self.mute_seconds / FADE_SECONDS) as f32)
+        } else {
+            stereo
+        }
     }
 }

@@ -2719,6 +2719,48 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 127,
+      "id": "computune",
+      "name": "Computune",
+      "page": "keyboard",
+      "order": 127,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": false,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "button"
+    },
+    {
+      "index": 128,
+      "id": "tuning-progress",
+      "name": "Tuning progress",
+      "page": "keyboard",
+      "order": 128,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 64,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": false,
+        "modulatable": false,
+        "read_only": true,
+        "advanced": false
+      },
+      "suggested_control": "meter"
     }
   ]
 }

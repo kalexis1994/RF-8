@@ -92,7 +92,7 @@ footer button::before,.keybank button::before {
   width: .69em; height: .69em; background: radial-gradient(at 36% 22%,#ffa483,#5b2015 20%,#32110e 66%,#a45646);
   border-radius: 50%; box-shadow: 0 1px 1px #fff9,0 0 1px 1px #3a1f15;
 }
-footer button.active::before,footer button[aria-pressed=true]::before,.keybank button[aria-pressed=true]::before {
+footer button.active:not([data-dark])::before,footer button[data-scanning]::before,.computune button.lit::before,footer button[aria-pressed=true]::before,.keybank button[aria-pressed=true]::before {
   background: radial-gradient(#fffaca,#ff3b14 40%,#d91202 75%); box-shadow: 0 0 5px 2px #ff3700aa,0 0 1px 1px #601005;
 }
 footer button:active,.keybank button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #191716,inset 1px 2px 4px #69441080 }
