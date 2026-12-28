@@ -50,6 +50,7 @@ pub struct Voice {
     pub key: u8,
     pub gate: bool,
     pub active: bool,
+    damped: bool,
     pub age: u64,
     pub(crate) oscillators: OscillatorPair,
     pub(crate) mixer: crate::mixer::SourceMixer,
@@ -66,6 +67,10 @@ pub(crate) struct ControllerFrame {
 }
 
 impl Voice {
+    pub fn release(&mut self, damp: bool) {
+        self.gate = false;
+        self.damped |= damp;
+    }
     pub fn start(&mut self, key: u8, age: u64) {
         if self.age == 0 {
             self.oscillators.initialize_glide();
@@ -73,6 +78,7 @@ impl Voice {
         self.key = key;
         self.active = true;
         self.gate = true;
+        self.damped = false;
         self.age = age;
         for chip in &mut self.envelopes {
             chip.trigger(key);
@@ -83,10 +89,15 @@ impl Voice {
         parameters: &Parameters,
         coefficients: &VoiceCoefficients,
         filter_frame: FilterFrame,
-        frame: ControllerFrame,
+        mut frame: ControllerFrame,
         modulation: Modulation,
     ) -> [f64; crate::oscillator::SUBSTEPS] {
         let key = if self.age == 0 { 69 } else { self.key };
+        if self.damped {
+            for shape in &mut frame.envelopes {
+                shape.release_exponent = shape.minimum_time_release_exponent;
+            }
+        }
         let first_envelope = self.envelopes[0].advance(self.gate, frame.envelopes[0]);
         let amplitude = self.envelopes[1].advance(self.gate, frame.envelopes[1]);
         let contour = if parameters[FILTER_ENVELOPE_SOURCE] == 0. {

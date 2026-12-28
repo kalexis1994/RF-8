@@ -161,7 +161,18 @@ fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
         assert!(hits <= 1);
         count += hits;
     }
-    assert_eq!(count, 30);
+    assert_eq!(count, 31);
+    let assignment = strip
+        .split("data-control=\"assign-mode\"")
+        .nth(1)
+        .unwrap()
+        .split("class=\"hold\"")
+        .next()
+        .unwrap();
+    assert_eq!(assignment.matches("<button ").count(), 4);
+    for mode in 0..=3 {
+        assert!(assignment.contains(&format!("value=\"{mode}\"")));
+    }
     assert_eq!(strip.matches("data-key=").count(), 61);
     assert_eq!(keyboard::split_note(60), "C4");
     assert_eq!(readout("portamento-mode", 2.), "UPPER ONLY");

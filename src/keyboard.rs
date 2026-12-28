@@ -1,5 +1,5 @@
 //! Key routing is latched on note-on. Moving the division cannot strand a gate.
-use crate::{parameters::*, voice::Voice};
+use crate::{held_keys::HeldKeys, parameters::*, voice::Voice};
 
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Zone {
@@ -27,20 +27,36 @@ impl Zone {
         }
     }
 
-    fn pools(self) -> &'static [(usize, usize)] {
+    pub fn index(self) -> usize {
+        usize::from(self == Self::Lower)
+    }
+
+    pub fn slots(self) -> std::ops::Range<usize> {
         match self {
-            Self::Whole => &[(0, 8)],
-            Self::Dual => &[(0, 4), (4, 8)],
-            Self::Upper => &[(0, 4)],
-            Self::Lower => &[(4, 8)],
+            Self::Whole => 0..8,
+            Self::Dual | Self::Upper => 0..4,
+            Self::Lower => 4..8,
         }
     }
 
-    pub fn release(self, voices: &mut [Voice; 8]) {
-        for &(start, end) in self.pools() {
-            for voice in &mut voices[start..end] {
-                voice.gate = false;
-            }
+    pub fn voices(self) -> std::ops::Range<usize> {
+        if self == Self::Dual {
+            0..8
+        } else {
+            self.slots()
+        }
+    }
+
+    pub fn manual_zones(settings: &Parameters) -> &'static [Self] {
+        match (
+            settings[KEY_MODE] as u8,
+            settings[ARPEGGIATOR_ENABLED] == 1.,
+        ) {
+            (2, true) => &[Self::Upper],
+            (_, true) => &[],
+            (2, false) => &[Self::Upper, Self::Lower],
+            (1, false) => &[Self::Dual],
+            _ => &[Self::Whole],
         }
     }
 }
@@ -48,12 +64,24 @@ impl Zone {
 #[derive(Default)]
 pub(crate) struct Keyboard {
     pub pedal: bool,
-    pub down: u128,
+    pub down: HeldKeys,
     pub arp_keys: u128,
-    sequence: u64,
+    pub lower_keys: u128,
+    pub assigned: [HeldKeys; 2],
+    pub sequence: u64,
 }
 
 impl Keyboard {
+    pub fn close(&mut self, voices: &mut [Voice; 8], zone: Zone) {
+        self.assigned[zone.index()].clear();
+        if zone == Zone::Whole {
+            self.assigned[1].clear();
+        }
+        for voice in &mut voices[zone.voices()] {
+            voice.gate = false;
+        }
+    }
+
     pub fn holding(&self, settings: &Parameters, lower: bool) -> bool {
         if settings[KEY_MODE] != 2. {
             self.pedal || settings[UPPER_HOLD] == 1. || settings[LOWER_HOLD] == 1.
@@ -62,47 +90,5 @@ impl Keyboard {
         } else {
             settings[UPPER_HOLD] == 1.
         }
-    }
-
-    pub fn play(&mut self, voices: &mut [Voice; 8], zone: Zone, key: u8) -> [bool; 2] {
-        if zone == Zone::Dual {
-            // Both halves of a layered note always use the same voice number,
-            // even if the two releases finish at different times.
-            for voice in voices.iter_mut().filter(|v| v.key == key) {
-                voice.gate = false;
-            }
-            let trigger = !voices.iter().any(|voice| voice.gate);
-            let available =
-                (0..4).filter(|&i| !voices[i].gate || self.down & (1 << voices[i].key) == 0);
-            if let Some(i) = available.min_by_key(|&i| {
-                (
-                    voices[i].active || voices[i + 4].active,
-                    voices[i].gate,
-                    voices[i].age,
-                )
-            }) {
-                self.sequence += 1;
-                voices[i].start(key, self.sequence);
-                voices[i + 4].start(key, self.sequence);
-            }
-            return [trigger; 2];
-        }
-        let mut delays = [false; 2];
-        for &(start, end) in zone.pools() {
-            let pool = &mut voices[start..end];
-            for voice in pool.iter_mut().filter(|v| v.key == key) {
-                voice.gate = false;
-            }
-            delays[start / 4] = !pool.iter().any(|v| v.gate);
-            // Four held keys have priority in each part. Sustain-only notes can be reused.
-            let available = pool
-                .iter_mut()
-                .filter(|v| zone == Zone::Whole || !v.gate || self.down & (1 << v.key) == 0);
-            if let Some(voice) = available.min_by_key(|v| (v.active, v.gate, v.age)) {
-                self.sequence += 1;
-                voice.start(key, self.sequence);
-            }
-        }
-        delays
     }
 }

@@ -1,31 +1,44 @@
 //! One arpeggiator drives Whole, both layers, or the Lower bank in Split.
-use crate::{arpeggiator::Gate, keyboard::Zone, parameters::*, performance::Performance};
+use crate::{
+    arpeggiator::Gate, assignment::Assignment, keyboard::Zone, parameters::*,
+    performance::Performance,
+};
 
 impl Performance {
+    pub fn change_assignment(&mut self, settings: &Parameters) {
+        self.keyboard.change_assignment(&mut self.voices, settings);
+    }
+
     /// Clock changes in Split must leave the upper player's envelopes running.
     pub fn reassign(&mut self, settings: &Parameters, mode_changed: bool) {
         let lower_only = !mode_changed && settings[KEY_MODE] == 2.;
         let zone = if lower_only { Zone::Lower } else { Zone::Whole };
-        zone.release(&mut self.voices);
+        self.keyboard.close(&mut self.voices, zone);
         self.arpeggiator = Default::default();
         self.keyboard.arp_keys = 0;
-        let mut notes = self.keyboard.down;
-        while notes != 0 {
-            let key = notes.trailing_zeros() as u8;
-            notes &= notes - 1;
-            if !lower_only || Zone::for_key(settings, key) == Zone::Lower {
+        let down = self.keyboard.down;
+        for &key in down.notes() {
+            if lower_only {
+                if self.keyboard.lower_keys & (1 << key) != 0 {
+                    self.route(Zone::Lower, key, settings);
+                }
+            } else {
                 self.press(key, settings);
             }
         }
     }
 
-    fn play(&mut self, zone: Zone, key: u8) {
-        let [upper, lower] = self.keyboard.play(&mut self.voices, zone, key);
-        if upper {
-            self.lfo.trigger_delay();
-        }
-        if lower {
-            self.lower_lfo.trigger_delay();
+    fn play(&mut self, zone: Zone, key: u8, settings: &Parameters) {
+        if self
+            .keyboard
+            .strike(&mut self.voices, zone, key, Assignment::selected(settings))
+        {
+            if zone != Zone::Lower {
+                self.lfo.trigger_delay();
+            }
+            if matches!(zone, Zone::Dual | Zone::Lower) {
+                self.lower_lfo.trigger_delay();
+            }
         }
     }
 
@@ -33,28 +46,36 @@ impl Performance {
         let zone = Zone::arpeggio(settings);
         match gate {
             Gate::Hold => {}
-            Gate::Close => zone.release(&mut self.voices),
+            Gate::Close => self.keyboard.close(&mut self.voices, zone),
             Gate::Open(key) => {
-                zone.release(&mut self.voices);
-                self.play(zone, key);
+                self.keyboard.close(&mut self.voices, zone);
+                self.play(zone, key, settings);
+            }
+        }
+    }
+
+    fn release_unheld(&mut self, settings: &Parameters) {
+        for &zone in Zone::manual_zones(settings) {
+            if self.keyboard.holding(settings, zone == Zone::Lower) {
+                continue;
+            }
+            let keys = &mut self.keyboard.assigned[zone.index()];
+            let before = keys.notes().len();
+            keys.retain(|key| self.keyboard.down.notes().contains(&key));
+            if keys.notes().len() != before {
+                self.keyboard.distribute(
+                    &mut self.voices,
+                    zone,
+                    Assignment::selected(settings),
+                    None,
+                );
             }
         }
     }
 
     pub fn update_hold(&mut self, settings: &Parameters) {
-        let arp = settings[ARPEGGIATOR_ENABLED] == 1.;
-        let split = settings[KEY_MODE] == 2.;
-        for (index, voice) in self.voices.iter_mut().enumerate() {
-            if arp && (!split || index >= 4) {
-                continue;
-            }
-            if !self.keyboard.holding(settings, index >= 4)
-                && self.keyboard.down & (1 << voice.key) == 0
-            {
-                voice.gate = false;
-            }
-        }
-        if arp && !self.keyboard.holding(settings, true) {
+        self.release_unheld(settings);
+        if settings[ARPEGGIATOR_ENABLED] == 1. && !self.keyboard.holding(settings, true) {
             self.arpeggiator.retain(self.keyboard.arp_keys);
             if self.arpeggiator.is_empty() {
                 self.apply_gate(Gate::Close, settings);
@@ -64,7 +85,16 @@ impl Performance {
 
     fn press(&mut self, key: u8, settings: &Parameters) {
         let zone = Zone::for_key(settings, key);
-        self.keyboard.down |= 1 << key;
+        self.keyboard.down.press(key);
+        if zone == Zone::Lower {
+            self.keyboard.lower_keys |= 1 << key;
+        } else {
+            self.keyboard.lower_keys &= !(1 << key);
+        }
+        self.route(zone, key, settings);
+    }
+
+    fn route(&mut self, zone: Zone, key: u8, settings: &Parameters) {
         if settings[ARPEGGIATOR_ENABLED] == 1. && zone != Zone::Upper {
             if self.keyboard.arp_keys == 0 && self.keyboard.holding(settings, true) {
                 self.arpeggiator.clear_keys();
@@ -72,12 +102,13 @@ impl Performance {
             self.keyboard.arp_keys |= 1 << key;
             self.arpeggiator.press(key);
         } else {
-            self.play(zone, key);
+            self.play(zone, key, settings);
         }
     }
 
     fn release_key(&mut self, key: u8, settings: &Parameters) {
-        self.keyboard.down &= !(1 << key);
+        self.keyboard.down.release(key);
+        self.keyboard.lower_keys &= !(1 << key);
         if self.keyboard.arp_keys & (1 << key) != 0 {
             self.keyboard.arp_keys &= !(1 << key);
             if !self.keyboard.holding(settings, true) {
@@ -87,14 +118,7 @@ impl Performance {
                 }
             }
         }
-        for (index, voice) in self.voices.iter_mut().enumerate() {
-            if settings[ARPEGGIATOR_ENABLED] == 1. && (settings[KEY_MODE] != 2. || index >= 4) {
-                continue;
-            }
-            if voice.key == key && !self.keyboard.holding(settings, index >= 4) {
-                voice.gate = false;
-            }
-        }
+        self.release_unheld(settings);
     }
 
     pub fn handle_midi(&mut self, data: [u8; 3], length: u8, settings: &Parameters) {
@@ -128,9 +152,10 @@ impl Performance {
                 120 => self.reset(),
                 123 => {
                     self.arpeggiator.clear_keys();
-                    self.keyboard.down = 0;
+                    self.keyboard.down.clear();
+                    self.keyboard.lower_keys = 0;
                     self.keyboard.arp_keys = 0;
-                    Zone::Whole.release(&mut self.voices);
+                    self.keyboard.close(&mut self.voices, Zone::Whole);
                 }
                 _ => {}
             },

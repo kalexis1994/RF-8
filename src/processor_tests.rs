@@ -57,14 +57,14 @@ fn every_patch_sounds_and_stops() {
 fn eight_voices_and_sustain() {
     let mut processor = Rf8Processor::default();
     let mut events: Vec<_> = (60..69).map(|key| midi_event(0, [0x90, key, 96])).collect();
-    events.extend([midi_event(2, [0xb0, 64, 127]), midi_event(4, [0x80, 68, 0])]);
+    events.extend([midi_event(2, [0xb0, 64, 127]), midi_event(4, [0x80, 67, 0])]);
     render(&mut processor, &events);
     assert!(
         processor
             .performance
             .voices
             .iter()
-            .all(|voice| voice.gate && voice.key != 60)
+            .all(|voice| voice.gate && voice.key != 68)
     );
     render(&mut processor, &[midi_event(0, [0xb0, 64, 0])]);
     assert_eq!(
@@ -102,8 +102,12 @@ fn midi_clock_matches_cc119() {
     let actual = render(&mut processor, &events);
     assert!(actual[..173].iter().all(|&x| x == 0.));
     assert!(actual.iter().any(|x| x.abs() > 0.01));
-    processor.set_parameter(ARP_CLOCK as u32, 1.);
-    assert_eq!(actual, render(&mut processor, &external));
+    // Clock selection preserves the running oscillators. Compare both sources
+    // from the same initial capacitor charge and oscillator phase.
+    let mut external_processor = Rf8Processor::default();
+    external_processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 1.);
+    external_processor.set_parameter(ARP_CLOCK as u32, 1.);
+    assert_eq!(actual, render(&mut external_processor, &external));
 }
 #[test]
 fn automation_applies_at_sample_offset() {
@@ -291,7 +295,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x11");
+    assert_eq!(&bytes[..4], b"RF8\x12");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);

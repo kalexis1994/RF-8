@@ -74,7 +74,7 @@ export function partPanel(voice, error, refreshPatches) {
   const buttons = panel.querySelectorAll("button");
   const selectors = new Map();
   const addresses = { upper: -1, lower: -1 };
-  let mode = 0, active = "upper", changed = () => {}, sounds = [];
+  let mode = 0, assignment = 2, active = "upper", changed = () => {}, sounds = [];
   const address = part => {
     const index = addresses[part];
     return index < 0 ? "--" : String(11 + 10 * Math.floor(index / 8) + index % 8);
@@ -119,6 +119,15 @@ export function partPanel(voice, error, refreshPatches) {
     } finally { select.disabled = part === "lower" && !mode; }
   }
   return {
+    get voiceCount() {
+      if (assignment === 0) return mode ? "1 + 1 VOICES" : "1 VOICE";
+      return mode ? "4 + 4 VOICES" : "8 VOICES";
+    },
+    changeAssignment(value) {
+      if (assignment === value) return;
+      assignment = value;
+      changed();
+    },
     get layered() { return mode !== 0; },
     get active() { return active; },
     address,

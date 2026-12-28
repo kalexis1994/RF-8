@@ -8,6 +8,7 @@ pub(crate) struct Shape {
     pub decay_exponent: f64,
     pub sustain_volts: f64,
     pub release_exponent: f64,
+    pub minimum_time_release_exponent: f64,
     pub key_follow: bool,
     pub polarity: f64,
 }
@@ -30,6 +31,8 @@ impl ControllerRates {
                 decay_exponent: seconds * 100f64.ln() / fall,
                 sustain_volts: PEAK_VOLTS * f64::from(parameters[sustain]),
                 release_exponent: seconds * 100f64.ln() / tail,
+                minimum_time_release_exponent: seconds * 100f64.ln()
+                    / profile.durations([0.; 3])[2],
                 key_follow: parameters[tracking] > 0.5,
                 polarity: 1.,
             }

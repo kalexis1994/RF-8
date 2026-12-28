@@ -1,4 +1,5 @@
 export const labels = {
+  "assign-mode": ["Solo", "Unison", "Poly-1", "Poly-2"],
   "key-mode": ["Whole", "Dual", "Split"],
   "control-path": ["Direct", "14-bit", "12-bit"],
   "output-noise": ["Off", "Lynx ref"],

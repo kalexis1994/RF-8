@@ -120,7 +120,7 @@ export function programBar(error, reload, parts) {
   selector.addEventListener("rf-program-open", cancel);
   selector.addEventListener("rf-program-error", event => error(new Error(event.detail.error)));
   parts.onChange(() => {
-    document.querySelector("#status").textContent = parts.layered ? "4 + 4 VOICES" : "8 VOICES";
+    document.querySelector("#status").textContent = parts.voiceCount;
     cancel();
   });
   show();

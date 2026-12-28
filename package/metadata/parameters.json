@@ -2698,6 +2698,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 126,
+      "id": "assign-mode",
+      "name": "Assign mode",
+      "page": "keyboard",
+      "order": 126,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 2,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

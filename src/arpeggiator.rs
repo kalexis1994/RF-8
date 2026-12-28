@@ -1,3 +1,4 @@
+use crate::held_keys::HeldKeys;
 use crate::parameters::*;
 
 pub enum Gate {
@@ -17,40 +18,18 @@ pub struct Arpeggiator {
     first_step_pending: bool,
 }
 
-// Fixed capacity keeps note insertion and removal allocation-free.
-struct HeldKeys {
-    in_play_order: [u8; 128],
-    count: usize,
-}
-impl Default for HeldKeys {
-    fn default() -> Self {
-        Self {
-            in_play_order: [0; 128],
-            count: 0,
-        }
-    }
-}
-
 impl Arpeggiator {
     pub fn contains(&self, key: u8) -> bool {
-        self.keys.in_play_order[..self.keys.count].contains(&key)
+        self.keys.notes().contains(&key)
     }
     pub fn is_empty(&self) -> bool {
-        self.keys.count == 0
+        self.keys.notes().is_empty()
     }
     pub fn retain(&mut self, pressed: u128) {
-        let mut count = 0;
-        for index in 0..self.keys.count {
-            let key = self.keys.in_play_order[index];
-            if pressed & (1 << key) != 0 {
-                self.keys.in_play_order[count] = key;
-                count += 1;
-            }
-        }
-        self.keys.count = count;
+        self.keys.retain(|key| pressed & (1 << key) != 0);
     }
     pub fn clear_keys(&mut self) {
-        self.keys.count = 0;
+        self.keys.clear();
     }
     pub fn press(&mut self, key: u8) {
         if self.contains(key) || key > 127 {
@@ -61,21 +40,16 @@ impl Arpeggiator {
             self.internal_phase = 0.;
             self.first_step_pending = true;
         }
-        self.keys.in_play_order[self.keys.count] = key;
-        self.keys.count += 1;
+        self.keys.press(key);
     }
     pub fn release(&mut self, key: u8) {
-        let keys = &mut self.keys.in_play_order[..self.keys.count];
-        if let Some(index) = keys.iter().position(|&held_key| held_key == key) {
-            keys.copy_within(index + 1.., index);
-            self.keys.count -= 1;
-        }
+        self.keys.release(key);
     }
     pub fn external_gate(&mut self, high: bool, parameters: &Parameters) -> Gate {
         if !high || self.is_empty() {
             return Gate::Close;
         }
-        let sequence_length = self.keys.count * parameters[OCTAVE_SPAN] as usize;
+        let sequence_length = self.keys.notes().len() * parameters[OCTAVE_SPAN] as usize;
         let direction = parameters[PLAYBACK_DIRECTION] as u8;
         let last = sequence_length - 1;
         let period = if direction == 2 {
@@ -98,8 +72,8 @@ impl Arpeggiator {
         };
         // Keep the cursor relative to this cycle when the chord changes.
         self.next_step = (step + 1) % period;
-        let key = self.keys.in_play_order[position % self.keys.count] as usize;
-        let transposed = key + 12 * (position / self.keys.count);
+        let key = self.keys.notes()[position % self.keys.notes().len()] as usize;
+        let transposed = key + 12 * (position / self.keys.notes().len());
         if transposed > 127 {
             Gate::Close
         } else {

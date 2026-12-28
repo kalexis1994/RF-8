@@ -64,6 +64,7 @@ export function bindPerformance(target, { id, index, name, kind }, error, target
         const active = action === "latch" ? value === 1 : Number(button.value) === value;
         button.setAttribute("aria-pressed", String(active));
       }
+      if (id === "assign-mode") parts.changeAssignment(value);
       if (id === "key-mode") parts.changeMode(value);
       if (id === "arp-clock") {
         targets.get("tempo-bpm").classList.toggle("inactive", value !== 2);

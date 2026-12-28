@@ -1,10 +1,10 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.26.0 PLAY surface](../package/web/play.html)
+Design references gathered on 0.22.1. The [0.27.0 PLAY surface](../package/web/play.html)
 adds master controls, arpeggio, performance and user memory to the
 synthesis panel. The [schema](../package/metadata/parameters.json)
-supplies 126 parameters. The [catalog](../package/metadata/presets.json)
-defines the factory and user banks. State v17 stores both parts.
+supplies 127 parameters. The [catalog](../package/metadata/presets.json)
+defines the factory and user banks. State v18 stores both parts and the assignment mode.
 
 ## Twelve photographs of original instruments
 
@@ -121,7 +121,7 @@ The source switch reveals one of two independent host parameters in a
 single physical slot. Selecting LFO or ENV-1 leaves manual bias intact.
 The full width remains editable in More using the same write queue.
 Low-range base frequency stays with the hardware adjustments.
-The [coverage tests](../plugin-ui/src/tests.rs) check the 39 synthesis controls and 30 shared controls
+The [coverage tests](../plugin-ui/src/tests.rs) check the 39 synthesis controls and 31 shared controls
 against the packaged schema and exercise transfer curves and switch order.
 
 ## Performance and memory
@@ -132,7 +132,11 @@ faders and the textured lever. A third strip places the controls from the
 left of the keyboard alongside the arpeggiator. This keeps the panel usable
 without a virtual keyboard. DIN, CC119, local clock, division and pad hold
 are RF-8 adaptations. A double-click centers master tuning. RF-8 has no
-autotune cycle or tape transport. The keyboard strip adds green Hold keys,
+autotune cycle or tape transport. The [Assign Mode drawing, printed p. 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13)
+places four white caps before Hold, with the numbers above and a shared
+Poly bracket below. RF-8 uses the same legends and a red lamp on each
+cap. The status line reports Solo's single voice or pair of voices.
+The keyboard strip adds green Hold keys,
 turquoise Key Mode and blue Panel Mode selectors. The five-octave key
 strip sets the Split boundary directly.
 

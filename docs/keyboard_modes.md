@@ -21,12 +21,51 @@ affects subsequent strikes. A release still reaches the old assignment.
 The panel hold keys and CC64 combine as gates. The mechanical pedal's
 interaction with a latched button is simplified.
 
-[Allocation](../src/keyboard.rs) keeps the existing RF-8 Whole-mode
-stealing policy for compatibility. Each four-note pool gives held keys
-priority. A fifth strike does not displace four held keys. Pedal-only
-notes can be reassigned. Dual takes a matched pair even when the release
-times differ. This models normal polyphonic playing. Solo, Unison and
-the separate Poly-2 release policy are outside this revision.
+## Assign mode
+
+The [manual, printed p. 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13)
+describes a common selector for all three keyboard modes. Poly-1 starts
+at power-on. Enabling the arpeggiator selects Poly-2 once. Choosing
+another assignment while it runs keeps key order, gate and clock position.
+RF-8 keeps the selected mode on exit. The exit policy is an assumption.
+
+[Keyboard routing](../src/keyboard.rs) separates physical presses from
+sustained notes and arpeggiator steps. [Assignment](../src/assignment.rs)
+treats A/E through D/H as paired slots in Dual, even when their releases
+differ. Split has independent lists. The following rules apply per pool.
+
+- **Solo** uses one slot with low-note priority. Higher keys stay in
+  memory. Lifting the lowest key returns to the next lowest. RF-8 uses
+  A and/or E, and assumes a trigger on a change of sounding pitch.
+- **Unison** uses all available slots. With one, two or eight keys in
+  Whole, this gives eight, four or one voice per key. RF-8 divides
+  uneven chords as evenly as possible and gives the remainder to earlier
+  presses. Three notes get 3+3+2 in Whole or 2+1+1 in each Dual layer.
+  Unchanged copies keep their gates, pitch memories and envelopes.
+  Reassigned copies retrigger from existing capacitor charge. Each VCO
+  retains its own tuning, drift and phase. There is no extra spread or
+  automatic gain compensation.
+- **Poly-1** lets released notes ring. A new key uses the oldest free
+  slot by original attack order, including voices still in release.
+- **Poly-2** keeps the last chord's natural release. RF-8 treats notes
+  still gated together as a chord. An accepted attack damps released
+  tails in that pool. A rejected key has no effect. Both [IR3R01 models](envelopes/circuit_model.md)
+  use their minimum release times for damping, nominally 1 ms to 1%
+  before trim and key follow. The filter and amplifier keep running.
+
+Unison and both Poly modes protect physically held keys. The ninth key
+in Whole or fifth in a four-slot pool must be struck again after a slot
+opens. RF-8 allows the oldest pedal-only note to give way. A mode change
+redistributes admitted notes, retaining the earliest ones if leaving
+Solo with more keys held than fit.
+
+The manual does not specify the remainder order, the Solo trigger pulse
+policy, chord detection or the electrical time constant of Poly-2 damping.
+These choices are estimates. To test them on a JP-8, record gate and
+trigger edges with TP7 and TP8 during low-note trills, uneven Unison
+chords and successive long-release notes with different overlaps.
+The [regression tests](../src/assignment_tests.rs) check these model
+choices and block-independent rendering.
 
 ## Two controller boards
 
@@ -48,9 +87,12 @@ setups. This extends the original patch-number pairs to snapshots, so
 a recalled setup does not depend on subsequent library changes.
 
 State v17 keeps indices 0–77 intact, appends nine common controls at
-78–86, then the 39 Lower controls at 87–125. The snapshot is 508 bytes.
-Older states start in Whole and copy their migrated sound into both
-buffers. As before, the live pad and bender return to rest.
+78–86, then the 39 Lower controls at 87–125. State v18 adds assign-mode at
+126 for a total of 512 bytes. States through v16 start in Whole and
+copy their sound into both buffers. States through v17 select Poly-1
+unless the arpeggiator is enabled, in which case they select Poly-2.
+Newer snapshots retain an explicit override. The live pad and bender
+return to rest.
 
 ## Polyphonic portamento
 

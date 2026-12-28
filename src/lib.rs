@@ -1,10 +1,12 @@
 //! Portable RackForge adapter. Audio processing lives in the synthesis modules.
 mod amplifier;
 mod arpeggiator;
+mod assignment;
 mod bipolar;
 mod controller_noise;
 mod envelope;
 mod filter;
+mod held_keys;
 mod keyboard;
 mod lfo;
 mod mixer;
@@ -192,15 +194,24 @@ impl Processor for Rf8Processor {
         }
         if self.parameters[parameter_index] != setting {
             self.parameters[parameter_index] = setting;
-            if parameter_index == KEY_MODE
-                || (self.parameters[KEY_MODE] != 0.
-                    && matches!(parameter_index, ARPEGGIATOR_ENABLED | ARP_CLOCK))
-            {
+            let enable_arp = parameter_index == ARPEGGIATOR_ENABLED && setting == 1.;
+            if enable_arp {
+                self.parameters[ASSIGN_MODE] = 3.;
+            }
+            if matches!(
+                parameter_index,
+                KEY_MODE | ASSIGN_MODE | ARPEGGIATOR_ENABLED | ARP_CLOCK
+            ) {
                 self.refresh_coefficients();
-                self.performance
-                    .reassign(&self.parameters, parameter_index == KEY_MODE);
-            } else if matches!(parameter_index, ARPEGGIATOR_ENABLED | ARP_CLOCK) {
-                self.reset();
+                if enable_arp || parameter_index == ASSIGN_MODE {
+                    self.performance.change_assignment(&self.parameters);
+                }
+                if matches!(parameter_index, KEY_MODE | ARPEGGIATOR_ENABLED)
+                    || (parameter_index == ARP_CLOCK && self.parameters[ARPEGGIATOR_ENABLED] == 1.)
+                {
+                    self.performance
+                        .reassign(&self.parameters, parameter_index == KEY_MODE);
+                }
             } else if matches!(parameter_index, BENDER_POSITION | PAD_PRESS) {
                 self.lower[parameter_index] = setting;
                 // Live gestures feed the summing nodes directly, outside the scanned controls.
@@ -343,5 +354,7 @@ export_processor!(
 #[cfg(test)]
 mod memory_tests;
 
+#[cfg(test)]
+mod assignment_tests;
 #[cfg(test)]
 mod part_tests;

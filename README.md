@@ -1,19 +1,19 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.26.0 reads states v1 through v17 and writes v17.
+a new Rust implementation. Version 0.27.0 reads states v1 through v18 and writes v18.
 
 ## Play
 
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-126 parameters across ten schema pages.
+127 parameters across ten schema pages.
 
 The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
 Escape cancels the first digit. The host program selector also supports search.
-**Synth** controls 39 synthesis parameters per part and 30 shared parameters. Choose **More**
+**Synth** controls 39 synthesis parameters per part and 31 shared parameters. Choose **More**
 for the other 18 parameters and the full-range **Pulse bias** trim.
 
 **WRITE** opens RackForge's save dialog. Save a new snapshot of the panel
@@ -40,6 +40,23 @@ zero to preserve negative RF-8 depths. The VCF keyboard control spans
 0–120% and the VCA LFO selector has four positions. Switches and
 program selection track RackForge updates. The display shows a single address in Whole and
 both addresses in Dual or Split, Lower first.
+
+## Assign mode
+
+The four ivory keys beside Hold apply to the entire keyboard. Try a long
+release with **31 Lo Strings** to hear the difference between the two Poly keys.
+
+| Key | Playing behavior |
+| --- | --- |
+| Solo | The lowest note wins. Release it to return to the next held key. |
+| Unison | All available voices follow the chord, spreading out as you add notes and stacking again as you lift them. |
+| Poly-1 | Each key gets its own release. This is the power-on setting. |
+| Poly-2 | A new attack quickly damps earlier release tails in that section. |
+
+In the last three modes, the first eight held keys in Whole or four per
+part have priority. Turn on **Arp** to select Poly-2, then press another
+assignment key to override it. The [playing rules and calibration notes](docs/keyboard_modes.md#assign-mode)
+cover voicing, sustain and release timing.
 
 ## Dual and Split
 
@@ -338,7 +355,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.26.0.rfplugin
+rackforge-store pack package RF-8-0.27.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`
@@ -350,7 +367,7 @@ play a built package.
 ## Code map
 
 - [RackForge adapter](src/lib.rs) handles automation, state and audio buffers.
-- [Keyboard](src/keyboard.rs) assigns voices. [MIDI](src/performance/midi.rs) routes keys, pedal and clock. The
+- [Keyboard](src/keyboard.rs) defines zones. [Assignment](src/assignment.rs) distributes voices. [MIDI](src/performance/midi.rs) routes keys, pedal and clock. The
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
 - [LFO](src/lfo.rs) runs the common clock, waveform selection, delay
   and modulation paths, independently for each active part.

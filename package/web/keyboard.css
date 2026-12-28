@@ -1,6 +1,6 @@
 .keyboard {
-  display: grid; padding: 1cqw .7cqw .4cqw; margin-top: .65cqw;
-  grid-template-columns: 10fr 16fr 10fr 15fr 15fr 28fr;
+  display: grid; padding: 1cqw .7cqw max(22px,1.8cqw); margin-top: .65cqw;
+  grid-template-columns: 19fr 10fr 14fr 10fr 13fr 13fr 21fr;
   align-items: end; gap: 1.45cqw; border-top: 1px solid var(--rule);
 }
 .keyboard > div { min-width: 0 }
@@ -8,6 +8,26 @@
 .key-pair > div { flex: 1; min-width: 0 }
 .keyboard button,.keyboard select,.keyboard svg { height: clamp(38px,3.85cqw,72px) }
 .keyboard button { font-size: clamp(9px,.88cqw,16px) }
+.keyboard .assignment { --plastic: #eae7d8 }
+.assign-keys {
+  position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: max(4px,.4cqw); padding-top: 1.25em; font: 600 clamp(9px,.8cqw,16px)/1 Arial;
+}
+.assign-keys button { font: inherit; color: inherit; padding: 0 }
+.assign-keys button::before { width: .9em; height: .9em; top: 10% }
+.assign-keys span,.assign-keys b {
+  position: absolute; text-align: center; top: calc(100% + .72em);
+  left: 50%; transform: translateX(-50%); pointer-events: none;
+}
+.assign-keys b { top: -1.34em; font-size: 1.05em }
+.assign-keys > span {
+  grid-column: 3 / 5; display: flex; align-items: center; gap: .36em; width: 69%;
+}
+.assign-keys > span::before,.assign-keys > span::after {
+  content: ""; flex: 1; height: .65em; transform: translateY(-.33em); border-bottom: 1px solid var(--rule);
+}
+.assign-keys > span::before { border-left: 1px solid var(--rule) }
+.assign-keys > span::after { border-right: 1px solid var(--rule) }
 .keyboard .hold { --plastic: #86c584 }
 .keyboard .modes { --plastic: #62d3d5 }
 .keyboard .edit-part { --plastic: #629cd4 }
@@ -49,16 +69,21 @@
 .bezel strong { white-space: pre; font-size: clamp(8px,.67cqw,13px) }
 #voice .generators[data-part="lower"] { margin-top: 0; border: none; padding-top: 0 }
 @container instrument (max-width: 1120px) {
-  .keyboard { padding-block: 12px; grid-template-columns: 10fr 15fr 10fr 15fr 15fr; gap: 14px }
+  .keyboard { padding-block: 12px; grid-template-columns: 20fr 11fr 15fr 11fr 14fr 14fr; gap: 14px }
+  .keyboard .division { margin-top: 12px }
   .division { grid-column: 1 / -1; width: min(100%,620px); justify-self: center }
   .division svg { height: 60px }
   .performance section { flex-basis: calc(var(--units) * .07%) }
   .performance section:nth-child(-n+2) { flex-basis: calc(var(--units) * .095%) }
 }
 @container instrument (max-width: 750px) {
-  .keyboard { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 14px 10px }
-  .keyboard > div { grid-column: span 2 }
-  .keyboard .patch { grid-column: span 3 }
+  .keyboard { grid-template-columns: repeat(9,minmax(0,1fr)); gap: 14px 10px }
+  .keyboard > div { grid-column: span 3 }
+  .keyboard .assignment { grid-column: span 4; margin-bottom: 16px }
+  .keyboard .hold { grid-column: span 2 }
+  .keyboard .hold,.keyboard .modes { margin-bottom: 16px }
+  .keyboard button { height: 48px }
+  .keyboard select { height: 48px }
   .keyboard .division { grid-column: 1 / -1 }
   .performance section { flex-basis: 100% }
   .performance section[aria-label="MASTER"] { flex-basis: 80%; max-width: 80% }
@@ -69,7 +94,11 @@
 @container instrument (max-width: 600px) {
   .keyboard { grid-template-columns: 1fr 1fr }
   .keyboard > div,.keyboard .patch { grid-column: auto }
-  .keyboard .modes { grid-area: 1 / 1 / 2 / 3 }
+  .keyboard .assignment,.keyboard .modes { grid-column: 1 / -1 }
+  .keyboard .assignment { width: min(100%,264px); justify-self: center }
+  .keyboard .hold { grid-column: 1; margin: 0 }
+  .keyboard .modes { margin: 0 }
+  .keyboard .edit-part { grid-area: 2 / 2 }
   .division svg { height: 44px }
   .keyboard button { font-size: 10px }
   .performance section[aria-label="MASTER"] { flex-basis: 100%; max-width: 100% }

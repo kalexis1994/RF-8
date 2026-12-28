@@ -9,7 +9,7 @@ const voice = document.querySelector("#voice");
 const status = document.querySelector("#status");
 const channels = new Map();
 const changes = new Map();
-let parts;
+let parts, arpIndex, assignmentIndex;
 const programIndices = new Set();
 const patchControls = new Set();
 let patchRevision = 0;
@@ -31,6 +31,8 @@ function mount(schema) {
     patchControls.add(byId.get(id.slice(6)));
     patchControls.add(index);
   }
+  arpIndex = byId.get("arpeggiator-enabled");
+  assignmentIndex = byId.get("assign-mode");
   remainingControls(schema, targets);
   for (const parameter of schema.parameters) {
     const target = targets.get(parameter.id);
@@ -55,7 +57,7 @@ async function refreshPatches() {
     const { values } = await request("plugin.parameters");
     if (token !== patchRevision || loading) return;
     for (const { index, value } of values) {
-      if (programIndices.has(index) || patchControls.has(index)) channels.get(index)?.accept(value);
+      if (index === assignmentIndex || programIndices.has(index) || patchControls.has(index)) channels.get(index)?.accept(value);
     }
   } catch (failure) {
     if (token === patchRevision) error(failure);
@@ -77,7 +79,7 @@ async function load() {
     for (const { index, kind } of schema.parameters) {
       channels.get(index).accept(changes.get(index) ?? snapshot.get(index) ?? kind.default);
     }
-    status.textContent = parts.layered ? "4 + 4 VOICES" : "8 VOICES";
+    status.textContent = parts.voiceCount;
     status.classList.remove("error");
     voice.inert = document.querySelector("#extended").inert = false;
   } catch (failure) {
@@ -114,7 +116,12 @@ async function start() {
   }, (index, value) => {
     if (loading) changes.set(index, value);
     else if (programIndices.has(index)) refreshPatches();
-    else channels.get(index)?.accept(value);
+    else {
+      channels.get(index)?.accept(value);
+      // Enabling the arpeggiator selects Poly-2 in the processor. Read back
+      // the current assignment so later overrides and saved states still win.
+      if (index === arpIndex && value === 1) refreshPatches();
+    }
   });
 }
 start().catch(error);
