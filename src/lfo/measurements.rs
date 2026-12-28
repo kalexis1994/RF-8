@@ -107,12 +107,12 @@ fn random_tap_samples_controller_noise_even_when_deselected() {
     let mut parameters = controls(10., 0.);
     let rates = Rates::new(&parameters, 48000.);
     let mut controller = Controller::default();
-    for _ in 0..4000 {
+    for _ in 0..2800 {
         controller.advance(&parameters, &rates, 1.25, 0.);
     }
     assert!((controller.core.hold_volts - 1.25).abs() < 1e-8);
     parameters[LFO_SHAPE] = 3.;
-    for _ in 0..4000 {
+    for _ in 0..2800 {
         controller.advance(&parameters, &rates, -1.5, 0.);
     }
     assert!((controller.core.hold_volts - 1.25).abs() < 1e-8);

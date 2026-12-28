@@ -35,7 +35,7 @@ pub struct OscillatorPair {
 #[derive(Clone, Copy)]
 pub struct Modulation {
     pub pulse_width_lfo: f32,
-    pub bend_octaves: f32,
+    pub common_pitch_octaves: f32,
     pub vibrato_octaves: f32,
     pub noise_volts: f32,
 }
@@ -79,14 +79,14 @@ impl Controls {
         let modulation_volts =
             (modulation.vibrato_octaves + 3. * envelope * parameters[PITCH_ENVELOPE_DEPTH]) as f64;
         let routing = parameters[PITCH_MODULATION_TARGET] as u8;
-        let bend = modulation.bend_octaves as f64;
+        let common_pitch = modulation.common_pitch_octaves as f64;
         let first =
             calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE]));
         let range = f64::from(parameters[OSCILLATOR_TWO_SEMITONES]);
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
         let second = calibration[1].key_voltage(if low { 36 } else { key }, range);
-        let first_cv = bend + if routing == 2 { 0. } else { modulation_volts };
-        let second_cv = bend
+        let first_cv = common_pitch + if routing == 2 { 0. } else { modulation_volts };
+        let second_cv = common_pitch
             + path.fine_volts
             + if low { path.low_offset_volts } else { 0. }
             + if routing == 1 { 0. } else { modulation_volts };

@@ -3,7 +3,7 @@ use super::*;
 
 const STILL: Modulation = Modulation {
     pulse_width_lfo: 0.,
-    bend_octaves: 0.,
+    common_pitch_octaves: 0.,
     vibrato_octaves: 0.,
     noise_volts: 0.,
 };
@@ -22,7 +22,7 @@ fn low_range_follows_the_controller_instead_of_the_played_key() {
         let voltage = target(36, STILL);
         assert_eq!(voltage, target(96, STILL));
         let bend = Modulation {
-            bend_octaves: 0.125,
+            common_pitch_octaves: 0.125,
             ..STILL
         };
         assert!((target(48, bend) - voltage - 0.125).abs() < 1e-12);

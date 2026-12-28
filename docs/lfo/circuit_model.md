@@ -2,7 +2,7 @@
 
 [Verification and calibration](results.md) · [Rust controller](../../src/lfo.rs) · [Waveform generation](../../src/lfo/oscillator.rs)
 
-RF-8 0.12.0 follows the [revised module controller, service sheet 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36).
+RF-8 0.13.0 follows the [revised module controller, service sheet 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36).
 Compare [sheet 11](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=11)
 before applying the same values to earlier instruments. The absolute levels
 below are computed from the drawing and explicit assumptions. No original
@@ -46,7 +46,8 @@ dV/dt    = ±bias × steering / C8
 R66/R67 form the 47 kΩ / 1 kΩ input attenuator. RF-8 uses the existing
 [BA662 differential law](../../src/bipolar.rs) at 25 °C. The bias follows
 the host's frequency command in log current through R73/C9, modeled as
-15 kΩ × 0.47 µF. The inverse used above preserves the panel units in Hz.
+a loaded pole of 248.2 µs. See the [controller loading calculation](hardware_evidence.md).
+The inverse used above preserves the panel units in Hz.
 The raw slider law, TR11 temperature drift, comparator switching time and
 positive/negative current mismatch remain unmeasured.
 
@@ -71,14 +72,14 @@ The equations use the sign after the IC6 and IC16 inversions.
   Matching the segments at the negative trip gives about 55.75 kΩ on
   VR2. The positive trip resets the ramp. Apply 100/94 for the following
   stage. Finite switch resistance can change the midpoint and curvature.
-- **Sample and hold.** The IC7 rising edge drives TR6 through C7. Model
-  the aperture as R41 × C7 = 263.2 µs and an effective 150 Ω switch
+- **Sample and hold.** The falling IC7 edge drives TR6 through C7. Model
+  the [aperture](hardware_evidence.md) as 447.0 µs with a 150 Ω switch
   charging C4 (68 nF). TR7 samples the upper controller's IC4 signal
   before output coupling. The [noise source](../../src/controller_noise.rs)
   runs with both oscillator ranges. Hold ideally after acquisition, apply
   the −5/+10 V clamp and the approximate 100/(47 + 2.2) gain. Both
   bandwidth and clock phase affect successive samples. Initial voltage
-  is zero until the first rising edge. Aperture, switch resistance,
+  is zero until the first falling edge. Aperture, switch resistance,
   leakage and charge injection need measurements. The aperture is
   represented at the host sample rate.
 
@@ -92,7 +93,7 @@ Limit the summing amplifier target to the estimated comparator swing.
 The [service procedure, sheet 29 §21](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=29)
 describes the onset of audible pitch motion near four seconds at maximum
 delay. RF-8 interprets the knob in seconds to onset. Zero bypasses the
-delay. Smooth edits through the R148/C21 equivalent of 5.17 ms.
+delay. Smooth edits through the R148/C21 loaded equivalent of 250.2 µs.
 A transition from no held gate to at least one starts the delay. A chord
 addition leaves it running. Pedal-held gates count. A new articulated
 arpeggio step starts another delay. These trigger rules are provisional.
@@ -117,6 +118,9 @@ solver runs in the audio callback. The reset voltage, pulse width, D18
 clamping, effective loading and fade after onset need hardware traces.
 
 ## Destinations
+
+The [auxiliary pad](hardware_evidence.md) taps the signal before IC16
+and provides an independent performance input to pitch and cutoff.
 
 IC16 sees the 470 Ω / 68 kΩ input divider. Scale its differential transfer
 to unity at a 5 V input peak and multiply by the delay gain. The resulting

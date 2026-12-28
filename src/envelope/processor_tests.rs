@@ -18,7 +18,7 @@ fn version_six_preserves_every_value_and_defaults_all_three_switches() {
         assert_eq!(processor.parameters[49..52], [0.; 3]);
         let mut state = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(processor.save_state(&mut state), Some(state.len()));
-        assert_eq!(&state[..4], b"RF8\x08");
+        assert_eq!(&state[..4], b"RF8\x09");
         assert_eq!(&state[4..200], &saved[4..]);
         assert!(!processor.load_state(&state[..200]));
         state[204..208].copy_from_slice(&0.5f32.to_le_bytes());

@@ -14,6 +14,8 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "pad-hold": ["Off", "On"],
+  "pad-pitch-profile": ["Circuit", "Reid JP-8"],
   "envelope-one-polarity": ["Normal", "Inverted"],
   "envelope-one-key-follow": ["Off", "On"],
   "envelope-two-key-follow": ["Off", "On"],

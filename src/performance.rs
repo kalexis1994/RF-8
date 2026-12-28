@@ -130,6 +130,7 @@ impl Performance {
                 }
             }
             0xb0 => match key {
+                80 => self.lfo.pad_pressed = value >= 64,
                 1 => self.modulation_wheel = value as f32 / 127.,
                 64 => {
                     self.sustain_pedal = value >= 64;
@@ -188,7 +189,8 @@ impl Performance {
         );
         let filter = self
             .panel
-            .advance(parameters, &coefficients.filter, modulation_frame.filter);
+            .advance(parameters, &coefficients.filter, modulation_frame.filter)
+            .with_pad_voltage(modulation_frame.pad.filter_volts);
         let shapes = self
             .envelopes
             .each_mut()
@@ -206,7 +208,8 @@ impl Performance {
             voice.oscillators.drift = drift[index];
             let modulation = crate::oscillator::Modulation {
                 pulse_width_lfo: modulation_frame.pulse_width,
-                bend_octaves: self.pitch_bend_semitones / 12.,
+                common_pitch_octaves: self.pitch_bend_semitones / 12.
+                    + modulation_frame.pad.pitch_octaves,
                 vibrato_octaves: modulation_frame.vibrato_octaves,
                 noise_volts: noise_volts[index / 4],
             };

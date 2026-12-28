@@ -13,6 +13,15 @@ const COMPARATOR_VOLTS: f64 = 5. * 47. / 100. * (39. + SQUARE_LOAD_KOHMS) / SQUA
 pub(super) const TRIP_VOLTS: f64 = COMPARATOR_VOLTS * TRIP_FRACTION;
 const NOMINAL_FARADS: f64 = 47e-9;
 
+// TR6 has its emitter at -15 V. The falling comparator edge pulls
+// its base below the conduction threshold until C7 recovers through
+// R41 and R40. Ideal clamp, no storage or reverse junction current.
+pub(super) fn gate_aperture_seconds() -> f64 {
+    let base_magnitude = 15. - 0.6;
+    let initial = (base_magnitude + 2. * COMPARATOR_VOLTS) * 1e6 / 1.56e6;
+    470e-12 * 1.56e6 * (initial / base_magnitude).ln()
+}
+
 pub(super) fn charging_current(bias_amps: f64) -> f64 {
     bias_amps * pair_current(COMPARATOR_VOLTS / 48. / THERMAL_PAIR_VOLTS)
 }
@@ -56,11 +65,15 @@ impl Oscillator {
         self.triangle_volts += slope * seconds;
 
         // TR7 and C4 track during the edge pulse, even with another tap selected.
-        if self.aperture_left > 0. {
-            let tracking = seconds.min(self.aperture_left);
-            let acquired = -(-tracking / (150. * 68e-9)).exp_m1();
+        let tracking = seconds.min(self.aperture_left);
+        if tracking > 0. {
+            let acquired = -(-tracking / controls.trim.acquisition_seconds).exp_m1();
             self.hold_volts += acquired * (controls.noise_volts - self.hold_volts);
             self.aperture_left -= tracking;
+        }
+        if controls.trim.leakage_volts_per_second != 0. {
+            let drift = (seconds - tracking) * controls.trim.leakage_volts_per_second;
+            self.hold_volts = (self.hold_volts + drift).clamp(-15., 15.);
         }
         let target = match controls.waveform {
             1 => saw_volts(middle, self.falling, controls.trim) * 100. / 94.,
@@ -101,8 +114,8 @@ impl Oscillator {
                 TRIP_VOLTS
             };
             self.falling = !self.falling;
-            if !self.falling {
-                self.aperture_left = 560e3 * 470e-12;
+            if self.falling {
+                self.aperture_left = controls.trim.aperture_seconds;
             }
             self.segment(rates.seconds - before, speed, controls, None);
         } else {

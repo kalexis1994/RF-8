@@ -1,5 +1,8 @@
 # RF-8 0.12.0 LFO verification
 
+The [0.13.0 investigation](hardware_evidence.md) updates the loaded
+controller poles, sample-and-hold edge and auxiliary performance controls.
+
 [Circuit and assumptions](circuit_model.md) · [Numerical checks](../../src/lfo/measurements.rs) · [Transient checks](../../src/lfo/transient_tests.rs) · [Processor checks](../../src/lfo/processor_tests.rs)
 
 ## Nominal and service settings

@@ -30,6 +30,11 @@
       "id": "arpeggiator",
       "name": "Arpeggiator",
       "order": 5
+    },
+    {
+      "id": "performance",
+      "name": "LFO Pad · CC80",
+      "order": 6
     }
   ],
   "parameters": [
@@ -1137,6 +1142,111 @@
         "maximum": 4,
         "default": 0,
         "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 53,
+      "id": "pad-hold",
+      "name": "Pad Hold",
+      "page": "performance",
+      "order": 53,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 54,
+      "id": "pad-rise-seconds",
+      "name": "Rise (s)",
+      "page": "performance",
+      "order": 54,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1.1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 55,
+      "id": "pad-vco-depth",
+      "name": "VCO Depth",
+      "page": "performance",
+      "order": 55,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 56,
+      "id": "pad-vcf-depth",
+      "name": "VCF Depth",
+      "page": "performance",
+      "order": 56,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 57,
+      "id": "pad-pitch-profile",
+      "name": "Pitch Profile",
+      "page": "performance",
+      "order": 57,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
       },
       "flags": {
         "automatable": true,

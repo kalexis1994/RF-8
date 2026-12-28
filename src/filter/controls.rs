@@ -58,6 +58,7 @@ pub(crate) struct FilterFrame {
     pub four_pole: bool,
     pub(super) resonance_limit: f64,
     panel_octaves: f64,
+    octaves_per_volt: f64,
     modulation_octaves: f64,
     tracking: f64,
     envelope_depth: f64,
@@ -123,6 +124,7 @@ impl Panel {
             four_pole: parameters[FILTER_SLOPE] > 0.5,
             resonance_limit,
             panel_octaves,
+            octaves_per_volt: blend(500_f64.log2(), 200_f64.log2()) / 5.,
             modulation_octaves,
             tracking,
             envelope_depth: 6. * envelope,
@@ -131,6 +133,12 @@ impl Panel {
 }
 
 impl FilterFrame {
+    // AL-6 enters the cutoff summer separately from the programmable IC15 depth.
+    pub(crate) fn with_pad_voltage(mut self, volts: f64) -> Self {
+        self.panel_octaves += volts * self.octaves_per_volt;
+        self
+    }
+
     pub fn for_voice(mut self, index: usize, profile: &FilterCalibration) -> Self {
         self = self.with_calibration(profile);
         self.voice = index;

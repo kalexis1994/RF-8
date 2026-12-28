@@ -5,6 +5,9 @@ pub struct LfoCalibration {
     pub(super) timing_farads: f64,
     pub(super) saw_injection: f64,
     pub(super) delay_scale: f64,
+    pub(super) aperture_seconds: f64,
+    pub(super) acquisition_seconds: f64,
+    pub(super) leakage_volts_per_second: f64,
 }
 
 pub(super) const TRIP_FRACTION: f64 = 15. / (33. + 15.);
@@ -20,6 +23,9 @@ impl Default for LfoCalibration {
             timing_farads: 47e-9,
             saw_injection: fraction * (1. + SAW_GAIN) / (2. - fraction),
             delay_scale: 1.,
+            aperture_seconds: super::oscillator::gate_aperture_seconds(),
+            acquisition_seconds: 150. * 68e-9,
+            leakage_volts_per_second: 0.,
         }
     }
 }
@@ -39,6 +45,7 @@ impl LfoCalibration {
             timing_farads: 47e-9,
             saw_injection: 39e3 / (150e3 + saw_trim_ohms),
             delay_scale: delay_seconds / 4.,
+            ..Self::default()
         })
     }
 
@@ -49,6 +56,26 @@ impl LfoCalibration {
             return None;
         }
         self.timing_farads = capacitance_nf * 1e-9;
+        Some(self)
+    }
+
+    /// Effective TR7 aperture, switch resistance and signed net leakage into C4.
+    /// Guard ranges bound the integrator and do not describe part tolerances.
+    pub fn with_sample_hold(
+        mut self,
+        aperture_us: f64,
+        resistance_ohms: f64,
+        leakage_pa: f64,
+    ) -> Option<Self> {
+        if !(1.0..=2000.).contains(&aperture_us)
+            || !(10.0..=5000.).contains(&resistance_ohms)
+            || !(-1000.0..=1000.).contains(&leakage_pa)
+        {
+            return None;
+        }
+        self.aperture_seconds = aperture_us * 1e-6;
+        self.acquisition_seconds = resistance_ohms * 68e-9;
+        self.leakage_volts_per_second = leakage_pa * 1e-12 / 68e-9;
         Some(self)
     }
 

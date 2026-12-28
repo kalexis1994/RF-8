@@ -26,7 +26,7 @@ fn controller_step_retains_phase_and_slews_frequency_and_depth() {
     assert!((frame.vibrato_octaves - settled).abs() < 1e-6);
     assert!((frame.pulse_width - settled).abs() < 1e-6);
     let log_rate = controller.log_bias_amps.unwrap() - before.log_bias_amps;
-    assert!((log_rate - 4f64.ln() * (1. - (-0.010_f64 / 0.00705).exp())).abs() < 1e-11);
+    assert!((log_rate - 4f64.ln()).abs() < 1e-11);
 }
 
 #[test]

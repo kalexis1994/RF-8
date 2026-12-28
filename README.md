@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.12.0 reads states v1 through v8 and writes v8.
+a new Rust implementation. Version 0.13.0 reads states v1 through v9 and writes v9.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 53 controls across six sections.
+internal arpeggiator. The panel exposes 58 controls across seven sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -83,6 +83,25 @@ different at the same settings.
 [LFO circuit and assumptions](docs/lfo/circuit_model.md) ·
 [Calibration and verification](docs/lfo/results.md)
 
+### Auxiliary LFO pad
+
+Press CC80 (64–127) for momentary modulation, or enable **Pad Hold** on
+the **LFO Pad** page. Return CC80 below 64 and turn off Pad Hold to release.
+Both use the same rise circuit. CC1 keeps its previous vibrato behavior.
+
+Try **Cobalt**, square LFO at 3 Hz, **LFO Delay** at 4 s, **VCO Depth**
+at 0.1 and **VCF Depth** at 0.15. Hold a note and use the pad. Its
+modulation starts independently of the programmed delay and goes to both
+oscillators and the filter. The two depths can each be set to zero.
+**Rise (s)** adds up to 1.10 s to the pad's 7.26 ms time constant.
+
+**Circuit** uses nominal parts. **Reid JP-8** fits the pitch extrema
+reported for one original instrument at full pad depth. The pad is
+initially off for states v1–v8. Rate and delay edits settle faster and
+the random waveform now samples on the falling comparator edge.
+
+[Original instrument evidence and pad model](docs/lfo/hardware_evidence.md)
+
 ## Envelopes
 
 Each of the eight voices has two IR3R01 models. **Polarity** reverses
@@ -133,7 +152,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.12.0.rfplugin
+rackforge-store pack package RF-8-0.13.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

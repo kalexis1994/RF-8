@@ -1,8 +1,13 @@
 //! JP-8 Whole mode. Panel A selects one send for both module controllers.
 mod calibration;
 #[cfg(test)]
+mod capture_tests;
+#[cfg(test)]
 mod measurements;
 mod oscillator;
+mod pad;
+#[cfg(test)]
+mod pad_tests;
 #[cfg(test)]
 mod processor_tests;
 #[cfg(test)]
@@ -33,6 +38,7 @@ pub(crate) struct Rates {
     log_bias_amps: f64,
     steady_current: f64,
     delay_seconds: f64,
+    pad: pad::PadRates,
 }
 
 impl Rates {
@@ -43,8 +49,11 @@ impl Rates {
         Self {
             seconds,
             send_step: pole(SEND_TAU),
-            frequency_step: pole(15e3 * 0.47e-6),
-            delay_step: pole(11e3 * 0.47e-6),
+            // The converter inputs shunt the two sample-and-hold capacitors.
+            // VR3 and VR8 are assumed centered for small-signal loading.
+            frequency_step: pole(0.47e-6 / (1. / 15e3 + 1. / 560. + 1. / 27e3 + 1. / 245e3)),
+            delay_step: pole(0.47e-6 / (1. / 11e3 + 1. / 560. + 1. / 495e3)),
+            pad: pad::PadRates::new(parameters, seconds),
             depth_step: pole(1e3 * 10e-6),
             pitch_step: pole(10e3 * 1e-6),
             log_bias_amps: bias_amps.ln(),
@@ -64,6 +73,8 @@ struct Controls {
 pub(crate) struct Controller {
     pub calibration: LfoCalibration,
     core: Oscillator,
+    pad: pad::Pad,
+    pub pad_pressed: bool,
     log_bias_amps: Option<f64>,
     delay_seconds: Option<f64>,
     progress: Option<f64>,
@@ -73,6 +84,7 @@ pub(crate) struct Controller {
 
 pub(crate) struct Frame {
     pub shared: f32,
+    pub pad: pad::Output,
     pub filter: f32,
     pub pulse_width: f32,
     pub vibrato_octaves: f32,
@@ -160,6 +172,11 @@ impl Controller {
         let vibrato = frequency_modulation * (pitch + f64::from(wheel)) / 12.;
         Frame {
             shared: shared as f32,
+            pad: self.pad.advance(
+                &rates.pad,
+                self.pad_pressed || parameters[PAD_HOLD] > 0.5,
+                send,
+            ),
             filter: frequency_modulation as f32,
             pulse_width: (pwm * shared) as f32,
             vibrato_octaves: vibrato as f32,

@@ -104,7 +104,9 @@ source in Whole mode. The [LFO model](lfo/circuit_model.md) derives the
 waveforms from that core, samples the existing noise circuit, shapes the
 delay and feeds pitch, PWM, cutoff and level. See the
 [service comparisons](lfo/results.md) for the separate nominal and workshop
-rates and the remaining uncertainty in the delay and waveform amplitudes.
+rates and the remaining uncertainty in the delay and waveform amplitudes. The
+[performance pad](lfo/hardware_evidence.md) takes a separate path from
+the panel return to the pitch and cutoff summers.
 
 ### Envelope, key follow and amplifier
 

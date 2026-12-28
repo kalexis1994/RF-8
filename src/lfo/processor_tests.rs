@@ -18,12 +18,12 @@ fn states_before_delay_keep_their_original_controls() {
         assert!(processor.load_state(&state));
         assert_eq!(processor.parameters, values);
         assert_eq!(processor.parameters[LFO_DELAY_SECONDS], 0.);
-        let mut latest = [0; 216];
-        assert_eq!(processor.save_state(&mut latest), Some(216));
-        assert_eq!(&latest[..4], b"RF8\x08");
+        let mut latest = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(processor.save_state(&mut latest), Some(latest.len()));
+        assert_eq!(&latest[..4], b"RF8\x09");
         assert_eq!(&latest[4..212], &state[4..]);
         for invalid in [f32::NAN, -0.01, 4.01] {
-            latest[212..].copy_from_slice(&invalid.to_le_bytes());
+            latest[212..216].copy_from_slice(&invalid.to_le_bytes());
             assert!(!processor.load_state(&latest));
             assert_eq!(processor.parameters, values);
         }
@@ -108,7 +108,7 @@ fn delayed_noise_and_rate_automation_are_identical_across_block_splits() {
     first.set_parameter(LFO_SHAPE as u32, 3.);
     first.set_parameter(VIBRATO_DEPTH as u32, 6.);
     let mut other = Rf8Processor::default();
-    let mut state = [0; 216];
+    let mut state = [0; 4 + 4 * PARAMETER_COUNT];
     first.save_state(&mut state);
     assert!(other.load_state(&state));
     assert_eq!(first.parameters, other.parameters);
