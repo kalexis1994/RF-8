@@ -2,6 +2,9 @@
 
 ## Reference status
 
+The [Legowelt screening](legowelt_screening.md) adds independent
+hardware examples and comparisons with similar sounds in each register.
+
 [SynthMania](https://www.synthmania.com/jupiter-8.htm) lists all three
 programs from the original machine and identifies added reverb. Its
 performance examples are listening references. No external performance
