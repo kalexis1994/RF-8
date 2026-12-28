@@ -9,6 +9,7 @@ export function bindComputune(targets, indices, error) {
   const heading = document.querySelector(".address h3");
   const legend = heading.textContent;
   const prompt = "Computune · Retune all 16 oscillators";
+  button.dataset.rackforgeParameterIndex = indices.get("computune");
   const command = parameterChannel(indices.get("computune"), () => {}, error);
   let previous = 0, pending;
   button.onclick = () => command.immediate(1);

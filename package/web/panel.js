@@ -1,6 +1,6 @@
 import init, { faceplate } from "./app.js";
 import { connect, request } from "./bridge.js";
-import { bindControl, remainingControls } from "./controls.js";
+import { bindControl, numericKind, remainingControls } from "./controls.js";
 import { bindPerformance } from "./performance.js";
 import { mountLower, partPanel, bindSplitPoint } from "./keyboard.js";
 import { bindComputune } from "./computune.js";
@@ -77,9 +77,10 @@ async function load() {
   try {
     const { schema, values } = await request("plugin.parameters");
     if (token !== revision) return;
-    if (!channels.size) mount(schema);
+    const parameters = schema.parameters.map(p => ({ ...p, kind: numericKind(p.kind) }));
+    if (!channels.size) mount({ ...schema, parameters });
     const snapshot = new Map((values ?? []).map(item => [item.index, item.value]));
-    for (const { index, kind } of schema.parameters) {
+    for (const { index, kind } of parameters) {
       channels.get(index).accept(changes.get(index) ?? snapshot.get(index) ?? kind.default);
     }
     status.textContent = parts.voiceCount;

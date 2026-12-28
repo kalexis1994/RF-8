@@ -30,6 +30,25 @@ fn read_json(path: &str) -> Value {
     serde_json::from_slice(&fs::read(path).expect(path)).expect(path)
 }
 
+// The DSP uses the same numeric lanes for continuous and discrete controls.
+// Reject an enum with holes instead of admitting a value the host cannot display.
+fn numeric_domain(kind: &Value) -> Value {
+    match kind["type"].as_str().unwrap() {
+        "enum" => {
+            let choices = kind["choices"].as_array().unwrap();
+            for (index, choice) in choices.iter().enumerate() {
+                assert_eq!(choice["value"], index);
+            }
+            serde_json::json!({"minimum":0, "maximum":choices.len()-1, "default":kind["default"], "step":1})
+        }
+        "boolean" => {
+            serde_json::json!({"minimum":0, "maximum":1, "default":u8::from(kind["default"].as_bool().unwrap()), "step":1})
+        }
+        "float" | "integer" => kind.clone(),
+        _ => panic!("Unexpected stored parameter type"),
+    }
+}
+
 fn main() {
     let schema = read_json("package/metadata/parameters.json");
     let catalog = read_json("package/metadata/presets.json");
@@ -39,6 +58,10 @@ fn main() {
     assert_eq!(panel[0]["id"], "computune");
     assert_eq!(panel[1]["id"], "tuning-progress");
     assert_eq!(panel[1]["flags"]["read_only"], true);
+    let domains: Vec<_> = parameters
+        .iter()
+        .map(|p| numeric_domain(&p["kind"]))
+        .collect();
     let programs = catalog["presets"].as_array().unwrap();
     let overrides = factory::programs(programs);
     let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
@@ -63,9 +86,9 @@ fn main() {
     }
     source.push_str("];\n");
     for property in ["minimum", "maximum", "step", "default"] {
-        let values: Vec<_> = parameters
+        let values: Vec<_> = domains
             .iter()
-            .map(|parameter| parameter["kind"][property].as_f64().unwrap() as f32)
+            .map(|kind| kind[property].as_f64().unwrap() as f32)
             .collect();
         writeln!(
             source,
@@ -90,8 +113,7 @@ fn main() {
             );
         }
         let mut values = Vec::new();
-        for (parameter, key) in parameters.iter().zip(&ids) {
-            let kind = &parameter["kind"];
+        for ((parameter, key), kind) in parameters.iter().zip(&ids).zip(&domains) {
             let source_id = if parameter["page"] == "lower" {
                 key.strip_prefix("lower-").unwrap()
             } else {

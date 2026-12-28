@@ -3,6 +3,16 @@ import { bindGesture } from "./gestures.js";
 import { parameterChannel } from "./bridge.js";
 import { labels } from "./labels.js";
 
+// PLAY gestures use numeric positions even for named RackForge selectors.
+export function numericKind(kind) {
+  switch (kind.type) {
+    case "boolean": return { minimum: 0, maximum: 1, step: 1, default: Number(kind.default) };
+    case "enum": return { minimum: 0, maximum: kind.choices.length - 1, step: 1, default: kind.default };
+    case "trigger": return { minimum: 0, maximum: 1, step: 1, default: 0 };
+    default: return kind;
+  }
+}
+
 export function bindControl(lane, parameter, error, targets) {
   const { id, index, kind, name } = parameter;
   const input = lane.querySelector("input,button");
@@ -21,7 +31,10 @@ export function bindControl(lane, parameter, error, targets) {
   lane.dataset.rackforgeParameterIndex = index;
   const limits = { min: kind.minimum, max: kind.maximum, step: kind.step };
   if (!toggle) Object.assign(input, manual ? { min: 0, max: 255, step: 1 } : limits);
-  if (bias) Object.assign(bias, limits);
+  if (bias) {
+    Object.assign(bias, limits);
+    bias.dataset.rackforgeParameterIndex = index;
+  }
   function paint(value) {
     const text = readout(id, value) || labels[id]?.[Math.round(value)] ||
       value.toFixed(kind.step === 1 ? 0 : kind.step < 0.01 ? 3 : 2);

@@ -1,0 +1,685 @@
+{
+  "schema_version": 2,
+  "plugin_id": "org.rackforge.rf-8",
+  "live_parameters": [
+    "assign-mode",
+    "arpeggiator-enabled",
+    "tuning-progress"
+  ],
+  "actions": [
+    {
+      "id": "oscillator-one-waveform",
+      "label": "VCO 1 Wave",
+      "parameter": "oscillator-one-waveform",
+      "color": "cyan",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"},
+        {"choice": 3, "color": "violet"}
+      ]
+    },
+    {
+      "id": "oscillator-two-waveform",
+      "label": "VCO 2 Wave",
+      "parameter": "oscillator-two-waveform",
+      "color": "cyan",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"},
+        {"choice": 3, "color": "violet"}
+      ]
+    },
+    {
+      "id": "oscillator-sync",
+      "label": "Sync",
+      "parameter": "oscillator-sync",
+      "color": "cyan"
+    },
+    {
+      "id": "oscillator-two-low-range",
+      "label": "Low Range",
+      "parameter": "oscillator-two-low-range",
+      "color": "cyan",
+      "choice": 1,
+      "alternate": 0
+    },
+    {
+      "id": "pwm-source",
+      "label": "PWM Source",
+      "parameter": "pwm-source",
+      "color": "cyan",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"}
+      ]
+    },
+    {
+      "id": "filter-slope",
+      "label": "VCF Slope",
+      "parameter": "filter-slope",
+      "color": "amber",
+      "choice": 1,
+      "alternate": 0
+    },
+    {
+      "id": "filter-envelope-source",
+      "label": "VCF Envelope",
+      "parameter": "filter-envelope-source",
+      "color": "amber",
+      "choice": 1,
+      "alternate": 0
+    },
+    {
+      "id": "envelope-one-polarity",
+      "label": "Polarity",
+      "parameter": "envelope-one-polarity",
+      "color": "amber",
+      "choice": 1,
+      "alternate": 0
+    },
+    {
+      "id": "arpeggiator-enabled",
+      "label": "Arpeggio",
+      "parameter": "arpeggiator-enabled",
+      "color": "green"
+    },
+    {
+      "id": "assign-mode",
+      "label": "Assign",
+      "parameter": "assign-mode",
+      "color": "green",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"},
+        {"choice": 3, "color": "violet"}
+      ]
+    },
+    {
+      "id": "key-mode",
+      "label": "Key Mode",
+      "parameter": "key-mode",
+      "color": "green",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"}
+      ]
+    },
+    {
+      "id": "portamento-mode",
+      "label": "Glide",
+      "parameter": "portamento-mode",
+      "color": "green",
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 1, "color": "amber"},
+        {"choice": 2, "color": "green"}
+      ]
+    }
+  ],
+  "home": {
+    "layout": "instrument",
+    "sections": [
+      {
+        "title": "VCF",
+        "diagram": "low_pass",
+        "controls": [
+          {"parameter": "filter-cutoff", "label": "CUT"},
+          {"parameter": "resonance", "label": "RES"},
+          {"parameter": "filter-envelope-depth", "label": "ENV"},
+          {"parameter": "filter-lfo-depth", "label": "LFO"},
+          {"parameter": "keyboard-tracking", "label": "KEY"},
+          {"parameter": "highpass-cutoff", "label": "HPF"}
+        ],
+        "short_title": "VCF"
+      },
+      {
+        "title": "VCO 1",
+        "diagram": "wave_selector",
+        "controls": [
+          {"parameter": "oscillator-one-waveform", "label": "WAV", "choice_labels": ["Tri", "Saw", "PW", "Sqr"]},
+          {"parameter": "oscillator-one-octave", "label": "OCT"},
+          {"parameter": "cross-modulation", "label": "XMD"},
+          {"parameter": "oscillator-sync", "label": "SYN"}
+        ],
+        "short_title": "VCO 1"
+      },
+      {
+        "title": "VCO 2",
+        "diagram": "wave_selector",
+        "controls": [
+          {"parameter": "oscillator-two-waveform", "label": "WAV", "choice_labels": ["Sin", "Saw", "PW", "Nse"]},
+          {"parameter": "oscillator-two-semitones", "label": "SEM"},
+          {"parameter": "oscillator-two-cents", "label": "CT"},
+          {"parameter": "oscillator-two-low-range", "label": "LOW", "choice_labels": ["Nrm", "Low"]}
+        ],
+        "short_title": "VCO 2"
+      },
+      {
+        "title": "Modulator",
+        "diagram": "analog",
+        "controls": [
+          {"parameter": "oscillator-mix", "label": "MIX"},
+          {"parameter": "pwm-source", "label": "SRC", "choice_labels": ["LFO", "Man", "E1"]},
+          {"parameter": "pulse-width", "label": "PW"},
+          {"parameter": "pulse-width-modulation", "label": "PWM"},
+          {"parameter": "pitch-envelope-depth", "label": "ENV"},
+          {"parameter": "pitch-modulation-target", "label": "DST", "choice_labels": ["1+2", "1", "2"]}
+        ],
+        "short_title": "MOD"
+      },
+      {
+        "title": "LFO",
+        "diagram": "modulation",
+        "controls": [
+          {"parameter": "lfo-rate-hz", "label": "RTE"},
+          {"parameter": "lfo-delay-seconds", "label": "DLY"},
+          {"parameter": "lfo-shape", "label": "WAV", "choice_labels": ["Sin", "Saw", "Sqr", "Rnd"]},
+          {"parameter": "vibrato-depth", "label": "VIB"}
+        ],
+        "short_title": "LFO"
+      },
+      {
+        "title": "ENV 1",
+        "diagram": "adsr",
+        "controls": [
+          {"parameter": "envelope-one-attack", "label": "A"},
+          {"parameter": "envelope-one-decay", "label": "D"},
+          {"parameter": "envelope-one-sustain", "label": "S"},
+          {"parameter": "envelope-one-release", "label": "R"},
+          {"parameter": "envelope-one-polarity", "label": "POL", "choice_labels": ["+", "-"]},
+          {"parameter": "envelope-one-key-follow", "label": "KEY"}
+        ],
+        "short_title": "ENV 1"
+      },
+      {
+        "title": "ENV 2",
+        "diagram": "adsr",
+        "controls": [
+          {"parameter": "envelope-two-attack", "label": "A"},
+          {"parameter": "envelope-two-decay", "label": "D"},
+          {"parameter": "envelope-two-sustain", "label": "S"},
+          {"parameter": "envelope-two-release", "label": "R"},
+          {"parameter": "envelope-two-key-follow", "label": "KEY"}
+        ],
+        "short_title": "ENV 2"
+      },
+      {
+        "title": "VCF / VCA",
+        "diagram": "analog",
+        "controls": [
+          {"parameter": "filter-slope", "label": "DB", "choice_labels": ["12", "24"]},
+          {"parameter": "filter-envelope-source", "label": "ENV", "choice_labels": ["E1", "E2"]},
+          {"parameter": "vca-level", "label": "VCA"},
+          {"parameter": "vca-lfo-modulation", "label": "MOD"},
+          {"parameter": "output-level", "label": "VOL"}
+        ],
+        "short_title": "VCF/VCA"
+      },
+      {
+        "title": "Arpeggio",
+        "diagram": "analog",
+        "controls": [
+          {"parameter": "arpeggiator-enabled", "label": "ON"},
+          {"parameter": "arp-clock", "label": "CLK", "choice_labels": ["DIN", "Ext", "Int"]},
+          {"parameter": "tempo-bpm", "label": "BPM"},
+          {"parameter": "octave-span", "label": "RNG"},
+          {"parameter": "playback-direction", "label": "DIR", "choice_labels": ["Up", "Dn", "U+D", "Rnd"]},
+          {"parameter": "clock-division", "label": "DIV"}
+        ],
+        "short_title": "ARP"
+      },
+      {
+        "title": "Keyboard",
+        "diagram": "analog",
+        "controls": [
+          {"parameter": "key-mode", "label": "KEY", "choice_labels": ["Whl", "Dul", "Spl"]},
+          {"parameter": "assign-mode", "label": "ASN", "choice_labels": ["Sol", "Uni", "P1", "P2"]},
+          {"parameter": "split-point", "label": "SPL"},
+          {"parameter": "part-balance", "label": "BAL"},
+          {"parameter": "portamento-mode", "label": "GLD", "choice_labels": ["Off", "On", "Upr"]},
+          {"parameter": "portamento-time", "label": "TIM"}
+        ],
+        "short_title": "KEYS"
+      },
+      {
+        "title": "Lower VCF",
+        "diagram": "low_pass",
+        "controls": [
+          {"parameter": "lower-filter-cutoff", "label": "CUT"},
+          {"parameter": "lower-resonance", "label": "RES"},
+          {"parameter": "lower-filter-envelope-depth", "label": "ENV"},
+          {"parameter": "lower-filter-lfo-depth", "label": "LFO"},
+          {"parameter": "lower-keyboard-tracking", "label": "KEY"},
+          {"parameter": "lower-highpass-cutoff", "label": "HPF"}
+        ],
+        "short_title": "L VCF"
+      },
+      {
+        "title": "Lower ENV 2",
+        "diagram": "adsr",
+        "controls": [
+          {"parameter": "lower-envelope-two-attack", "label": "A"},
+          {"parameter": "lower-envelope-two-decay", "label": "D"},
+          {"parameter": "lower-envelope-two-sustain", "label": "S"},
+          {"parameter": "lower-envelope-two-release", "label": "R"},
+          {"parameter": "lower-vca-level", "label": "VCA"}
+        ],
+        "short_title": "L ENV2"
+      }
+    ]
+  },
+  "menu": {
+    "layout": "carousel",
+    "items": [
+      {"target": "programs"},
+      {"target": "presets"},
+      {"target": "page:filter", "parameter": "filter-cutoff", "label": "VCF", "illustration": "@filter"},
+      {"target": "page:osc", "parameter": "oscillator-one-waveform", "label": "VCO", "illustration": "@saw"},
+      {"target": "page:motion", "parameter": "pwm-source", "label": "PWM", "illustration": "@pulse"},
+      {"target": "page:env1", "parameter": "envelope-one-attack", "label": "ENV 1", "illustration": "@contour"},
+      {"target": "page:env2", "parameter": "envelope-two-attack", "label": "ENV 2", "illustration": "@contour"},
+      {"target": "page:keyboard", "parameter": "key-mode", "label": "Keyboard", "illustration": "@keys"},
+      {"target": "page:arpeggiator", "parameter": "arpeggiator-enabled", "label": "Arpeggio", "illustration": "@pulse"},
+      {"target": "page:keyboard", "parameter": "computune", "label": "TUNE", "illustration": "@faders"},
+      {"target": "page:lower", "parameter": "lower-oscillator-one-waveform", "label": "Lower VCO", "illustration": "@sine"},
+      {"target": "page:lower", "parameter": "lower-filter-cutoff", "label": "Lower VCF", "illustration": "@filter"},
+      {"target": "page:lower", "parameter": "lower-envelope-one-attack", "label": "Lower ENV", "illustration": "@contour"},
+      {"target": "page:performance", "parameter": "bend-vco-depth", "label": "Bender", "illustration": "@faders"},
+      {"target": "page:output", "parameter": "output-level", "label": "Output", "illustration": "@faders"},
+      {"target": "controls"}
+    ]
+  },
+  "programs": {
+    "layout": "vertical",
+    "items": [
+      {"program": "jp-11", "address": "11", "illustration": "@saw"},
+      {"program": "jp-12", "address": "12", "illustration": "@contour"},
+      {"program": "jp-13", "address": "13", "illustration": "@pulse"},
+      {"program": "jp-14", "address": "14", "illustration": "@saw"},
+      {"program": "jp-15", "address": "15", "illustration": "@saw"},
+      {"program": "jp-16", "address": "16", "illustration": "@pulse"},
+      {"program": "jp-17", "address": "17", "illustration": "@saw"},
+      {"program": "jp-18", "address": "18", "illustration": "@saw"},
+      {"program": "jp-21", "address": "21", "illustration": "@keys"},
+      {"program": "jp-22", "address": "22", "illustration": "@keys"},
+      {"program": "jp-23", "address": "23", "illustration": "@keys"},
+      {"program": "jp-24", "address": "24", "illustration": "@keys"},
+      {"program": "jp-25", "address": "25", "illustration": "@keys"},
+      {"program": "jp-26", "address": "26", "illustration": "@bell"},
+      {"program": "jp-27", "address": "27", "illustration": "@strings"},
+      {"program": "jp-28", "address": "28", "illustration": "@strings"},
+      {"program": "jp-31", "address": "31", "illustration": "@strings"},
+      {"program": "jp-32", "address": "32", "illustration": "@strings"},
+      {"program": "jp-33", "address": "33", "illustration": "@strings"},
+      {"program": "jp-34", "address": "34", "illustration": "@strings"},
+      {"program": "jp-35", "address": "35", "illustration": "@brass"},
+      {"program": "jp-36", "address": "36", "illustration": "@brass"},
+      {"program": "jp-37", "address": "37", "illustration": "@brass"},
+      {"program": "jp-38", "address": "38", "illustration": "@brass"},
+      {"program": "jp-41", "address": "41", "illustration": "@organ"},
+      {"program": "jp-42", "address": "42", "illustration": "@organ"},
+      {"program": "jp-43", "address": "43", "illustration": "@organ"},
+      {"program": "jp-44", "address": "44", "illustration": "@organ"},
+      {"program": "jp-45", "address": "45", "illustration": "@organ"},
+      {"program": "jp-46", "address": "46", "illustration": "@organ"},
+      {"program": "jp-47", "address": "47", "illustration": "@organ"},
+      {"program": "jp-48", "address": "48", "illustration": "@organ"},
+      {"program": "jp-51", "address": "51", "illustration": "@noise"},
+      {"program": "jp-52", "address": "52", "illustration": "@brass"},
+      {"program": "jp-53", "address": "53", "illustration": "@noise"},
+      {"program": "jp-54", "address": "54", "illustration": "@wind"},
+      {"program": "jp-55", "address": "55", "illustration": "@sine"},
+      {"program": "jp-56", "address": "56", "illustration": "@sine"},
+      {"program": "jp-57", "address": "57", "illustration": "@bell"},
+      {"program": "jp-58", "address": "58", "illustration": "@bell"},
+      {"program": "jp-61", "address": "61", "illustration": "@saw"},
+      {"program": "jp-62", "address": "62", "illustration": "@pulse"},
+      {"program": "jp-63", "address": "63", "illustration": "@stars"},
+      {"program": "jp-64", "address": "64", "illustration": "@stars"},
+      {"program": "jp-65", "address": "65", "illustration": "@sine"},
+      {"program": "jp-66", "address": "66", "illustration": "@noise"},
+      {"program": "jp-67", "address": "67", "illustration": "@square"},
+      {"program": "jp-68", "address": "68", "illustration": "@noise"},
+      {"program": "jp-71", "address": "71", "illustration": "@saw"},
+      {"program": "jp-72", "address": "72", "illustration": "@saw"},
+      {"program": "jp-73", "address": "73", "illustration": "@triangle"},
+      {"program": "jp-74", "address": "74", "illustration": "@triangle"},
+      {"program": "jp-75", "address": "75", "illustration": "@brass"},
+      {"program": "jp-76", "address": "76", "illustration": "@brass"},
+      {"program": "jp-77", "address": "77", "illustration": "@sine"},
+      {"program": "jp-78", "address": "78", "illustration": "@square"},
+      {"program": "jp-81", "address": "81", "illustration": "@wind"},
+      {"program": "jp-82", "address": "82", "illustration": "@wind"},
+      {"program": "jp-83", "address": "83", "illustration": "@wind"},
+      {"program": "jp-84", "address": "84", "illustration": "@strings"},
+      {"program": "jp-85", "address": "85", "illustration": "@strings"},
+      {"program": "jp-86", "address": "86", "illustration": "@bell"},
+      {"program": "jp-87", "address": "87", "illustration": "@strings"},
+      {"program": "jp-88", "address": "88", "illustration": "@wind"}
+    ]
+  },
+  "pages": [
+    {
+      "page": "osc",
+      "title": "Oscillators",
+      "layout": "portrait",
+      "illustration": "@saw",
+      "accent": "cyan",
+      "controls": [
+        {"parameter": "oscillator-one-waveform", "label": "VCO 1 Wave", "frames": ["@triangle", "@saw", "@pulse", "@square"]},
+        {"parameter": "oscillator-two-waveform", "label": "VCO 2 Wave", "frames": ["@sine", "@saw", "@pulse", "@noise"]},
+        {"parameter": "oscillator-one-octave", "label": "VCO 1 Range"},
+        {"parameter": "oscillator-two-semitones", "label": "VCO 2 Tune"},
+        {"parameter": "oscillator-two-cents", "label": "VCO 2 Fine"},
+        {"parameter": "oscillator-mix", "label": "Source Mix", "widget": "knob", "format": "percent"},
+        {"parameter": "cross-modulation", "label": "Cross Mod", "widget": "fader", "format": "percent"},
+        {"parameter": "oscillator-sync", "label": "Sync"},
+        {"parameter": "oscillator-two-low-range", "label": "VCO 2 Range"},
+        {"parameter": "low-base-hz", "label": "Low Base", "widget": "knob"},
+        {"parameter": "master-tune-hz", "label": "Master Tune", "widget": "knob"},
+        {"parameter": "thermal-rise-celsius", "label": "Warm-up", "widget": "knob"},
+        {"parameter": "tuning-spread-cents", "label": "Spread", "widget": "knob"},
+        {"parameter": "flyback-microseconds", "label": "Flyback", "widget": "knob"},
+        {"parameter": "noise-board", "label": "Noise Board"},
+        {"parameter": "lower-noise-board", "label": "Lower Noise"},
+        {"parameter": "mixer-board", "label": "Mixer Board"},
+        {"parameter": "control-path", "label": "DAC Path"}
+      ]
+    },
+    {
+      "page": "motion",
+      "title": "Modulator",
+      "layout": "portrait",
+      "illustration": "@sine",
+      "accent": "cyan",
+      "controls": [
+        {"parameter": "lfo-rate-hz", "label": "LFO Rate", "widget": "fader"},
+        {"parameter": "pulse-width", "label": "Pulse Width", "widget": "fader", "format": "percent"},
+        {"parameter": "pulse-width-modulation", "label": "PWM Depth", "widget": "fader", "format": "percent"},
+        {"parameter": "vibrato-depth", "label": "Vibrato", "widget": "fader"},
+        {"parameter": "lfo-shape", "label": "LFO Wave", "frames": ["@sine", "@saw", "@square", "@noise"]},
+        {"parameter": "pitch-envelope-depth", "label": "Pitch Env", "widget": "fader"},
+        {"parameter": "pitch-modulation-target", "label": "Pitch Target"},
+        {"parameter": "pwm-source", "label": "PWM Source"},
+        {"parameter": "lfo-delay-seconds", "label": "LFO Delay", "widget": "fader"}
+      ]
+    },
+    {
+      "page": "filter",
+      "title": "Filter",
+      "layout": "portrait",
+      "illustration": "@filter",
+      "accent": "gold",
+      "controls": [
+        {"parameter": "highpass-cutoff", "label": "HPF", "widget": "fader", "format": "percent"},
+        {"parameter": "filter-cutoff", "label": "Cutoff", "widget": "fader", "format": "percent"},
+        {"parameter": "resonance", "label": "Resonance", "widget": "fader", "format": "percent"},
+        {"parameter": "filter-slope", "label": "Slope"},
+        {"parameter": "filter-envelope-depth", "label": "Env Depth", "widget": "fader"},
+        {"parameter": "keyboard-tracking", "label": "Key Follow", "widget": "fader"},
+        {"parameter": "filter-lfo-depth", "label": "VCF LFO", "widget": "fader", "format": "percent"},
+        {"parameter": "filter-envelope-source", "label": "VCF Source"},
+        {"parameter": "vcf-calibration", "label": "VCF Board"},
+        {"parameter": "vcf-spread", "label": "VCF Spread", "widget": "knob", "format": "percent"}
+      ]
+    },
+    {
+      "page": "env1",
+      "title": "ENV 1",
+      "layout": "portrait",
+      "illustration": "@contour",
+      "accent": "green",
+      "controls": [
+        {"parameter": "envelope-one-attack", "label": "ENV 1 Attack", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-one-decay", "label": "ENV 1 Decay", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-one-sustain", "label": "ENV 1 Sustain", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-one-release", "label": "ENV 1 Release", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-one-polarity", "label": "Polarity"},
+        {"parameter": "envelope-one-key-follow", "label": "ENV 1 Key"}
+      ]
+    },
+    {
+      "page": "env2",
+      "title": "ENV 2 / VCA",
+      "layout": "portrait",
+      "illustration": "@contour",
+      "accent": "green",
+      "controls": [
+        {"parameter": "envelope-two-attack", "label": "ENV 2 Attack", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-two-decay", "label": "ENV 2 Decay", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-two-sustain", "label": "ENV 2 Sustain", "widget": "fader", "format": "percent"},
+        {"parameter": "envelope-two-release", "label": "ENV 2 Release", "widget": "fader", "format": "percent"},
+        {"parameter": "vca-level", "label": "VCA Level", "widget": "fader", "format": "percent"},
+        {"parameter": "vca-lfo-modulation", "label": "VCA LFO"},
+        {"parameter": "envelope-two-key-follow", "label": "ENV 2 Key"}
+      ]
+    },
+    {
+      "page": "arpeggiator",
+      "title": "Arpeggio",
+      "layout": "portrait",
+      "illustration": "@pulse",
+      "accent": "gold",
+      "controls": [
+        {"parameter": "arpeggiator-enabled", "label": "Arpeggio"},
+        {"parameter": "arp-clock", "label": "Clock"},
+        {"parameter": "tempo-bpm", "label": "Tempo"},
+        {"parameter": "octave-span", "label": "Octaves"},
+        {"parameter": "playback-direction", "label": "Direction"},
+        {"parameter": "clock-division", "label": "Division"}
+      ]
+    },
+    {
+      "page": "performance",
+      "title": "Performance",
+      "layout": "portrait",
+      "illustration": "@faders",
+      "accent": "cyan",
+      "controls": [
+        {"parameter": "pad-hold", "label": "Pad Hold"},
+        {"parameter": "pad-rise-seconds", "label": "Pad Rise", "widget": "knob"},
+        {"parameter": "pad-vco-depth", "label": "Pad Pitch", "widget": "fader", "format": "percent"},
+        {"parameter": "pad-vcf-depth", "label": "Pad Filter", "widget": "fader", "format": "percent"},
+        {"parameter": "pad-pitch-profile", "label": "Pad Profile"},
+        {"parameter": "bender-position", "label": "Bender", "widget": "knob"},
+        {"parameter": "bend-vco-depth", "label": "Bend Pitch", "widget": "fader"},
+        {"parameter": "bend-vcf-depth", "label": "Bend Filter", "widget": "fader", "format": "percent"},
+        {"parameter": "bend-vco-one", "label": "Bend VCO 1"},
+        {"parameter": "bend-vco-two", "label": "Bend VCO 2"},
+        {"parameter": "bend-vcf", "label": "Bend VCF"},
+        {"parameter": "pad-vco-enabled", "label": "Pad VCO"},
+        {"parameter": "pad-vcf-enabled", "label": "Pad VCF"},
+        {"parameter": "pad-press", "label": "Pad Press"}
+      ]
+    },
+    {
+      "page": "output",
+      "title": "Output",
+      "layout": "portrait",
+      "illustration": "@faders",
+      "accent": "red",
+      "controls": [
+        {"parameter": "output-level", "label": "Volume", "widget": "knob", "format": "percent"},
+        {"parameter": "output-jack", "label": "Output Jack"},
+        {"parameter": "line-pad", "label": "Line Pad"},
+        {"parameter": "phones-level", "label": "Phones"},
+        {"parameter": "line-load-kohms", "label": "Line Load"},
+        {"parameter": "xlr-load-ohms", "label": "XLR Load"},
+        {"parameter": "phones-load-ohms", "label": "Phones Load"},
+        {"parameter": "output-noise", "label": "Output Noise"}
+      ]
+    },
+    {
+      "page": "keyboard",
+      "title": "Keyboard",
+      "layout": "portrait",
+      "illustration": "@keys",
+      "accent": "red",
+      "controls": [
+        {"parameter": "key-mode", "label": "Key Mode"},
+        {"parameter": "split-point", "label": "Split Point", "widget": "knob", "decimals": 0},
+        {"parameter": "part-balance", "label": "Balance", "widget": "knob", "format": "percent"},
+        {"parameter": "portamento-mode", "label": "Glide Mode"},
+        {"parameter": "portamento-time", "label": "Glide Time", "widget": "knob", "format": "percent"},
+        {"parameter": "upper-program", "label": "Upper Slot"},
+        {"parameter": "lower-program", "label": "Lower Slot"},
+        {"parameter": "upper-hold", "label": "Upper Hold"},
+        {"parameter": "lower-hold", "label": "Lower Hold"},
+        {"parameter": "assign-mode", "label": "Assign"},
+        {"parameter": "computune", "label": "TUNE"},
+        {"parameter": "tuning-progress", "label": "Tune Step"}
+      ]
+    },
+    {
+      "page": "lower",
+      "title": "Lower",
+      "layout": "portrait",
+      "illustration": "@keys",
+      "accent": "green",
+      "controls": [
+        {"parameter": "lower-oscillator-one-waveform", "label": "VCO 1 Wave", "frames": ["@triangle", "@saw", "@pulse", "@square"]},
+        {"parameter": "lower-oscillator-two-waveform", "label": "VCO 2 Wave", "frames": ["@sine", "@saw", "@pulse", "@noise"]},
+        {"parameter": "lower-oscillator-one-octave", "label": "VCO 1 Range"},
+        {"parameter": "lower-oscillator-two-semitones", "label": "VCO 2 Tune"},
+        {"parameter": "lower-oscillator-two-cents", "label": "VCO 2 Fine"},
+        {"parameter": "lower-oscillator-mix", "label": "Source Mix", "widget": "knob", "format": "percent"},
+        {"parameter": "lower-cross-modulation", "label": "Cross Mod", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-oscillator-sync", "label": "Sync"},
+        {"parameter": "lower-lfo-rate-hz", "label": "LFO Rate", "widget": "fader"},
+        {"parameter": "lower-pulse-width", "label": "Pulse Width", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-pulse-width-modulation", "label": "PWM Depth", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-vibrato-depth", "label": "Vibrato", "widget": "fader"},
+        {"parameter": "lower-highpass-cutoff", "label": "HPF", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-filter-cutoff", "label": "Cutoff", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-resonance", "label": "Resonance", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-filter-slope", "label": "Slope"},
+        {"parameter": "lower-filter-envelope-depth", "label": "Env Depth", "widget": "fader"},
+        {"parameter": "lower-keyboard-tracking", "label": "Key Follow", "widget": "fader"},
+        {"parameter": "lower-filter-lfo-depth", "label": "VCF LFO", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-one-attack", "label": "ENV 1 Attack", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-one-decay", "label": "ENV 1 Decay", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-one-sustain", "label": "ENV 1 Sustain", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-one-release", "label": "ENV 1 Release", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-two-attack", "label": "ENV 2 Attack", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-two-decay", "label": "ENV 2 Decay", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-two-sustain", "label": "ENV 2 Sustain", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-envelope-two-release", "label": "ENV 2 Release", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-lfo-shape", "label": "LFO Wave", "frames": ["@sine", "@saw", "@square", "@noise"]},
+        {"parameter": "lower-filter-envelope-source", "label": "VCF Source"},
+        {"parameter": "lower-oscillator-two-low-range", "label": "VCO 2 Range"},
+        {"parameter": "lower-pitch-envelope-depth", "label": "Pitch Env", "widget": "fader"},
+        {"parameter": "lower-pitch-modulation-target", "label": "Pitch Target"},
+        {"parameter": "lower-pwm-source", "label": "PWM Source"},
+        {"parameter": "lower-vca-level", "label": "VCA Level", "widget": "fader", "format": "percent"},
+        {"parameter": "lower-vca-lfo-modulation", "label": "VCA LFO"},
+        {"parameter": "lower-envelope-one-polarity", "label": "Polarity"},
+        {"parameter": "lower-envelope-one-key-follow", "label": "ENV 1 Key"},
+        {"parameter": "lower-envelope-two-key-follow", "label": "ENV 2 Key"},
+        {"parameter": "lower-lfo-delay-seconds", "label": "LFO Delay", "widget": "fader"}
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "id": "saw",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17L12 5V15L23 4V20H20V11L9 22V12L1 21Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 16L12 4V16L23 4V20H21V9L10 21V9L1 19Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 16L12 4V16L23 4V20H21.5V8L10.5 20V8L1 18Z'/></svg>"
+    },
+    {
+      "id": "triangle",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 17L6 4L18 16L22 5L24 8L19 22L7 10L2 21Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 17L6 3L18 17L22 5L24 7L19 21L7 7L2 19Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 17L6 3L18 18L22.5 5L24 6L18.5 21L6.5 6L1.5 19Z'/></svg>"
+    },
+    {
+      "id": "sine",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 12Q6 -5 12 11T24 11V15Q18 30 12 15T0 15Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 12Q6 -5 12 11T24 11V14Q18 30 12 14T0 14Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M0 12Q6 -5 12 11T24 11V13Q18 30 12 13T0 13Z'/></svg>"
+    },
+    {
+      "id": "pulse",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H7V17H21V5H23V20H4V8H4V20Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H7V17H21V5H23V19H5V7H3V19Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H7V17H21V5H23V18.5H5.5V6.5H2.5V18.5Z'/></svg>"
+    },
+    {
+      "id": "square",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H12V17H21V5H23V20H9V8H4V20Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H12V17H21V5H23V19H10V7H3V19Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 17V5H12V17H21V5H23V18.5H10.5V6.5H2.5V18.5Z'/></svg>"
+    },
+    {
+      "id": "noise",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8h3v8h-3ZM5 3h3v18h-3ZM9 9h3v6h-3ZM13 5h3v14h-3ZM17 7h3v10h-3Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8h2v8h-2ZM4 3h2v18h-2ZM7 9h2v6h-2ZM10 5h2v14h-2ZM13 7h2v10h-2ZM16 2h2v20h-2ZM19 10h2v4h-2Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8h1v8h-1ZM3 3h1v18h-1ZM5 9h1v6h-1ZM7 5h1v14h-1ZM9 7h1v10h-1ZM11 2h1v20h-1ZM13 10h1v4h-1ZM15 6h1v12h-1ZM17 4h1v16h-1ZM19 9h1v6h-1ZM21 7h1v10h-1Z'/></svg>"
+    },
+    {
+      "id": "keys",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 4h22v16h-22ZM5 5h2v9h-2ZM10 5h2v9h-2ZM17 5h2v9h-2ZM5 14h1v6h-1ZM10 14h1v6h-1ZM17 14h1v6h-1Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 4h22v16h-22ZM4 5h2v9h-2ZM8 5h2v9h-2ZM14 5h2v9h-2ZM18 5h2v9h-2ZM4 14h1v6h-1ZM8 14h1v6h-1ZM14 14h1v6h-1ZM18 14h1v6h-1Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 4h22v16h-22ZM3 5h2v9h-2ZM6 5h2v9h-2ZM12 5h2v9h-2ZM15 5h2v9h-2ZM18 5h2v9h-2ZM3 14h1v6h-1ZM6 14h1v6h-1ZM12 14h1v6h-1ZM15 14h1v6h-1ZM18 14h1v6h-1Z'/></svg>"
+    },
+    {
+      "id": "strings",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M8 6Q2 7 6 12Q-1 20 9 23Q19 23 15 14Q20 10 14 7L20 2L17 0L11 7Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M8 6Q2 7 6 12Q-1 20 9 23Q19 23 15 14Q20 10 14 7L20 2L17 0L11 7ZM7 19L13 10L14 11L8 20Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M8 6Q2 7 6 12Q-1 20 9 23Q19 23 15 14Q20 10 14 7L20 2L17 0L11 7ZM7 19L13 10L14 11L8 20ZM4 17L6 15L7 16L5 18ZM11 20L13 17L14 18L12 21Z'/></svg>"
+    },
+    {
+      "id": "brass",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8H14Q19 8 23 3V19Q19 14 14 14H5Q2 14 4 18H14V15H17V18Q17 21 14 21H4Q-1 21 1 14L3 11H1ZM8 4h2v4h-2Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8H14Q19 8 23 3V19Q19 14 14 14H5Q2 14 4 18H14V15H17V18Q17 21 14 21H4Q-1 21 1 14L3 11H1ZM6 4h2v4h-2ZM10 4h2v4h-2Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 8H14Q19 8 23 3V19Q19 14 14 14H5Q2 14 4 18H14V15H17V18Q17 21 14 21H4Q-1 21 1 14L3 11H1ZM5 4h2v4h-2ZM9 4h2v4h-2ZM13 4h2v4h-2Z'/></svg>"
+    },
+    {
+      "id": "organ",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 2h4v18h-4ZM7 7h4v13h-4ZM12 12h4v8h-4ZM17 6h4v14h-4ZM2 21h20v2h-20Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 2h3v18h-3ZM6 6h3v14h-3ZM10 12h3v8h-3ZM14 8h3v12h-3ZM18 4h3v16h-3ZM2 21h20v2h-20Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 1h2v19h-2ZM5 4h2v16h-2ZM8 7h2v13h-2ZM11 11h2v9h-2ZM14 8h2v12h-2ZM17 5h2v15h-2ZM20 2h2v18h-2ZM2 21h20v2h-20Z'/></svg>"
+    },
+    {
+      "id": "bell",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 19Q6 15 6 10Q6 4 11 4V1H13V4Q18 4 18 10Q18 15 22 19ZM9 20H15Q12 26 9 20Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 19Q6 15 6 10Q6 4 11 4V1H13V4Q18 4 18 10Q18 15 22 19ZM9 20H15Q12 26 9 20ZM8 13V8H10V13Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 19Q6 15 6 10Q6 4 11 4V1H13V4Q18 4 18 10Q18 15 22 19ZM9 20H15Q12 26 9 20ZM8 14Q8 7 11 6V8Q10 9 10 14ZM6 16H18V17H6Z'/></svg>"
+    },
+    {
+      "id": "wind",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 15L17 0L22 5L7 20L7 23H1V17ZM8 12h2v2h-2ZM14 6h2v2h-2Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 15L17 0L22 5L7 20L7 23H1V17ZM7 13h2v2h-2ZM11 9h2v2h-2ZM15 5h2v2h-2Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 15L17 0L22 5L7 20L7 23H1V17ZM6 14h2v2h-2ZM9 11h2v2h-2ZM12 8h2v2h-2ZM15 5h2v2h-2ZM18 2h2v2h-2Z'/></svg>"
+    },
+    {
+      "id": "stars",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M9 2L12 10L20 13L12 16L9 24L6 16L0 13L6 10ZM16 2H21V7H16Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M9 2L12 10L20 13L12 16L9 24L6 16L0 13L6 10ZM19 0L20 4L24 5L20 6L19 10L18 6L14 5L18 4Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M9 2L12 10L20 13L12 16L9 24L6 16L0 13L6 10ZM19 0L20 4L24 5L20 6L19 10L18 6L14 5L18 4ZM19 17L20 19L23 20L20 21L19 24L18 21L15 20L18 19Z'/></svg>"
+    },
+    {
+      "id": "filter",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 6H10Q14 6 16 13T23 18V22Q17 22 14 14T9 9H1Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 6H10Q14 6 16 13T23 18V21Q17 21 14 14T9 9H1Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 6H10Q14 6 16 13T23 18V20Q17 20 14 14T9 9H1Z'/></svg>"
+    },
+    {
+      "id": "contour",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 20L6 2L12 10H18L23 20H19L17 13H11L7 8L4 20Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 20L6 2L12 10H18L23 20H20L17 13H11L7 8L4 20Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M1 20L6 2L12 10H18L23 20H21L17 13H11L7 8L4 20Z'/></svg>"
+    },
+    {
+      "id": "faders",
+      "small": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M3 2h2v20h-2ZM11 2h2v20h-2ZM19 2h2v20h-2ZM1 5h2v5h-2ZM9 13h2v5h-2ZM17 9h2v5h-2ZM5 5h2v5h-2ZM13 13h2v5h-2ZM21 9h2v5h-2Z'/></svg>",
+      "medium": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M3 2h2v20h-2ZM11 2h2v20h-2ZM19 2h2v20h-2ZM1 5h2v4h-2ZM9 13h2v4h-2ZM17 9h2v4h-2ZM5 5h2v4h-2ZM13 13h2v4h-2ZM21 9h2v4h-2Z'/></svg>",
+      "large": "<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M3 2h2v20h-2ZM11 2h2v20h-2ZM19 2h2v20h-2ZM1 5h2v3h-2ZM9 13h2v3h-2ZM17 9h2v3h-2ZM5 5h2v3h-2ZM13 13h2v3h-2ZM21 9h2v3h-2Z'/></svg>"
+    }
+  ]
+}

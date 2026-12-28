@@ -1,7 +1,15 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.29.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.30.0 reads states v1 through v18 and writes v18.
+
+## Hardware controls
+
+The [controller map and SMALL guide](docs/controller_layout.md) lists the
+three control rows, three switch banks and two step pairs. SMALL opens on
+the VCF. Buttons 2 and 3 move between the twelve sections. Press MENU for
+programs, presets, TUNE and the full controls. The package uses RackForge
+parameter schema 3.
 
 ## Play
 
@@ -366,7 +374,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.29.0.rfplugin
+rackforge-store pack package RF-8-0.30.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

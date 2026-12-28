@@ -1,5 +1,6 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
+  "display_decimals": 2,
   "pages": [
     {
       "id": "osc",
@@ -60,11 +61,26 @@
       "page": "osc",
       "order": 0,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 1,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Triangle"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Pulse"
+          },
+          {
+            "value": 3,
+            "name": "Square"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -72,7 +88,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 1,
@@ -81,11 +97,26 @@
       "page": "osc",
       "order": 1,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 2,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Sine"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Pulse"
+          },
+          {
+            "value": 3,
+            "name": "Noise"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -93,7 +124,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 2,
@@ -102,11 +133,12 @@
       "page": "osc",
       "order": 2,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -1,
         "maximum": 2,
         "default": 0,
-        "step": 1
+        "step": 1,
+        "unit": "oct"
       },
       "flags": {
         "automatable": true,
@@ -123,11 +155,12 @@
       "page": "osc",
       "order": 3,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -24,
         "maximum": 24,
         "default": 0,
-        "step": 1
+        "step": 1,
+        "unit": "st"
       },
       "flags": {
         "automatable": true,
@@ -144,11 +177,12 @@
       "page": "osc",
       "order": 4,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -50,
         "maximum": 50,
         "default": 7,
-        "step": 1
+        "step": 1,
+        "unit": "ct"
       },
       "flags": {
         "automatable": true,
@@ -207,11 +241,8 @@
       "page": "osc",
       "order": 7,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -219,7 +250,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 8,
@@ -232,7 +263,8 @@
         "minimum": 0.05,
         "maximum": 40,
         "default": 4.2,
-        "step": 0.05
+        "step": 0.05,
+        "unit": "Hz"
       },
       "flags": {
         "automatable": true,
@@ -295,7 +327,8 @@
         "minimum": 0,
         "maximum": 12,
         "default": 0.035,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "st"
       },
       "flags": {
         "automatable": true,
@@ -375,11 +408,18 @@
       "page": "filter",
       "order": 15,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 1,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "12 dB"
+          },
+          {
+            "value": 1,
+            "name": "24 dB"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -387,7 +427,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 16,
@@ -648,11 +688,8 @@
       "page": "arpeggiator",
       "order": 28,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -660,7 +697,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 29,
@@ -669,11 +706,22 @@
       "page": "arpeggiator",
       "order": 29,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "DIN"
+          },
+          {
+            "value": 1,
+            "name": "CC119"
+          },
+          {
+            "value": 2,
+            "name": "Local"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -681,7 +729,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 30,
@@ -690,11 +738,12 @@
       "page": "arpeggiator",
       "order": 30,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": 40,
         "maximum": 240,
         "default": 112,
-        "step": 1
+        "step": 1,
+        "unit": "BPM"
       },
       "flags": {
         "automatable": true,
@@ -711,7 +760,7 @@
       "page": "arpeggiator",
       "order": 31,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": 1,
         "maximum": 4,
         "default": 1,
@@ -732,11 +781,26 @@
       "page": "arpeggiator",
       "order": 32,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Up"
+          },
+          {
+            "value": 1,
+            "name": "Down"
+          },
+          {
+            "value": 2,
+            "name": "Up+Down"
+          },
+          {
+            "value": 3,
+            "name": "Random"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -744,7 +808,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 33,
@@ -753,11 +817,22 @@
       "page": "arpeggiator",
       "order": 33,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "1/8"
+          },
+          {
+            "value": 1,
+            "name": "1/8 T"
+          },
+          {
+            "value": 2,
+            "name": "1/16"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -765,7 +840,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 34,
@@ -774,11 +849,26 @@
       "page": "motion",
       "order": 34,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Sine"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Square"
+          },
+          {
+            "value": 3,
+            "name": "Random"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -786,7 +876,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 35,
@@ -795,11 +885,18 @@
       "page": "filter",
       "order": 35,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "ENV 1"
+          },
+          {
+            "value": 1,
+            "name": "ENV 2"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -807,7 +904,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 36,
@@ -816,11 +913,18 @@
       "page": "osc",
       "order": 36,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Normal"
+          },
+          {
+            "value": 1,
+            "name": "Low"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -828,7 +932,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 37,
@@ -841,7 +945,8 @@
         "minimum": 0.25,
         "maximum": 20,
         "default": 7.87,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "Hz"
       },
       "flags": {
         "automatable": true,
@@ -862,7 +967,8 @@
         "minimum": 428,
         "maximum": 452,
         "default": 440,
-        "step": 0.1
+        "step": 0.1,
+        "unit": "Hz"
       },
       "flags": {
         "automatable": true,
@@ -900,11 +1006,22 @@
       "page": "motion",
       "order": 40,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Both"
+          },
+          {
+            "value": 1,
+            "name": "VCO 1"
+          },
+          {
+            "value": 2,
+            "name": "VCO 2"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -912,7 +1029,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 41,
@@ -921,11 +1038,22 @@
       "page": "motion",
       "order": 41,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "LFO"
+          },
+          {
+            "value": 1,
+            "name": "Manual"
+          },
+          {
+            "value": 2,
+            "name": "ENV 1"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -933,7 +1061,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 42,
@@ -946,7 +1074,8 @@
         "minimum": 0,
         "maximum": 15,
         "default": 0,
-        "step": 0.1
+        "step": 0.1,
+        "unit": "C"
       },
       "flags": {
         "automatable": true,
@@ -967,7 +1096,8 @@
         "minimum": 0,
         "maximum": 10,
         "default": 0,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "ct"
       },
       "flags": {
         "automatable": true,
@@ -988,7 +1118,8 @@
         "minimum": 0,
         "maximum": 2,
         "default": 0,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "us"
       },
       "flags": {
         "automatable": true,
@@ -1005,11 +1136,18 @@
       "page": "filter",
       "order": 45,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Late"
+          },
+          {
+            "value": 1,
+            "name": "Early"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1017,7 +1155,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 46,
@@ -1068,11 +1206,26 @@
       "page": "env2",
       "order": 48,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "1"
+          },
+          {
+            "value": 2,
+            "name": "2"
+          },
+          {
+            "value": 3,
+            "name": "3"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1080,7 +1233,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 49,
@@ -1089,11 +1242,18 @@
       "page": "env1",
       "order": 49,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Normal"
+          },
+          {
+            "value": 1,
+            "name": "Invert"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1101,7 +1261,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 50,
@@ -1110,11 +1270,8 @@
       "page": "env1",
       "order": 50,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1122,7 +1279,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 51,
@@ -1131,11 +1288,8 @@
       "page": "env2",
       "order": 51,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1143,7 +1297,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 52,
@@ -1156,7 +1310,8 @@
         "minimum": 0,
         "maximum": 4,
         "default": 0,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "s"
       },
       "flags": {
         "automatable": true,
@@ -1173,11 +1328,8 @@
       "page": "performance",
       "order": 53,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1185,7 +1337,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 54,
@@ -1198,7 +1350,8 @@
         "minimum": 0,
         "maximum": 1.1,
         "default": 0,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "s"
       },
       "flags": {
         "automatable": true,
@@ -1257,11 +1410,18 @@
       "page": "performance",
       "order": 57,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Circuit"
+          },
+          {
+            "value": 1,
+            "name": "Reid JP8"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1269,7 +1429,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 58,
@@ -1278,11 +1438,18 @@
       "page": "osc",
       "order": 58,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Late"
+          },
+          {
+            "value": 1,
+            "name": "Early"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1290,7 +1457,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 59,
@@ -1299,11 +1466,22 @@
       "page": "osc",
       "order": 59,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Follow"
+          },
+          {
+            "value": 1,
+            "name": "Late"
+          },
+          {
+            "value": 2,
+            "name": "Early"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1311,7 +1489,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 60,
@@ -1320,11 +1498,22 @@
       "page": "osc",
       "order": 60,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Late"
+          },
+          {
+            "value": 1,
+            "name": "Early"
+          },
+          {
+            "value": 2,
+            "name": "Noise"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1332,7 +1521,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 61,
@@ -1341,11 +1530,26 @@
       "page": "output",
       "order": 61,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Mix"
+          },
+          {
+            "value": 1,
+            "name": "Line"
+          },
+          {
+            "value": 2,
+            "name": "XLR"
+          },
+          {
+            "value": 3,
+            "name": "Phones"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1353,7 +1557,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 62,
@@ -1362,11 +1566,18 @@
       "page": "output",
       "order": 62,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "0 dB"
+          },
+          {
+            "value": 1,
+            "name": "-20 dB"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1374,7 +1585,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 63,
@@ -1383,11 +1594,22 @@
       "page": "output",
       "order": 63,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 1,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Low"
+          },
+          {
+            "value": 1,
+            "name": "Mid"
+          },
+          {
+            "value": 2,
+            "name": "High"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1395,7 +1617,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 64,
@@ -1404,11 +1626,12 @@
       "page": "output",
       "order": 64,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "default": 10,
-        "step": 1
+        "step": 1,
+        "unit": "kOhm"
       },
       "flags": {
         "automatable": true,
@@ -1425,11 +1648,12 @@
       "page": "output",
       "order": 65,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": 600,
         "maximum": 100000,
         "default": 600,
-        "step": 1
+        "step": 1,
+        "unit": "Ohm"
       },
       "flags": {
         "automatable": true,
@@ -1446,11 +1670,12 @@
       "page": "output",
       "order": 66,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": 8,
         "maximum": 600,
         "default": 8,
-        "step": 1
+        "step": 1,
+        "unit": "Ohm"
       },
       "flags": {
         "automatable": true,
@@ -1467,11 +1692,18 @@
       "page": "output",
       "order": 67,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "Lynx ref"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1479,7 +1711,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 68,
@@ -1488,11 +1720,22 @@
       "page": "osc",
       "order": 68,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Direct"
+          },
+          {
+            "value": 1,
+            "name": "14 bit"
+          },
+          {
+            "value": 2,
+            "name": "12 bit"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1500,7 +1743,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 69,
@@ -1534,7 +1777,8 @@
         "minimum": 0,
         "maximum": 12,
         "default": 2,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "st"
       },
       "flags": {
         "automatable": true,
@@ -1572,11 +1816,8 @@
       "page": "performance",
       "order": 72,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 1,
-        "step": 1
+        "type": "boolean",
+        "default": true
       },
       "flags": {
         "automatable": true,
@@ -1584,7 +1825,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 73,
@@ -1593,11 +1834,8 @@
       "page": "performance",
       "order": 73,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 1,
-        "step": 1
+        "type": "boolean",
+        "default": true
       },
       "flags": {
         "automatable": true,
@@ -1605,7 +1843,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 74,
@@ -1614,11 +1852,8 @@
       "page": "performance",
       "order": 74,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 1,
-        "step": 1
+        "type": "boolean",
+        "default": true
       },
       "flags": {
         "automatable": true,
@@ -1626,7 +1861,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 75,
@@ -1635,11 +1870,8 @@
       "page": "performance",
       "order": 75,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 1,
-        "step": 1
+        "type": "boolean",
+        "default": true
       },
       "flags": {
         "automatable": true,
@@ -1647,7 +1879,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 76,
@@ -1656,11 +1888,8 @@
       "page": "performance",
       "order": 76,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 1,
-        "step": 1
+        "type": "boolean",
+        "default": true
       },
       "flags": {
         "automatable": true,
@@ -1668,7 +1897,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 77,
@@ -1677,11 +1906,8 @@
       "page": "performance",
       "order": 77,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1689,7 +1915,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 78,
@@ -1698,11 +1924,22 @@
       "page": "keyboard",
       "order": 78,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Whole"
+          },
+          {
+            "value": 1,
+            "name": "Dual"
+          },
+          {
+            "value": 2,
+            "name": "Split"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1710,7 +1947,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 79,
@@ -1723,7 +1960,8 @@
         "minimum": 36,
         "maximum": 96,
         "default": 60,
-        "step": 1
+        "step": 1,
+        "unit": "note"
       },
       "flags": {
         "automatable": true,
@@ -1761,11 +1999,22 @@
       "page": "keyboard",
       "order": 81,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "On"
+          },
+          {
+            "value": 2,
+            "name": "Upper"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1773,7 +2022,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 82,
@@ -1803,7 +2052,7 @@
       "page": "keyboard",
       "order": 83,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -1,
         "maximum": 63,
         "default": -1,
@@ -1824,7 +2073,7 @@
       "page": "keyboard",
       "order": 84,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -1,
         "maximum": 63,
         "default": -1,
@@ -1845,11 +2094,8 @@
       "page": "keyboard",
       "order": 85,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1857,7 +2103,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 86,
@@ -1866,11 +2112,8 @@
       "page": "keyboard",
       "order": 86,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -1878,7 +2121,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 87,
@@ -1887,11 +2130,26 @@
       "page": "lower",
       "order": 87,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 1,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Triangle"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Pulse"
+          },
+          {
+            "value": 3,
+            "name": "Square"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1899,7 +2157,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 88,
@@ -1908,11 +2166,26 @@
       "page": "lower",
       "order": 88,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 2,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Sine"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Pulse"
+          },
+          {
+            "value": 3,
+            "name": "Noise"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -1920,7 +2193,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 89,
@@ -1929,11 +2202,12 @@
       "page": "lower",
       "order": 89,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -1,
         "maximum": 2,
         "default": 0,
-        "step": 1
+        "step": 1,
+        "unit": "oct"
       },
       "flags": {
         "automatable": true,
@@ -1950,11 +2224,12 @@
       "page": "lower",
       "order": 90,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -24,
         "maximum": 24,
         "default": 0,
-        "step": 1
+        "step": 1,
+        "unit": "st"
       },
       "flags": {
         "automatable": true,
@@ -1971,11 +2246,12 @@
       "page": "lower",
       "order": 91,
       "kind": {
-        "type": "float",
+        "type": "integer",
         "minimum": -50,
         "maximum": 50,
         "default": 7,
-        "step": 1
+        "step": 1,
+        "unit": "ct"
       },
       "flags": {
         "automatable": true,
@@ -2034,11 +2310,8 @@
       "page": "lower",
       "order": 94,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -2046,7 +2319,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 95,
@@ -2059,7 +2332,8 @@
         "minimum": 0.05,
         "maximum": 40,
         "default": 4.2,
-        "step": 0.05
+        "step": 0.05,
+        "unit": "Hz"
       },
       "flags": {
         "automatable": true,
@@ -2122,7 +2396,8 @@
         "minimum": 0,
         "maximum": 12,
         "default": 0.035,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "st"
       },
       "flags": {
         "automatable": true,
@@ -2202,11 +2477,18 @@
       "page": "lower",
       "order": 102,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 1,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "12 dB"
+          },
+          {
+            "value": 1,
+            "name": "24 dB"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2214,7 +2496,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 103,
@@ -2454,11 +2736,26 @@
       "page": "lower",
       "order": 114,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Sine"
+          },
+          {
+            "value": 1,
+            "name": "Saw"
+          },
+          {
+            "value": 2,
+            "name": "Square"
+          },
+          {
+            "value": 3,
+            "name": "Random"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2466,7 +2763,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 115,
@@ -2475,11 +2772,18 @@
       "page": "lower",
       "order": 115,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "ENV 1"
+          },
+          {
+            "value": 1,
+            "name": "ENV 2"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2487,7 +2791,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 116,
@@ -2496,11 +2800,18 @@
       "page": "lower",
       "order": 116,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Normal"
+          },
+          {
+            "value": 1,
+            "name": "Low"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2508,7 +2819,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 117,
@@ -2538,11 +2849,22 @@
       "page": "lower",
       "order": 118,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Both"
+          },
+          {
+            "value": 1,
+            "name": "VCO 1"
+          },
+          {
+            "value": 2,
+            "name": "VCO 2"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2550,7 +2872,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 119,
@@ -2559,11 +2881,22 @@
       "page": "lower",
       "order": 119,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 2,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "LFO"
+          },
+          {
+            "value": 1,
+            "name": "Manual"
+          },
+          {
+            "value": 2,
+            "name": "ENV 1"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2571,7 +2904,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 120,
@@ -2601,11 +2934,26 @@
       "page": "lower",
       "order": 121,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "1"
+          },
+          {
+            "value": 2,
+            "name": "2"
+          },
+          {
+            "value": 3,
+            "name": "3"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2613,7 +2961,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 122,
@@ -2622,11 +2970,18 @@
       "page": "lower",
       "order": 122,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
+        "type": "enum",
         "default": 0,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Normal"
+          },
+          {
+            "value": 1,
+            "name": "Invert"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2634,7 +2989,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 123,
@@ -2643,11 +2998,8 @@
       "page": "lower",
       "order": 123,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -2655,7 +3007,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 124,
@@ -2664,11 +3016,8 @@
       "page": "lower",
       "order": 124,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "boolean",
+        "default": false
       },
       "flags": {
         "automatable": true,
@@ -2676,7 +3025,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "toggle"
     },
     {
       "index": 125,
@@ -2689,7 +3038,8 @@
         "minimum": 0,
         "maximum": 4,
         "default": 0,
-        "step": 0.01
+        "step": 0.01,
+        "unit": "s"
       },
       "flags": {
         "automatable": true,
@@ -2706,11 +3056,26 @@
       "page": "keyboard",
       "order": 126,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 3,
+        "type": "enum",
         "default": 2,
-        "step": 1
+        "choices": [
+          {
+            "value": 0,
+            "name": "Solo"
+          },
+          {
+            "value": 1,
+            "name": "Unison"
+          },
+          {
+            "value": 2,
+            "name": "Poly 1"
+          },
+          {
+            "value": 3,
+            "name": "Poly 2"
+          }
+        ]
       },
       "flags": {
         "automatable": true,
@@ -2718,7 +3083,7 @@
         "read_only": false,
         "advanced": false
       },
-      "suggested_control": "knob"
+      "suggested_control": "list"
     },
     {
       "index": 127,
@@ -2727,11 +3092,7 @@
       "page": "keyboard",
       "order": 127,
       "kind": {
-        "type": "float",
-        "minimum": 0,
-        "maximum": 1,
-        "default": 0,
-        "step": 1
+        "type": "trigger"
       },
       "flags": {
         "automatable": false,
@@ -2748,11 +3109,9 @@
       "page": "keyboard",
       "order": 128,
       "kind": {
-        "type": "float",
+        "type": "meter",
         "minimum": 0,
-        "maximum": 64,
-        "default": 0,
-        "step": 1
+        "maximum": 64
       },
       "flags": {
         "automatable": false,
@@ -2761,6 +3120,68 @@
         "advanced": false
       },
       "suggested_control": "meter"
+    }
+  ],
+  "semantic_controls": [
+    {
+      "role": "synth.oscillator.pulse_width",
+      "parameter_index": 9
+    },
+    {
+      "role": "synth.filter.cutoff",
+      "parameter_index": 13
+    },
+    {
+      "role": "synth.filter.resonance",
+      "parameter_index": 14
+    },
+    {
+      "role": "synth.filter.envelope.amount",
+      "parameter_index": 16
+    },
+    {
+      "role": "synth.filter.lfo.amount",
+      "parameter_index": 18
+    },
+    {
+      "role": "synth.filter.key_tracking",
+      "parameter_index": 17
+    },
+    {
+      "role": "synth.envelope.amp.attack",
+      "parameter_index": 24
+    },
+    {
+      "role": "synth.envelope.amp.decay",
+      "parameter_index": 25
+    },
+    {
+      "role": "synth.envelope.amp.sustain",
+      "parameter_index": 26
+    },
+    {
+      "role": "synth.envelope.amp.release",
+      "parameter_index": 27
+    },
+    {
+      "role": "synth.lfo.rate",
+      "parameter_index": 8
+    },
+    {
+      "role": "synth.lfo.depth",
+      "parameter_index": 11
+    },
+    {
+      "role": "synth.lfo.delay",
+      "parameter_index": 52
+    },
+    {
+      "role": "synth.amplifier.level",
+      "parameter_index": 47
+    },
+    {
+      "role": "plugin.output.level",
+      "parameter_index": 19
     }
   ]
 }

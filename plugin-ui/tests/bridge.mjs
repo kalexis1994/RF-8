@@ -101,7 +101,7 @@ test("Computune follows both startup passes, manual scans, a stopped voice and p
     const toggle = (flag, active) => active ? flags.add(flag) : flags.delete(flag);
     return { flags, toggleAttribute: toggle, classList: { toggle } };
   }
-  const button = { ...lamp(), parentElement: lamp() };
+  const button = { ...lamp(), dataset: {}, parentElement: lamp() };
   const module = {};
   const keys = { children: Array.from({ length: 8 }, (_, i) => ({ ...lamp(), value: i + 1 })) };
   const heading = { textContent: "PATCH NUMBER" };
