@@ -10,6 +10,10 @@ and the subsequent filter are separate approximations.
 
 ## Pitch voltage and charge
 
+This section describes the neutral profile. See the [thermal and reset
+extension](thermal_and_reset.md) for the optional temperature-dependent
+converter, per-core offsets and finite flyback.
+
 - The [tuning addendum, p. 39](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=39)
   gives the two-point pitch law. The nominal slope is one volt per octave.
   The nominal intercept is 8 V at internal key 84. At 8′, MIDI 36 maps to key 12
@@ -28,7 +32,7 @@ and the subsequent filter are separate approximations.
   integrate into C6A and C23A, each 1000 pF. The IC4A/IC12A threshold
   dividers R19A/R20A and R71A/R72A give 10 V from 13 V with 3 kΩ and
   10 kΩ. One reset removes 10 nC. A 442 Hz nominal oscillator therefore
-  draws 4.42 µA. TR2A and TR8A discharge instantaneously in the model.
+  draws 4.42 µA. TR2A and TR8A discharge instantaneously with zero flyback.
 
 ```text
 frequency = reference_hz × 2^(filtered_volts − 4.75)

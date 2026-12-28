@@ -229,7 +229,10 @@ fn calibration_follows_physical_voices_across_host_resets_and_reassignment() {
     let profiles = std::array::from_fn(|voice| {
         std::array::from_fn(|oscillator| {
             let index = (voice * 2 + oscillator) as f64;
-            OscillatorCalibration::from_errors_cents(20. - index, index - 30.).unwrap()
+            OscillatorCalibration::from_errors_cents(20. - index, index - 30.)
+                .unwrap()
+                .with_post_tune_response(index - 7.5, 0.65 + index * 0.02)
+                .unwrap()
         })
     });
     processor.set_oscillator_calibration(profiles);
@@ -253,10 +256,58 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
     let mut processor = Rf8Processor::default();
     processor.set_parameter(LOW_BASE_HZ as u32, 2.);
     processor.set_parameter(VIBRATO_DEPTH as u32, 1.);
-    let mut bytes = [0; 172];
-    assert_eq!(processor.save_state(&mut bytes), Some(172));
+    let mut bytes = b"RF8\x02".to_vec();
+    for value in &processor.parameters[..42] {
+        bytes.extend(value.to_le_bytes());
+    }
     assert!(processor.load_preset("ember"));
     assert!(processor.load_state(&bytes));
     assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
     assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
+    assert_eq!(&processor.parameters[42..], &[0.; 3]);
+    bytes[3] = 3;
+    assert!(!processor.load_state(&bytes));
+}
+
+#[test]
+fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
+    let mut first = Rf8Processor::default();
+    assert!(first.load_preset("alloy"));
+    for (index, value) in [
+        (THERMAL_RISE_CELSIUS, 10.),
+        (TUNING_SPREAD_CENTS, 3.),
+        (FLYBACK_MICROSECONDS, 0.77),
+    ] {
+        assert!(first.set_parameter(index as u32, value));
+    }
+    let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
+    assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
+    assert_eq!(&bytes[..4], b"RF8\x03");
+    let mut second = Rf8Processor::default();
+    assert!(second.load_state(&bytes));
+    assert_eq!(second.parameters, first.parameters);
+
+    let notes: Vec<_> = (67..75).map(|key| midi_event(0, [0x90, key, 96])).collect();
+    let mut expected = [0.; 4096];
+    let mut actual = [0.; 4096];
+    let automate = |frame| ParameterEvent {
+        frame,
+        index: FLYBACK_MICROSECONDS as u32,
+        value: 1.15,
+    };
+    first.process(&[], &mut expected, &notes, &[automate(127)], 4096, 0, 1);
+    second.process(&[], &mut actual[..127], &notes, &[], 127, 0, 1);
+    second.process(
+        &[],
+        &mut actual[127..],
+        &[],
+        &[automate(0)],
+        4096 - 127,
+        0,
+        1,
+    );
+    assert_eq!(expected, actual);
+    let mut neutral = Rf8Processor::default();
+    assert!(neutral.load_preset("alloy"));
+    assert_ne!(actual.as_slice(), render(&mut neutral, &notes));
 }

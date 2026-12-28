@@ -51,11 +51,12 @@ impl SineStage {
             let interval = Sweep {
                 start,
                 cycles: slave.cycles * fraction,
+                ..slave
             };
             let feedback = Feedback::new(path.substep_seconds * fraction, 100e3);
             fraction * self.output(interval.mean(Tap::SineJunction), feedback)
         };
-        section(slave.start, edge) + section(0., 1. - edge)
+        section(slave.start, edge) + section(slave.reset_phase(slave.cycles * edge), 1. - edge)
     }
 
     pub fn output(&mut self, junction: f64, coefficients: Feedback) -> f64 {

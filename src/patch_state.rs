@@ -1,7 +1,7 @@
 use crate::parameters::*;
 pub fn encode(parameters: &Parameters, output: &mut [u8]) -> Option<usize> {
     let buffer = output.get_mut(..4 + PARAMETER_COUNT * 4)?;
-    buffer[..4].copy_from_slice(b"RF8\x02");
+    buffer[..4].copy_from_slice(b"RF8\x03");
     for (destination, value) in buffer[4..]
         .as_chunks_mut::<4>()
         .0
@@ -16,7 +16,8 @@ pub fn decode(data: &[u8]) -> Option<Parameters> {
     const LEGACY_COUNT: usize = 36;
     let count = match data.get(..4)? {
         b"RF8\x01" => LEGACY_COUNT,
-        b"RF8\x02" => PARAMETER_COUNT,
+        b"RF8\x02" => 42,
+        b"RF8\x03" => PARAMETER_COUNT,
         _ => return None,
     };
     if data.len() != 4 + count * 4 {

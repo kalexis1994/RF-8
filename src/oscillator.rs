@@ -3,8 +3,10 @@ mod calibration;
 pub use calibration::OscillatorCalibration;
 mod coupled_step;
 mod decimator;
+mod flyback;
 mod integrator;
 mod pitch;
+pub(crate) mod thermal;
 mod waveform_conversion;
 mod tables {
     include!(concat!(env!("OUT_DIR"), "/oscillator_tables.rs"));
@@ -21,6 +23,7 @@ use pitch::{MINIMUM_DUTY, PitchMemory, SUBSTEPS, charging_current, frequency_hz}
 #[derive(Default, Clone, Copy)]
 pub struct OscillatorPair {
     pub calibration: [OscillatorCalibration; 2],
+    pub(crate) drift: [thermal::PitchDrift; 2],
     master: Integrator,
     slave: Integrator,
     pitch: [PitchMemory; 2],
@@ -130,5 +133,7 @@ impl OscillatorPair {
 mod controller_checks;
 #[cfg(test)]
 mod coupled_reference;
+#[cfg(test)]
+mod flyback_tests;
 #[cfg(test)]
 mod numerical_reference;

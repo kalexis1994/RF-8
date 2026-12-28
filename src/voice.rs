@@ -7,6 +7,7 @@ use crate::{
 // Recomputed on edits, outside the per-voice loop. Time knobs use exponential
 // interpolation. Decay and release reach 1% of the initial error at time T.
 pub struct VoiceCoefficients {
+    pub(crate) thermal: crate::oscillator::thermal::ThermalCoefficients,
     pub noise: crate::controller_noise::NoiseCoefficients,
     envelopes: [[f32; 4]; 2],
     highpass_gain: f32,
@@ -25,6 +26,10 @@ impl VoiceCoefficients {
             ]
         };
         Self {
+            thermal: crate::oscillator::thermal::ThermalCoefficients::new(
+                parameters,
+                1. / f64::from(sample_rate_hz),
+            ),
             noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz),
             envelopes: [
                 rates([

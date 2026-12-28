@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.4.0 reads state v1 and v2 and writes v2.
+a new Rust implementation. Version 0.5.0 reads states v1 through v3 and writes v3.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 42 controls across six sections.
+internal arpeggiator. The panel exposes 45 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -26,6 +26,13 @@ base defaults to an estimated 7.87 Hz at 8′ and A440. Vibrato now reaches
 ±12 semitones. Existing programs retain their parameter
 values and can sound different with the revised oscillator model.
 
+To audition the optional oscillator model, try **Warm-up** at 10 °C,
+**Spread** at 3 cents and **Flyback** at 0.77 µs in the VCO section. These
+are experimental settings. Hold a chord or repeat one note across voices
+to hear the offsets. Warm-up progresses during audio processing, including
+silence. All three controls default to zero for existing and factory programs.
+
+[Thermal model, tuning spread and flyback](docs/vco/thermal_and_reset.md) ·
 [Voice board derivation](docs/vco/circuit_model.md) ·
 [Controller and tuning](docs/vco/controller_model.md) ·
 [Measurements and limits](docs/vco/refinement_results.md) ·
@@ -47,7 +54,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.4.0.rfplugin
+rackforge-store pack package RF-8-0.5.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

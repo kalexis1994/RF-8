@@ -48,6 +48,7 @@ pub struct PitchPath {
     pub cross_gain: f64,
     pub reference_hz: f64,
     pub fine_volts: f64,
+    pub flyback_seconds: f64,
 }
 
 impl PitchPath {
@@ -62,6 +63,7 @@ impl PitchPath {
             // Section 10 sets a three-octave rise at half travel and 10 V.
             cross_gain: 3. / (0.5 * RESET_VOLTS) * parameters[CROSS_MODULATION] as f64,
             reference_hz: parameters[MASTER_TUNE_HZ] as f64,
+            flyback_seconds: f64::from(parameters[FLYBACK_MICROSECONDS]) * 1e-6,
             fine_volts: parameters[OSCILLATOR_TWO_CENTS] as f64 / 1200.,
         }
     }

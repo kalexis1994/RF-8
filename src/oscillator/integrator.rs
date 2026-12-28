@@ -1,5 +1,6 @@
 //! Module board A1/A2, service drawing 12. The two feedback capacitors
-//! C6A and C23A store charge. TR2A and TR8A are ideal switches here.
+//! C6A and C23A store charge. TR2A and TR8A control flyback.
+use super::flyback::Flyback;
 use super::tables::{FOLD_PHASE, SHAPER};
 
 pub const CAPACITANCE_FARADS: f64 = 1_000e-12;
@@ -43,32 +44,59 @@ impl Tap {
             }
         }
     }
-    fn area(self, start: f64, cycles: f64) -> f64 {
-        let end = start + cycles;
-        end.floor() * self.integral(1.) + self.integral(end.fract()) - self.integral(start)
-    }
 }
 
 #[derive(Default, Clone, Copy)]
 pub struct Integrator {
     charge_coulombs: f64,
+    returning: bool,
 }
 
 #[derive(Clone, Copy)]
 pub struct Sweep {
     pub start: f64,
     pub cycles: f64,
+    pub(super) flyback: Flyback,
 }
 
 impl Integrator {
+    #[cfg(test)]
     pub fn advance(&mut self, current_amperes: f64, seconds: f64) -> Sweep {
-        let start = self.charge_coulombs / RESET_COULOMBS;
-        let cycles = current_amperes * seconds / RESET_COULOMBS;
-        self.charge_coulombs = (start + cycles).fract() * RESET_COULOMBS;
-        Sweep { start, cycles }
+        self.advance_with_flyback(current_amperes, seconds, 0.)
     }
-    /// Partition the slave's integral at every master reset. Identical
-    /// complete master periods are evaluated once, bounding work at high FM.
+
+    pub fn advance_with_flyback(
+        &mut self,
+        current_amperes: f64,
+        seconds: f64,
+        flyback_seconds: f64,
+    ) -> Sweep {
+        let (flyback, cycles) = if flyback_seconds == 0. {
+            (
+                Flyback::default(),
+                current_amperes * seconds / RESET_COULOMBS,
+            )
+        } else {
+            let (flyback, frequency) =
+                Flyback::period(current_amperes / RESET_COULOMBS, flyback_seconds);
+            (flyback, frequency * seconds)
+        };
+        // Remap voltage and direction when pitch or flyback changes mid-cycle.
+        let start = flyback.phase(self.charge_coulombs / RESET_COULOMBS, self.returning);
+        self.store(flyback, start + cycles);
+        Sweep {
+            start,
+            cycles,
+            flyback,
+        }
+    }
+
+    fn store(&mut self, flyback: Flyback, phase: f64) {
+        let (charge, returning) = flyback.charge(phase.fract());
+        self.charge_coulombs = charge * RESET_COULOMBS;
+        self.returning = returning;
+    }
+
     pub fn synchronized_mean(&mut self, slave: Sweep, master: Sweep, tap: Tap) -> f64 {
         let master_end = master.start + master.cycles;
         if master_end < 1. {
@@ -77,17 +105,37 @@ impl Integrator {
         let ratio = slave.cycles / master.cycles;
         let initial_cycles = (1. - master.start) * ratio;
         let tail_cycles = master_end.fract() * ratio;
-        let complete_intervals = master_end.floor() - 1.;
-        self.charge_coulombs = tail_cycles.fract() * RESET_COULOMBS;
-        (tap.area(slave.start, initial_cycles)
-            + complete_intervals * tap.area(0., ratio)
-            + tap.area(0., tail_cycles))
-            / slave.cycles
+        let mut complete = master_end.floor() - 1.;
+        let flyback = slave.flyback;
+        let mut area = flyback.area(tap, slave.start, initial_cycles);
+        let mut start = slave.reset_phase(initial_cycles);
+        if !flyback.is_instant() {
+            // Partial returns depend on the previous voltage. Bound work
+            // for ultrasonic cross modulation, then repeat the last interval.
+            for _ in 0..8 {
+                if complete == 0. {
+                    break;
+                }
+                area += flyback.area(tap, start, ratio);
+                start = flyback.phase(flyback.charge((start + ratio).fract()).0, true);
+                complete -= 1.;
+            }
+        }
+        if complete > 0. {
+            area += complete * flyback.area(tap, start, ratio);
+        }
+        self.store(flyback, start + tail_cycles);
+        (area + flyback.area(tap, start, tail_cycles)) / slave.cycles
     }
 }
 
 impl Sweep {
+    pub fn reset_phase(self, elapsed_cycles: f64) -> f64 {
+        let (charge, _) = self.flyback.charge((self.start + elapsed_cycles).fract());
+        self.flyback.phase(charge, true)
+    }
+
     pub fn mean(self, tap: Tap) -> f64 {
-        tap.area(self.start, self.cycles) / self.cycles
+        self.flyback.area(tap, self.start, self.cycles) / self.cycles
     }
 }

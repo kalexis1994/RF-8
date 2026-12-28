@@ -18,10 +18,23 @@ struct SlaveStep {
     selected_volts: f64,
 }
 
-fn charge(core: &mut Integrator, pitch: &mut PitchMemory, target: f64, path: &PitchPath) -> Sweep {
+fn charge(
+    core: &mut Integrator,
+    pitch: &mut PitchMemory,
+    target: f64,
+    drift: super::thermal::PitchDrift,
+    calibration: &super::OscillatorCalibration,
+    path: &PitchPath,
+) -> Sweep {
     let voltage = pitch.advance(target, path.settling_fraction);
-    let current = charging_current(frequency_hz(voltage, path.reference_hz));
-    core.advance(current, path.substep_seconds)
+    let effective = drift.apply(voltage) + calibration.residual_octaves;
+    let current = charging_current(frequency_hz(effective, path.reference_hz));
+    let flyback_seconds = if path.flyback_seconds > 0. {
+        path.flyback_seconds
+    } else {
+        calibration.flyback_seconds
+    };
+    core.advance_with_flyback(current, path.substep_seconds, flyback_seconds)
 }
 
 impl OscillatorPair {
@@ -38,6 +51,8 @@ impl OscillatorPair {
             &mut self.slave,
             &mut self.pitch[1],
             controls.targets[1],
+            self.drift[1],
+            &self.calibration[1],
             path,
         );
         let tap = controls.second_tap;
@@ -73,7 +88,14 @@ impl OscillatorPair {
             let mut core = initial_master;
             let mut pitch = initial_pitch;
             let target = controls.targets[0] + cross_gain * selected;
-            let sweep = charge(&mut core, &mut pitch, target, path);
+            let sweep = charge(
+                &mut core,
+                &mut pitch,
+                target,
+                self.drift[0],
+                &self.calibration[0],
+                path,
+            );
             MasterStep { core, pitch, sweep }
         };
 

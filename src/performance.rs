@@ -7,6 +7,7 @@ use crate::{
 #[derive(Default)]
 pub struct Performance {
     pub voices: [Voice; 8],
+    thermal: crate::oscillator::thermal::ThermalBank,
     arpeggiator: Arpeggiator,
     random_state: u32,
     noise_sources: [crate::controller_noise::ControllerNoise; 2],
@@ -27,7 +28,10 @@ impl Performance {
             .voices
             .each_ref()
             .map(|voice| voice.oscillators.calibration);
-        *self = Self::default();
+        *self = Self {
+            thermal: self.thermal,
+            ..Self::default()
+        };
         self.set_calibration(calibration);
     }
 
@@ -174,8 +178,10 @@ impl Performance {
                 group,
             );
         }
+        let drift = self.thermal.advance(&coefficients.thermal);
         let mut sum = 0.;
         for (index, voice) in self.voices.iter_mut().enumerate() {
+            voice.oscillators.drift = drift[index];
             let modulation = crate::oscillator::Modulation {
                 lfo: modulator,
                 bend_octaves: self.pitch_bend_semitones / 12.,

@@ -7,6 +7,8 @@ pub struct OscillatorCalibration {
     octaves_per_volt: f64,
     volts_per_octave: f64,
     offset_octaves: f64,
+    pub(super) residual_octaves: f64,
+    pub(super) flyback_seconds: f64,
 }
 
 impl Default for OscillatorCalibration {
@@ -15,6 +17,8 @@ impl Default for OscillatorCalibration {
             octaves_per_volt: 1.,
             volts_per_octave: 1.,
             offset_octaves: 0.,
+            residual_octaves: 0.,
+            flyback_seconds: 0.,
         }
     }
 }
@@ -39,6 +43,7 @@ impl OscillatorCalibration {
             octaves_per_volt: slope,
             volts_per_octave: slope.recip(),
             offset_octaves: offset,
+            ..Self::default()
         };
         if !(result.control_voltage(1.) >= 0.
             && result.control_voltage(9.) <= 10. - PITCH_STEP_VOLTS)
@@ -46,6 +51,24 @@ impl OscillatorCalibration {
             return None;
         }
         Some(result)
+    }
+
+    /// Per-core values after two-point tuning. Use residual errors relative
+    /// to the quantized model at the reference temperature. The panel spread
+    /// adds to this offset. A nonzero panel flyback overrides the bench time.
+    pub fn with_post_tune_response(
+        mut self,
+        residual_cents: f64,
+        flyback_microseconds: f64,
+    ) -> Option<Self> {
+        if !(-100.0..=100.).contains(&residual_cents)
+            || !(0.0..=10.).contains(&flyback_microseconds)
+        {
+            return None;
+        }
+        self.residual_octaves = residual_cents / 1200.;
+        self.flyback_seconds = flyback_microseconds * 1e-6;
+        Some(self)
     }
 
     fn control_voltage(self, ideal: f64) -> f64 {
