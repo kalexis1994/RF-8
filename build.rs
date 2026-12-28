@@ -6,8 +6,12 @@ mod amplifier_bias;
 mod emitter;
 #[path = "build_support/filter_bias.rs"]
 mod filter_bias;
+#[path = "build_support/lfo_tables.rs"]
+mod lfo_tables;
 #[path = "build_support/oscillator_tables.rs"]
 mod oscillator_tables;
+#[path = "build_support/switching_diode.rs"]
+mod switching_diode;
 use serde_json::Value;
 use std::{env, fmt::Write, fs, path::PathBuf};
 
@@ -94,6 +98,13 @@ fn main() {
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("amplifier_bias.rs"),
         amplifier_bias::tables(),
+    )
+    .unwrap();
+    println!("cargo:rerun-if-changed=build_support/switching_diode.rs");
+    println!("cargo:rerun-if-changed=build_support/lfo_tables.rs");
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("lfo_tables.rs"),
+        lfo_tables::tables(),
     )
     .unwrap();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");

@@ -44,7 +44,7 @@ impl FilterCoefficients {
 #[derive(Default, Clone, Copy)]
 pub(crate) struct Panel {
     initialized: bool,
-    held: [f64; 7],
+    held: [f64; 8],
 }
 
 #[derive(Clone, Copy)]
@@ -78,6 +78,7 @@ impl Panel {
             KEYBOARD_TRACKING,
             VCF_CALIBRATION,
             VCF_SPREAD,
+            FILTER_LFO_DEPTH,
         ]) {
             let change = match (self.initialized, index) {
                 (false, _) => 1.,
@@ -100,6 +101,7 @@ impl Panel {
             tracking,
             early,
             spread,
+            lfo_depth,
         ] = self.held;
         // Service adjustments 14 and 16 set independent spans and anchors.
         // Slew the change in log frequency without clearing the capacitors.
@@ -110,8 +112,7 @@ impl Panel {
         );
         // Simulation fits to the TP6 drawings, adjustments 17 and 23.
         let resonance_limit = blend(MAXIMUM_RESONANCE, 3.50);
-        let modulation_octaves =
-            blend(2.49, 2.93) * f64::from(parameters[FILTER_LFO_DEPTH]) * f64::from(lfo);
+        let modulation_octaves = blend(2.49, 2.93) * lfo_depth * f64::from(lfo);
         FilterFrame {
             highpass_hz: highpass_corner(highpass),
             highpass_position: highpass,

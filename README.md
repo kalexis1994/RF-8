@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.11.0 reads states v1 through v7 and writes v7.
+a new Rust implementation. Version 0.12.0 reads states v1 through v8 and writes v8.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 52 controls across six sections.
+internal arpeggiator. The panel exposes 53 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -62,6 +62,27 @@ The service oscillation trim is available to the Rust test harness.
 [Filter circuit and sources](docs/vcf/circuit_model.md) ·
 [Calibration and measured simulation results](docs/vcf/results.md)
 
+## LFO and modulation
+
+In **Modulator**, set **LFO Hz** from 0.05 to 40 Hz and choose sine,
+descending ramp, square or sample and hold. One free-running oscillator
+drives all eight voices in Whole mode. The random tap samples the upper
+controller noise even while a different waveform is selected. Switching
+the VCO-2 range changes that noise source.
+
+Try **Reed** with a 5 Hz sine, 0.3 semitones of vibrato and **LFO Delay (s)**
+at 1. Hold a chord and add a note. Modulation begins near one second and
+grows with the same phase across the chord. Release all keys and the
+sustain pedal before starting a new delayed phrase. A delay of zero
+keeps the LFO continuous.
+
+States v1–v7 load with no delay. Waveform curvature, the timing of edges
+and the random sequence have changed. Expect some older patches to sound
+different at the same settings.
+
+[LFO circuit and assumptions](docs/lfo/circuit_model.md) ·
+[Calibration and verification](docs/lfo/results.md)
+
 ## Envelopes
 
 Each of the eight voices has two IR3R01 models. **Polarity** reverses
@@ -112,7 +133,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.11.0.rfplugin
+rackforge-store pack package RF-8-0.12.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -125,6 +146,8 @@ play a built package.
 - [RackForge adapter](src/lib.rs) handles automation, state and audio buffers.
 - [Performance](src/performance.rs) assigns voices and handles MIDI. The
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
+- [LFO](src/lfo.rs) runs the common clock, waveform selection, delay
+  and modulation paths for Whole mode.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
   [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
 - [Parameter metadata](package/metadata/parameters.json) defines parameter

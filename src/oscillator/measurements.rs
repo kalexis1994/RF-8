@@ -3,7 +3,7 @@ use super::*;
 
 const RATES: [f32; 3] = [44100., 48000., 96000.];
 const STILL: Modulation = Modulation {
-    lfo: 0.,
+    pulse_width_lfo: 0.,
     bend_octaves: 0.,
     vibrato_octaves: 0.,
     noise_volts: 0.,

@@ -1124,6 +1124,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 52,
+      "id": "lfo-delay-seconds",
+      "name": "LFO Delay (s)",
+      "page": "motion",
+      "order": 52,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 4,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

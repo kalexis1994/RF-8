@@ -15,10 +15,10 @@ fn version_six_preserves_every_value_and_defaults_all_three_switches() {
         }
         assert!(processor.load_state(&saved));
         assert_eq!(processor.parameters, values);
-        assert_eq!(processor.parameters[49..], [0.; 3]);
-        let mut state = [0; 212];
-        assert_eq!(processor.save_state(&mut state), Some(212));
-        assert_eq!(&state[..4], b"RF8\x07");
+        assert_eq!(processor.parameters[49..52], [0.; 3]);
+        let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+        assert_eq!(processor.save_state(&mut state), Some(state.len()));
+        assert_eq!(&state[..4], b"RF8\x08");
         assert_eq!(&state[4..200], &saved[4..]);
         assert!(!processor.load_state(&state[..200]));
         state[204..208].copy_from_slice(&0.5f32.to_le_bytes());
@@ -136,10 +136,10 @@ fn switch_automation_and_retrigger_are_independent_of_block_boundaries() {
         1,
     );
     assert_eq!(expected, actual);
-    let mut state = [0; 212];
+    let mut state = [0; 4 + 4 * PARAMETER_COUNT];
     instrument.save_state(&mut state);
     assert!(split.load_state(&state));
-    assert_eq!(split.parameters[49..], [1.; 3]);
+    assert_eq!(split.parameters[49..52], [1.; 3]);
 }
 
 #[test]

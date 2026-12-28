@@ -2,7 +2,7 @@ use super::calibration::PITCH_STEP_VOLTS;
 use super::*;
 
 const STILL: Modulation = Modulation {
-    lfo: 0.,
+    pulse_width_lfo: 0.,
     bend_octaves: 0.,
     vibrato_octaves: 0.,
     noise_volts: 0.,

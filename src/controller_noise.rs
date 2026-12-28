@@ -52,6 +52,12 @@ pub struct ControllerNoise {
     output_bias: f64,
 }
 impl ControllerNoise {
+    /// IC4 pin 1 reaches the TR7 sampling switch before C1 and R7.
+    pub(crate) fn sample_hold_input_volts(&self, low_range: bool) -> f64 {
+        let source = if low_range { self.low } else { self.normal };
+        source - self.input_bias
+    }
+
     pub fn sample(
         &mut self,
         coefficients: &NoiseCoefficients,

@@ -96,6 +96,16 @@ The [two filter calibrations](vcf/hardware_evidence.md) both produce decaying re
 can drive the filter into oscillation. Actual chip curves, control tapers
 and loaded outputs still need measurements.
 
+### Low-frequency oscillator
+
+The [late module controller](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36)
+uses a BA662 integrator and Schmitt comparator. Panel A selects the common
+source in Whole mode. The [LFO model](lfo/circuit_model.md) derives the
+waveforms from that core, samples the existing noise circuit, shapes the
+delay and feeds pitch, PWM, cutoff and level. See the
+[service comparisons](lfo/results.md) for the separate nominal and workshop
+rates and the remaining uncertainty in the delay and waveform amplitudes.
+
 ### Envelope, key follow and amplifier
 
 The [module schematic](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12)

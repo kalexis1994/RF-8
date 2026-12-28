@@ -5,6 +5,7 @@ mod bipolar;
 mod controller_noise;
 mod envelope;
 mod filter;
+mod lfo;
 mod oscillator;
 mod parameters;
 mod patch_state;
@@ -13,6 +14,7 @@ mod voice;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
 pub use envelope::{EnvelopeCalibration, EnvelopeTiming};
 pub use filter::FilterCalibration;
+pub use lfo::LfoCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
 use performance::Performance;
@@ -41,6 +43,11 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Calibrate the selected Whole-mode controller without restarting the oscillator.
+    pub fn set_lfo_calibration(&mut self, profile: LfoCalibration) {
+        self.performance.lfo.calibration = profile;
+    }
+
     fn refresh_coefficients(&mut self) {
         self.coefficients =
             VoiceCoefficients::new(&self.parameters, self.sample_rate_hz, &self.envelope_timing);

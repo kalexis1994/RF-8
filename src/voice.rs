@@ -9,6 +9,7 @@ use crate::{
 // Recomputed on edits, outside the per-voice loop.
 pub struct VoiceCoefficients {
     pub(crate) thermal: crate::oscillator::thermal::ThermalCoefficients,
+    pub lfo: crate::lfo::Rates,
     pub noise: crate::controller_noise::NoiseCoefficients,
     pub envelopes: crate::envelope::ControllerRates,
     pub filter: FilterCoefficients,
@@ -27,6 +28,7 @@ impl VoiceCoefficients {
                 parameters,
                 1. / f64::from(sample_rate_hz),
             ),
+            lfo: crate::lfo::Rates::new(parameters, sample_rate_hz),
             noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz),
             envelopes: crate::envelope::ControllerRates::new(parameters, sample_rate_hz, timing),
             filter: FilterCoefficients::new(sample_rate_hz),
@@ -115,7 +117,7 @@ mod tests {
         parameters[PULSE_WIDTH_MODULATION] = 0.;
         let coefficients = VoiceCoefficients::new(&parameters, 48000., &Default::default());
         let modulation = Modulation {
-            lfo: 0.,
+            pulse_width_lfo: 0.,
             bend_octaves: 0.,
             vibrato_octaves: 0.,
             noise_volts: 0.,

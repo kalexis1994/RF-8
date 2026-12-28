@@ -15,11 +15,9 @@ fn controller_amps(command: f64) -> f64 {
 // D15, 1S2473. Reuse the low-current device readings documented for
 // the oscillator. Tabulate R118 * I(V) from -1.6 V to +0.448 V.
 fn feedback_volts() -> [f64; 1025] {
-    let slope = (0.455890 - 0.355913) / (32.9802_f64 / 4.45257).ln();
-    let leakage = 4.45257e-6 / (0.355913 / slope).exp_m1();
     std::array::from_fn(|index| {
         let volts = (index as f64 - 800.) * 0.002;
-        120e3 * leakage * (volts / slope).exp_m1()
+        120e3 * crate::switching_diode::current_amps(volts)
     })
 }
 

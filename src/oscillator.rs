@@ -34,7 +34,7 @@ pub struct OscillatorPair {
 
 #[derive(Clone, Copy)]
 pub struct Modulation {
-    pub lfo: f32,
+    pub pulse_width_lfo: f32,
     pub bend_octaves: f32,
     pub vibrato_octaves: f32,
     pub noise_volts: f32,
@@ -59,11 +59,10 @@ impl Controls {
     ) -> Self {
         let movement = match parameters[PWM_SOURCE] as u8 {
             1 => 0.,
-            2 => -envelope,
-            _ => modulation.lfo,
+            2 => -envelope * parameters[PULSE_WIDTH_MODULATION],
+            _ => modulation.pulse_width_lfo,
         };
-        let duty = (parameters[PULSE_WIDTH] as f64
-            + movement as f64 * parameters[PULSE_WIDTH_MODULATION] as f64 * 0.5)
+        let duty = (parameters[PULSE_WIDTH] as f64 + movement as f64 * 0.5)
             .clamp(MINIMUM_DUTY, 1. - MINIMUM_DUTY);
         let first_tap = match parameters[OSCILLATOR_ONE_WAVEFORM] as u8 {
             0 => Tap::Triangle,

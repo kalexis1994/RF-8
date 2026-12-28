@@ -7,8 +7,9 @@ been measured on an original instrument in this project.
 
 See the [oscillator experiments](vco/thermal_and_reset.md),
 [filter experiments](vcf/hardware_evidence.md),
-[amplifier tests](vca/hardware_evidence.md) and
-[envelope tests](envelopes/results.md) for simulation results.
+[amplifier tests](vca/hardware_evidence.md),
+[envelope tests](envelopes/results.md) and
+[LFO checks](lfo/results.md) for simulation results.
 
 ## Circuit targets in dependency order
 
@@ -21,7 +22,7 @@ See the [oscillator experiments](vco/thermal_and_reset.md),
 | 5 | p. 27 §§13–17 | VCF tracking, width, contour depth, tuning and resonance | Use the prescribed order. Compare the C2 and C4 periods, then test both slope taps and the resonance decay trace. The [filter tests](vcf/results.md) cover complex gain, pulse decay, tuning and nonlinear integration. A calibrated TP6 trace remains open. |
 | 6 | p. 28 §§18–19 | 3 V peak-to-peak level target and small gate-induced DC shift | The [TP6 tests](vca/results.md) check gain at both taps and null a simulated gate offset. Measure LM-39 and TP6 together on a documented unit. |
 | 7 | p. 28 §20 | [ENV 1 at TP8 and ENV 2 at TP7](envelopes/results.md) | Measure 10%, 50%, 90% and peak times with the documented gate, then early release and retrigger. Track the nominal 5 s and trim 6 s cases separately. |
-| 8 | p. 29 §§21–24 | LFO delay, pitch modulation, filter depth and noise | Check the approximately 4 s delay setting and the two-octave total pitch excursion. Compare noise spectra between ranges and correlation across voices. |
+| 8 | p. 29 §§21–24 | LFO delay, pitch modulation, filter depth and noise | The [controller checks](lfo/results.md) cover the 4 s onset, two-octave pitch excursion, TP5 midpoint and noise sampling. Verify the TP8 ramp, LM-26 gain and capture aperture on hardware. |
 | 9 | p. 29 §26 and owner's manual pp. 24–25 | FSK and memory | Use authorized data dumps. Change one slider at a time, preserve raw bytes and require encode/decode round trips before writing banks. |
 
 ## Measurement protocol
