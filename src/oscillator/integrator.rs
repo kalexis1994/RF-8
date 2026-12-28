@@ -16,9 +16,19 @@ pub enum Tap {
     Noise(f64),
 }
 
-impl Tap {
+pub(super) trait PhaseIntegral: Copy {
+    fn integral(self, phase: f64) -> f64;
+}
+
+impl<F: Fn(f64) -> f64 + Copy> PhaseIntegral for F {
+    fn integral(self, phase: f64) -> f64 {
+        self(phase)
+    }
+}
+
+impl PhaseIntegral for Tap {
     // Primitive in volts × cycles, evaluated between reset events.
-    pub fn integral(self, phase: f64) -> f64 {
+    fn integral(self, phase: f64) -> f64 {
         match self {
             Self::Triangle => {
                 let distance = phase - 0.5;
@@ -52,7 +62,7 @@ pub struct Integrator {
     returning: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct Sweep {
     pub start: f64,
     pub cycles: f64,
@@ -97,7 +107,12 @@ impl Integrator {
         self.returning = returning;
     }
 
-    pub fn synchronized_mean(&mut self, slave: Sweep, master: Sweep, tap: Tap) -> f64 {
+    pub fn synchronized_mean(
+        &mut self,
+        slave: Sweep,
+        master: Sweep,
+        tap: impl PhaseIntegral,
+    ) -> f64 {
         let master_end = master.start + master.cycles;
         if master_end < 1. {
             return slave.mean(tap);
@@ -135,7 +150,7 @@ impl Sweep {
         self.flyback.phase(charge, true)
     }
 
-    pub fn mean(self, tap: Tap) -> f64 {
+    pub fn mean(self, tap: impl PhaseIntegral) -> f64 {
         self.flyback.area(tap, self.start, self.cycles) / self.cycles
     }
 }

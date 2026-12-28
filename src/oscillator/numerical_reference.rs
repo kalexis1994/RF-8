@@ -1,4 +1,4 @@
-use super::integrator::{Integrator, Sweep, Tap};
+use super::integrator::{Integrator, PhaseIntegral, Sweep, Tap};
 use super::pitch::charging_current;
 
 fn prepared_sweep(start: f64, cycles: f64) -> (Integrator, Sweep) {

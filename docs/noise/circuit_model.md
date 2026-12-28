@@ -122,7 +122,7 @@ feeds D19/D20 at +10 and −5 V. The forward-drop model softens overloads
 beyond the rails. TR7 is upstream of this protection. SW1 remains open
 in normal operation. From 0.16.0 the four selected
 [voice mixer inputs](../mixer/circuit_model.md) load the bus and raise
-the C1 corner to 13.34 Hz. The tests in this chapter use the unloaded
+the C1 corner to 13.31 Hz with the 0.17.0 selector resistance. The tests in this chapter use the unloaded
 reference. Service grounding, cables and probes remain outside the model.
 
 [NoiseCalibration](../../src/controller_noise/calibration.rs) supports

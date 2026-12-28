@@ -1,6 +1,6 @@
 use super::*;
 
-fn settings(position: f32, board: f32, waveform: f32) -> Parameters {
+pub(super) fn settings(position: f32, board: f32, waveform: f32) -> Parameters {
     let mut parameters = FACTORY_PROGRAMS[0].1;
     parameters[MIXER_BOARD] = board;
     parameters[OSCILLATOR_MIX] = position;
@@ -14,7 +14,7 @@ fn plateau(parameters: &Parameters, rate: f32, source: [f64; 2]) -> f64 {
     let levels = rates.advance(&mut Default::default())[0];
     let mut mixer = SourceMixer::default();
     for _ in 0..16 {
-        mixer.tp4_volts([source; SUBSTEPS], levels, &rates);
+        mixer.tp4_volts([SelectorSample::held(source); SUBSTEPS], levels, &rates);
     }
     mixer.feedback_volts
 }
@@ -108,7 +108,7 @@ fn unison_saw_level_depends_on_phase_and_source_loading() {
         for frame in 0..400 {
             let sources = std::array::from_fn(|step| {
                 let t = ((frame * SUBSTEPS + step) as f64 + 0.5) / 800.;
-                [10. * t.fract(), 10. * (t + phase).fract()]
+                SelectorSample::held([10. * t.fract(), 10. * (t + phase).fract()])
             });
             let output = mixer.tp4_volts(sources, levels, &coefficients);
             if frame >= 200 {
@@ -178,7 +178,7 @@ fn actual_a2_pulse_stays_calibrated_through_both_selector_paths() {
             let mut high = f64::NEG_INFINITY;
             // JP-8 A2 is the 442 Hz reference key in the service convention.
             for _ in 0..(rate as usize / 50) {
-                let sources = oscillators.selector_volts(&p, &pitch, 69, 0., motion);
+                let sources = oscillators.selector_samples(&p, &pitch, 69, 0., motion);
                 for volts in mixer.tp4_volts(sources, levels, &coefficients) {
                     low = low.min(volts);
                     high = high.max(volts);

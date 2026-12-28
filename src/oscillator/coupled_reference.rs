@@ -89,6 +89,7 @@ fn simulate<const CORRECT: bool>(scene: Scene, path: &PitchPath) -> [f64; 2] {
     };
     assert!(
         pair.advance_coupled::<CORRECT>(&controls, path)
+            .volts
             .into_iter()
             .all(f64::is_finite)
     );

@@ -85,7 +85,7 @@ polarity. See also the [comparison projects](vco/public_projects.md).
 [Owner's manual, printed pp. 18–19](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=19)
 describes a continuous blend with equal contributions at center. The
 [source mixer](mixer/circuit_model.md) models the two IC2 outputs, the
-individual BA662 levels and IC24 with its feedback capacitor. The early
+4052 loading, integrated BA662 saw currents and IC24 slew and rail limits. The early
 circuit has a different [center response](mixer/results.md). The
 high-pass precedes the resonant filter. The documented low end of the HPF
 control passes the input unchanged. RF-8 bypasses the variable HPF at zero.

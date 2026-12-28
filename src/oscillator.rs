@@ -6,6 +6,8 @@ mod decimator;
 mod flyback;
 mod integrator;
 mod pitch;
+mod selector;
+pub(crate) use selector::SelectorSample;
 pub(crate) mod thermal;
 mod waveform_conversion;
 mod tables {
@@ -102,14 +104,14 @@ impl Controls {
 }
 
 impl OscillatorPair {
-    pub fn selector_volts(
+    pub fn selector_samples(
         &mut self,
         parameters: &Parameters,
         path: &PitchPath,
         key: u8,
         envelope: f32,
         modulation: Modulation,
-    ) -> [[f64; 2]; SUBSTEPS] {
+    ) -> [SelectorSample; SUBSTEPS] {
         let mut controls = Controls::read(
             &self.calibration,
             parameters,

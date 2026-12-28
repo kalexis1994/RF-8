@@ -97,6 +97,7 @@ fn low_range_pulse_drives_three_octaves_at_half_depth() {
             for step in 1..=(0.004 / path.substep_seconds) as usize {
                 assert!(
                     pair.advance(&controls, &path)
+                        .volts
                         .into_iter()
                         .all(f64::is_finite)
                 );

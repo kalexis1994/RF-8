@@ -96,14 +96,14 @@ fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
         ..STILL
     };
     let mut pair = OscillatorPair::default();
-    let selected = pair.selector_volts(&settings, &path, 69, 0., motion);
+    let selected = pair.selector_samples(&settings, &path, 69, 0., motion);
     for (output, volts) in selected.into_iter().zip(motion.noise_volts) {
-        assert!((output[1] - f64::from(volts)).abs() < 1e-12);
+        assert!((output.volts[1] - f64::from(volts)).abs() < 1e-12);
     }
     let master = |motion| {
         OscillatorPair::default()
-            .selector_volts(&settings, &path, 69, 0., motion)
-            .map(|pair| pair[0])
+            .selector_samples(&settings, &path, 69, 0., motion)
+            .map(|pair| pair.volts[0])
     };
     assert_ne!(master(motion), master(STILL));
 }

@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.16.0 reads states v1 through v12 and writes v12.
+a new Rust implementation. Version 0.17.0 reads states v1 through v12 and writes v12.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
@@ -77,6 +77,8 @@ contributions at noon. **Early** favors VCO-1 at the same setting.
 Roland's R21 modification to the older controller in a mixed pair.
 Use this mode to model an instrument with one replacement board.
 
+Version 0.17.0 accounts for selector resistance, integrates the BA662
+current during saw resets and limits the rate of change at IC24.
 State v12 keeps the Balance index and range. Earlier patches and factory
 programs use Late. Level, timbre, noise loading and filter drive can
 change at the same settings. Check output levels before comparing patches.
@@ -198,7 +200,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.16.0.rfplugin
+rackforge-store pack package RF-8-0.17.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

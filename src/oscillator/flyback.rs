@@ -1,6 +1,6 @@
 //! Phase zero is the upper comparator edge. During flyback the same
 //! capacitor traverses the selector transfer functions in reverse.
-use super::integrator::Tap;
+use super::integrator::PhaseIntegral;
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct Flyback {
@@ -42,7 +42,11 @@ impl Flyback {
         self.fraction == 0.
     }
 
-    fn primitive(self, tap: Tap, phase: f64) -> f64 {
+    pub fn rising_span(self, start: f64, cycles: f64) -> Option<f64> {
+        (start >= self.fraction && start + cycles <= 1.).then(|| cycles / (1. - self.fraction))
+    }
+
+    fn primitive(self, tap: impl PhaseIntegral, phase: f64) -> f64 {
         if self.is_instant() {
             return tap.integral(phase);
         }
@@ -55,7 +59,7 @@ impl Flyback {
         self.fraction * tap.integral(1.) + traversed * tap.integral(charge)
     }
 
-    pub fn area(self, tap: Tap, start: f64, cycles: f64) -> f64 {
+    pub fn area(self, tap: impl PhaseIntegral, start: f64, cycles: f64) -> f64 {
         let end = start + cycles;
         end.floor() * tap.integral(1.) + self.primitive(tap, end.fract())
             - self.primitive(tap, start)

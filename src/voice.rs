@@ -90,7 +90,7 @@ impl Voice {
         } else {
             amplitude
         };
-        let sources = self.oscillators.selector_volts(
+        let sources = self.oscillators.selector_samples(
             parameters,
             &coefficients.pitch_path,
             key,
@@ -141,7 +141,8 @@ mod tests {
         let mut voice = Voice::default();
         let mut continuous = OscillatorPair::default();
         let step = |pair: &mut OscillatorPair| {
-            pair.selector_volts(&parameters, &coefficients.pitch_path, 69, 0., modulation)
+            pair.selector_samples(&parameters, &coefficients.pitch_path, 69, 0., modulation)
+                .map(|sample| sample.volts)
         };
         for _ in 0..79 {
             assert_eq!(

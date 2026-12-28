@@ -101,28 +101,60 @@ IC24 target = 100 kΩ × (I1 × fraction1 + I2 × fraction2)
 
 IC8 and IC15 invert the selected voltages into BA662 currents. IC24
 inverts their sum. The two signal dividers use 100 kΩ and 470 Ω.
-Include the parallel 100 kΩ + 330 Ω X-MOD path at IC14. Assume ideal
-4052 switches. Approximate the source resistance of ramps, triangle
-and sine as 10 kΩ. Use 4.7 kΩ in parallel with 10 kΩ for the high
-pulse plateau. Integrate the high and low currents by duty within
-each substep. For continuous sources evaluate the differential pair
-at the substep mean. This last approximation loses some curvature
-on fast sweeps and across reset edges.
+Include the parallel 100 kΩ + 330 Ω X-MOD path at IC14. Both 4052 selectors span 15 V on sheet 12.
+Use 125 Ω in series with each selected input, the typical maximum
+on-resistance at 25 °C from the [TI CD4052B electrical table](https://www.ti.com/lit/ds/symlink/cd4052b.pdf#page=6).
+This proxy omits channel spread, the signal dependence of resistance,
+leakage and channel capacitance. The original part vendor is unknown.
+Approximate the source resistance of ramps, triangle and sine as 10 kΩ.
+Use 4.7 kΩ in parallel with 10 kΩ for the high pulse plateau. Integrate the high and low currents by duty within
+each substep. Triangle, sine and noise use the substep mean voltage.
+Their within-step curvature remains an approximation.
+
+For a positive saw at zero offset the differential pair response is
+concave. Applying it to the mean voltage overestimates current. The [selector](../../src/oscillator/selector.rs) retains
+the actual rise, flyback and sync timing. The [input stage](../../src/mixer/input.rs)
+integrates normalized pair current along this trajectory. For slope
+a = divider / (2 VT) and bias b = offset / (2 VT), use the primitive
+
+```text
+F(v) = (ln cosh(a v + b) − ln cosh(b)) / a
+```
+
+A separate integration reuses the oscillator's sync intervals without
+changing either oscillator state. This preserves the existing limit on
+repeated partial resets at ultrasonic rates. On a single rising segment
+with normalized span w ≤ 0.04, use the midpoint value y = tanh(a v̄ + b)
+and its second-order correction −y (1 − y²) w² / 12. The output stage
+receives a held mean current. It does not resolve the ordering of two
+edges inside the same substep.
 
 For noise the four selected IC14 inputs load the shared [controller](../noise/circuit_model.md)
-even when notes are idle. Their combined 12.55 kΩ load gives a
-0.9262 divider after R7 and a C1 corner of 13.34 Hz instead of the
-open-output 1.59 Hz. TR7 remains upstream. Ignore clamp loading on
-C1 and switch leakage. The X-MOD pitch depth keeps its own service
+even when notes are idle. Their combined 12.581 kΩ load gives a
+0.92637 divider after R7 and a C1 corner of 13.31 Hz instead of the
+open-output 1.59 Hz. TR7 remains upstream. Ignore clamp loading on C1. The X-MOD pitch depth keeps its own service
 calibration for the oscillator waveforms.
 
-R130 and C43 form a 100 kΩ / 10 pF feedback network. The
-[RC integrator](../../src/rc_feedback.rs) computes the endpoint and
-mean of each held interval at four times the host rate. Limit the
-target to ±13.5 V, an estimate guided by the [TI TL082-Q1 output
-swing curves](https://www.ti.com/lit/ds/symlink/tl082-q1.pdf#page=6).
-The historical chip, its load, slew and overload recovery need
-measurements. Preserve DC into the [HPF](../vcf/circuit_model.md).
+## IC24 transient response
+
+R130 and C43 form a 100 kΩ / 10 pF feedback network with τ = 1 µs.
+Use [TI TL082-N, electrical characteristics](https://www.ti.com/lit/ds/symlink/tl082-n.pdf#page=3)
+as a proxy at ±15 V. The typical slew rate is 13 V/µs. Typical output
+swing into 10 kΩ is ±13.5 V. Neither specification identifies the
+installed JP-8 part or its actual load.
+
+The [output stage](../../src/mixer/output.rs) solves
+dV/dt = clamp((target − V)/τ, −13 V/µs, +13 V/µs).
+For an initial error above 13 V, integrate at constant slope until
+the error reaches 13 V or the output hits a rail. Otherwise follow the
+[RC exponential](../../src/rc_feedback.rs). For an out-of-range target,
+solve the time of rail contact and hold there for the remaining interval.
+Integrate the area of each segment for the filter input and retain the
+endpoint for the next substep. Assume immediate release from saturation
+when the current reverses. Internal overload storage, asymmetry and
+input-stage recovery still need bench data.
+
+Preserve DC into the [HPF](../vcf/circuit_model.md).
 The filter interface uses five volts per unit. Downstream coupling
 capacitors remove DC.
 
