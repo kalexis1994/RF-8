@@ -82,13 +82,16 @@ fn simulate<const CORRECT: bool>(scene: Scene, path: &PitchPath) -> [f64; 2] {
         first_tap: Tap::Triangle,
         second_tap: scene.tap,
         synchronized: true,
-        balance: 0.5,
         targets: [
             4.75 + (BASE_HZ / 440.).log2(),
             4.75 + (SLAVE_HZ / 440.).log2(),
         ],
     };
-    assert!(pair.advance_coupled::<CORRECT>(&controls, path).is_finite());
+    assert!(
+        pair.advance_coupled::<CORRECT>(&controls, path)
+            .into_iter()
+            .all(f64::is_finite)
+    );
     [pair.pitch[0].volts, pair.master.advance(0., 0.).start]
 }
 

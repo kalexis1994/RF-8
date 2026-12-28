@@ -14,6 +14,7 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "mixer-board": ["Late", "Early", "Match Noise"],
   "lower-noise-board": ["Follow", "Late", "Early"],
   "noise-board": ["Late", "Early"],
   "pad-hold": ["Off", "On"],

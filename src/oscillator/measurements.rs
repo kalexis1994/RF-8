@@ -95,7 +95,11 @@ fn low_range_pulse_drives_three_octaves_at_half_depth() {
             controls.second_tap = tap;
             let initial = pair.pitch[0].volts;
             for step in 1..=(0.004 / path.substep_seconds) as usize {
-                assert!(pair.advance(&controls, &path).is_finite());
+                assert!(
+                    pair.advance(&controls, &path)
+                        .into_iter()
+                        .all(f64::is_finite)
+                );
                 if step > 1 && initial != 0. {
                     let expected = base
                         + octaves

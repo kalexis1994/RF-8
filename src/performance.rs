@@ -9,6 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
     panel: crate::filter::Panel,
+    mixers: [crate::mixer::Controller; 2],
     envelopes: [crate::envelope::Controller; 2],
     pub amplifier: [crate::amplifier::Controller; 2],
     arpeggiator: Arpeggiator,
@@ -22,6 +23,7 @@ pub struct Performance {
 impl Performance {
     pub fn reset(&mut self) {
         let lfo_calibration = self.lfo.calibration;
+        let mixers = self.voices.each_ref().map(|voice| voice.mixer.calibration);
         let envelope_profiles = self
             .voices
             .each_ref()
@@ -48,6 +50,9 @@ impl Performance {
             ..Self::default()
         };
         self.lfo.calibration = lfo_calibration;
+        for (voice, profile) in self.voices.iter_mut().zip(mixers) {
+            voice.mixer.calibration = profile;
+        }
         self.set_calibration(calibration);
         self.set_envelope_calibration(envelope_profiles);
         for ((voice, filter), amplifier) in self.voices.iter_mut().zip(filters).zip(amplifiers) {
@@ -176,12 +181,8 @@ impl Performance {
                 .advance_internal(parameters, sample_rate_hz);
             self.apply_gate(gate);
         }
-        let upper_early = parameters[NOISE_BOARD] > 0.5;
-        let lower_early = match parameters[LOWER_NOISE_BOARD] as u8 {
-            1 => false,
-            2 => true,
-            _ => upper_early,
-        };
+        let [upper_early, lower_early] = crate::mixer::early_noise_boards(parameters);
+        let mixer_levels = coefficients.mixer.advance(&mut self.mixers);
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
         let noise = [
             self.noise_sources[0].sample(&coefficients.noise, upper_early, low, 0),
@@ -223,8 +224,11 @@ impl Performance {
                 parameters,
                 coefficients,
                 filter.for_voice(index, &voice.filter.calibration),
-                levels[index / 4],
-                shapes[index / 4],
+                crate::voice::ControllerFrame {
+                    mixer: mixer_levels[index / 4],
+                    amplifier: levels[index / 4],
+                    envelopes: shapes[index / 4],
+                },
                 modulation,
             );
         }

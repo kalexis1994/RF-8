@@ -7,6 +7,7 @@ mod network;
 mod transconductance;
 mod variation;
 pub(crate) use controls::{FilterCoefficients, FilterFrame, Panel};
+pub(crate) use network::TP4_PEAK_VOLTS;
 use network::*;
 
 /// Voltage at the selected coupling network, before R160A/R161A attenuation.

@@ -5,28 +5,7 @@ use super::{
     integrator::{Sweep, Tap},
 };
 
-#[derive(Clone, Copy)]
-pub struct Feedback {
-    change: f64,
-    retained_mean: f64,
-}
-
-impl Feedback {
-    pub fn new(seconds: f64, resistance_ohms: f64) -> Self {
-        let time_constants = seconds / (resistance_ohms * 100e-12);
-        let change = -(-time_constants).exp_m1();
-        Self {
-            change,
-            retained_mean: change / time_constants,
-        }
-    }
-
-    pub fn advance(self, state: &mut f64, input: f64) -> f64 {
-        let difference = input - *state;
-        *state += difference * self.change;
-        input - difference * self.retained_mean
-    }
-}
+use crate::rc_feedback::RcFeedback;
 
 #[derive(Default, Clone, Copy)]
 pub struct SineStage {
@@ -53,13 +32,13 @@ impl SineStage {
                 cycles: slave.cycles * fraction,
                 ..slave
             };
-            let feedback = Feedback::new(path.substep_seconds * fraction, 100e3);
+            let feedback = RcFeedback::new(path.substep_seconds * fraction, 100e3, 100e-12);
             fraction * self.output(interval.mean(Tap::SineJunction), feedback)
         };
         section(slave.start, edge) + section(slave.reset_phase(slave.cycles * edge), 1. - edge)
     }
 
-    pub fn output(&mut self, junction: f64, coefficients: Feedback) -> f64 {
+    pub fn output(&mut self, junction: f64, coefficients: RcFeedback) -> f64 {
         junction + 10. * coefficients.advance(&mut self.feedback_volts, junction)
     }
 }
@@ -70,7 +49,7 @@ pub struct TriangleStage {
 }
 
 impl TriangleStage {
-    pub fn output(&mut self, ideal: f64, coefficients: Feedback) -> f64 {
+    pub fn output(&mut self, ideal: f64, coefficients: RcFeedback) -> f64 {
         // IC5A sees a 5..10 V fold. Its gain is one at high frequency
         // and two at DC. Store the AC component around the 7.5 V bias.
         let centered_fold = (ideal - 5.) * 0.5;

@@ -121,8 +121,8 @@ and use a single mean for the shaper. The work stays bounded.
   preset changes and all-sound-off reinitialize the engine.
 - Each [controller noise source](controller_model.md#controller-noise-and-vibrato)
   drives four voices with the selected feedback bandwidth.
-- Integrate waveform area at four substeps per host sample. Subtract
-  5 V from the unipolar audio paths and scale the mix by 1/5. A symmetric
-  65-tap Blackman-windowed sinc adds eight host samples of group delay.
-  This limits aliasing without guaranteeing alias-free modulation. The
-  original analog mixer and loading are outside this experiment.
+- Integrate waveform area at four substeps per host sample. Preserve
+  selector DC for the [source mixer](../mixer/circuit_model.md) and X-MOD.
+  IC24 drives the filter before decimation. A symmetric 65-tap
+  Blackman-windowed sinc adds eight host samples of group delay.
+  This limits aliasing without guaranteeing alias-free modulation.

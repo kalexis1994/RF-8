@@ -1,6 +1,6 @@
 use super::integrator::{CAPACITANCE_FARADS, RESET_VOLTS};
-use super::waveform_conversion::Feedback;
 use crate::parameters::*;
+use crate::rc_feedback::RcFeedback;
 
 pub const SUBSTEPS: usize = 4;
 pub const REFERENCE_VOLTS: f64 = 4.75;
@@ -42,8 +42,8 @@ pub fn frequency_hz(volts: f64, reference_hz: f64) -> f64 {
 pub struct PitchPath {
     pub substep_seconds: f64,
     pub settling_fraction: f64,
-    pub sine_feedback: Feedback,
-    pub triangle_feedback: Feedback,
+    pub sine_feedback: RcFeedback,
+    pub triangle_feedback: RcFeedback,
     pub low_offset_volts: f64,
     pub cross_gain: f64,
     pub reference_hz: f64,
@@ -57,8 +57,8 @@ impl PitchPath {
         Self {
             substep_seconds: seconds,
             settling_fraction: 1. - (-seconds / INPUT_TIME_CONSTANT).exp(),
-            sine_feedback: Feedback::new(seconds, 100e3),
-            triangle_feedback: Feedback::new(seconds, 10e3),
+            sine_feedback: RcFeedback::new(seconds, 100e3, 100e-12),
+            triangle_feedback: RcFeedback::new(seconds, 10e3, 100e-12),
             low_offset_volts: low_range_offset(parameters),
             // Section 10 sets a three-octave rise at half travel and 10 V.
             cross_gain: 3. / (0.5 * RESET_VOLTS) * parameters[CROSS_MODULATION] as f64,

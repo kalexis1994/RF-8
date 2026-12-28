@@ -141,7 +141,6 @@ fn independent_bench_profiles_set_each_cores_rising_current() {
         first_tap: Tap::Ramp,
         second_tap: Tap::Ramp,
         synchronized: false,
-        balance: 0.5,
     };
     let mut settings = FACTORY_PROGRAMS[0].1;
     settings[MASTER_TUNE_HZ] = 440.;

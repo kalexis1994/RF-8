@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.15.0 reads states v1 through v11 and writes v11.
+a new Rust implementation. Version 0.16.0 reads states v1 through v12 and writes v12.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 60 controls across seven sections.
+internal arpeggiator. The panel exposes 61 controls across seven sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -63,6 +63,26 @@ feedback changes LOW noise and sample and hold on Late boards.
 [Controller schematics and assumptions](docs/noise/circuit_model.md) ·
 [Hardware evidence and calibration](docs/noise/hardware_evidence.md) ·
 [TP4 simulation and measurements still needed](docs/noise/results.md)
+
+## Source mixer
+
+In **VCO 1 + 2**, **Balance** moves from VCO-1 to VCO-2. To hear the
+center level, set both oscillators to Saw at the same pitch, disable
+cross-modulation and sync, then move Balance from zero to 0.5. Detune
+VCO-2 slightly to hear the effect of changing phase.
+
+**Mixer Board** selects the level circuit. **Late** gives nearly equal
+contributions at noon. **Early** favors VCO-1 at the same setting.
+**Match Noise** follows the two noise board selections and applies
+Roland's R21 modification to the older controller in a mixed pair.
+Use this mode to model an instrument with one replacement board.
+
+State v12 keeps the Balance index and range. Earlier patches and factory
+programs use Late. Level, timbre, noise loading and filter drive can
+change at the same settings. Check output levels before comparing patches.
+
+[Source mixer circuit](docs/mixer/circuit_model.md) ·
+[Service levels and unison comparisons](docs/mixer/results.md)
 
 ## Filter model
 
@@ -178,7 +198,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.15.0.rfplugin
+rackforge-store pack package RF-8-0.16.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -194,7 +214,7 @@ play a built package.
 - [LFO](src/lfo.rs) runs the common clock, waveform selection, delay
   and modulation paths for Whole mode.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
-  [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
+  [source mixer](src/mixer.rs), [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
 - [Parameter metadata](package/metadata/parameters.json) defines parameter
   IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
   use those IDs. [The Rust build script](build.rs) validates them against the

@@ -75,6 +75,7 @@ impl Pole {
 pub(super) struct Components {
     input: Pole,
     output: Pole,
+    output_divider: f64,
     first_stage: Pole,
     early_pink: Pole,
     late_coupling: Pole,
@@ -83,6 +84,16 @@ pub(super) struct Components {
     discharge: Pole,
     pub(super) source_rms: f64,
     nominal_amps: f64,
+}
+
+impl Components {
+    // R2 is before the series protection resistor R7. All four enabled
+    // IC14 selectors load TP4, including their independent X-MOD branches.
+    pub(super) fn connect_noise_bus(&mut self, load_ohms: f64) {
+        let series = load_ohms + 1e3;
+        self.output = Pole::new(1e-6 / (1. / 100e3 + 1. / series));
+        self.output_divider = load_ohms / series;
+    }
 }
 
 impl Default for Components {
@@ -95,6 +106,7 @@ impl Default for Components {
         Self {
             input: Pole::new(15e3 * 1e-6),
             output: Pole::new(100e3 * 1e-6),
+            output_divider: 1.,
             first_stage: Pole::tl082(FIRST_GAIN),
             early_pink: Pole::new(220e3 * 10e-9),
             late_coupling: Pole::new(47e3 * 1e-6),
@@ -187,7 +199,7 @@ impl Circuit {
         };
         let coupled = parts.output.high_pass(&mut self.output_bias, selected);
         Nodes {
-            audio: super::diodes::protected_output(coupled),
+            audio: super::diodes::protected_output(coupled * parts.output_divider),
             sample_hold,
         }
     }

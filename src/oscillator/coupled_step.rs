@@ -2,8 +2,8 @@
 //! Re-evaluate from saved states, committing each physical state only once.
 use super::integrator::Sweep;
 use super::{
-    Controls, Integrator, OscillatorPair, PitchMemory, PitchPath, RESET_VOLTS, Tap,
-    charging_current, frequency_hz,
+    Controls, Integrator, OscillatorPair, PitchMemory, PitchPath, Tap, charging_current,
+    frequency_hz,
 };
 
 struct MasterStep {
@@ -38,7 +38,7 @@ fn charge(
 }
 
 impl OscillatorPair {
-    pub(super) fn advance(&mut self, controls: &Controls, path: &PitchPath) -> f64 {
+    pub(super) fn advance(&mut self, controls: &Controls, path: &PitchPath) -> [f64; 2] {
         self.advance_coupled::<true>(controls, path)
     }
 
@@ -46,7 +46,7 @@ impl OscillatorPair {
         &mut self,
         controls: &Controls,
         path: &PitchPath,
-    ) -> f64 {
+    ) -> [f64; 2] {
         let slave = charge(
             &mut self.slave,
             &mut self.pitch[1],
@@ -123,11 +123,7 @@ impl OscillatorPair {
         let first = match controls.first_tap {
             Tap::Triangle => triangle,
             other => master.mean(other),
-        } - RESET_VOLTS * 0.5;
-        let second = match tap {
-            Tap::SineJunction | Tap::Noise(_) => selected,
-            _ => selected - RESET_VOLTS * 0.5,
         };
-        (first + controls.balance * (second - first)) / 5.
+        [first, selected]
     }
 }

@@ -11,6 +11,7 @@ pub struct VoiceCoefficients {
     pub(crate) thermal: crate::oscillator::thermal::ThermalCoefficients,
     pub lfo: crate::lfo::Rates,
     pub noise: crate::controller_noise::NoiseCoefficients,
+    pub mixer: crate::mixer::Coefficients,
     pub envelopes: crate::envelope::ControllerRates,
     pub filter: FilterCoefficients,
     pub amplifier_control: ControllerRates,
@@ -29,7 +30,9 @@ impl VoiceCoefficients {
                 1. / f64::from(sample_rate_hz),
             ),
             lfo: crate::lfo::Rates::new(parameters, sample_rate_hz),
-            noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz),
+            mixer: crate::mixer::Coefficients::new(parameters, sample_rate_hz),
+            noise: crate::controller_noise::NoiseCoefficients::new(sample_rate_hz)
+                .with_mixer_load(parameters[OSCILLATOR_TWO_WAVEFORM] == 3.),
             envelopes: crate::envelope::ControllerRates::new(parameters, sample_rate_hz, timing),
             filter: FilterCoefficients::new(sample_rate_hz),
             amplifier_control: ControllerRates::new(1. / f64::from(sample_rate_hz)),
@@ -48,10 +51,17 @@ pub struct Voice {
     pub active: bool,
     pub age: u64,
     pub(crate) oscillators: OscillatorPair,
+    pub(crate) mixer: crate::mixer::SourceMixer,
     pub(crate) envelopes: [Envelope; 2],
     pub(crate) filter: VoiceFilter,
     pub(crate) amplifier: Amplifier,
     decimator: Decimator,
+}
+
+pub(crate) struct ControllerFrame {
+    pub mixer: crate::mixer::Levels,
+    pub amplifier: Level,
+    pub envelopes: [crate::envelope::Shape; 2],
 }
 
 impl Voice {
@@ -69,33 +79,38 @@ impl Voice {
         parameters: &Parameters,
         coefficients: &VoiceCoefficients,
         filter_frame: FilterFrame,
-        level: Level,
-        shapes: [crate::envelope::Shape; 2],
+        frame: ControllerFrame,
         modulation: Modulation,
     ) -> f32 {
         let key = if self.age == 0 { 69 } else { self.key };
-        let first_envelope = self.envelopes[0].advance(self.gate, shapes[0]);
-        let amplitude = self.envelopes[1].advance(self.gate, shapes[1]);
+        let first_envelope = self.envelopes[0].advance(self.gate, frame.envelopes[0]);
+        let amplitude = self.envelopes[1].advance(self.gate, frame.envelopes[1]);
         let contour = if parameters[FILTER_ENVELOPE_SOURCE] == 0. {
             first_envelope
         } else {
             amplitude
         };
-        let signal = self.oscillators.mix(
+        let sources = self.oscillators.selector_volts(
             parameters,
             &coefficients.pitch_path,
             key,
             first_envelope,
             modulation,
         );
+        let signal = self
+            .mixer
+            .tp4_volts(sources, frame.mixer, &coefficients.mixer)
+            .map(|volts| volts / crate::filter::TP4_PEAK_VOLTS);
         let cutoff_hz = filter_frame.cutoff_hz(key, contour);
         let filtered =
             self.filter
                 .process(signal, coefficients.filter.circuit, filter_frame, cutoff_hz);
-        for sample in self
-            .amplifier
-            .process(filtered, amplitude, level, coefficients.output_rates)
-        {
+        for sample in self.amplifier.process(
+            filtered,
+            amplitude,
+            frame.amplifier,
+            coefficients.output_rates,
+        ) {
             self.decimator.push(sample as f32);
         }
         if !self.gate && amplitude < 0.00001 {
@@ -126,7 +141,7 @@ mod tests {
         let mut voice = Voice::default();
         let mut continuous = OscillatorPair::default();
         let step = |pair: &mut OscillatorPair| {
-            pair.mix(&parameters, &coefficients.pitch_path, 69, 0., modulation)
+            pair.selector_volts(&parameters, &coefficients.pitch_path, 69, 0., modulation)
         };
         for _ in 0..79 {
             assert_eq!(
@@ -134,8 +149,12 @@ mod tests {
                     &parameters,
                     &coefficients,
                     frame,
-                    Level::default(),
-                    crate::envelope::Controller::default().advance(&coefficients.envelopes),
+                    ControllerFrame {
+                        mixer: coefficients.mixer.advance(&mut Default::default())[0],
+                        amplifier: Level::default(),
+                        envelopes: crate::envelope::Controller::default()
+                            .advance(&coefficients.envelopes),
+                    },
                     modulation
                 ),
                 0.

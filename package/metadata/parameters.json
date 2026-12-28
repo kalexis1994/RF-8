@@ -1297,6 +1297,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 60,
+      "id": "mixer-board",
+      "name": "Mixer Board",
+      "page": "osc",
+      "order": 60,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

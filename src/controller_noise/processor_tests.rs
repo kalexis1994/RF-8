@@ -72,16 +72,16 @@ fn version_ten_programs_preserve_both_board_choices_and_default_to_follow() {
         assert_eq!(synth.parameters[LOWER_NOISE_BOARD], 0.);
         for lower in [0., 1., 2.] {
             assert!(synth.set_parameter(LOWER_NOISE_BOARD as u32, lower));
-            let mut state = [0; 244];
-            assert_eq!(synth.save_state(&mut state), Some(244));
-            assert_eq!(&state[..4], b"RF8\x0b");
+            let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+            assert_eq!(synth.save_state(&mut state), Some(state.len()));
+            assert_eq!(&state[..4], b"RF8\x0c");
             assert_eq!(&state[4..240], &previous[4..]);
             let mut recalled = Rf8Processor::default();
             assert!(recalled.load_state(&state));
             assert_eq!(synth.parameters, recalled.parameters);
             assert!(!recalled.load_state(&state[..240]));
             for invalid in [f32::NAN, -1., 0.5, 3.] {
-                state[240..].copy_from_slice(&invalid.to_le_bytes());
+                state[240..244].copy_from_slice(&invalid.to_le_bytes());
                 assert!(!recalled.load_state(&state));
                 assert_eq!(synth.parameters, recalled.parameters);
             }

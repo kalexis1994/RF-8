@@ -82,8 +82,11 @@ polarity. See also the [comparison projects](vco/public_projects.md).
 
 ### Mixer, high-pass and resonant filter
 
-[Owner's manual, pp. 19–20](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=19)
-describes a proportional blend with equal contributions at center. The
+[Owner's manual, printed pp. 18–19](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=19)
+describes a continuous blend with equal contributions at center. The
+[source mixer](mixer/circuit_model.md) models the two IC2 outputs, the
+individual BA662 levels and IC24 with its feedback capacitor. The early
+circuit has a different [center response](mixer/results.md). The
 high-pass precedes the resonant filter. The documented low end of the HPF
 control passes the input unchanged. RF-8 bypasses the variable HPF at zero.
 

@@ -8,8 +8,10 @@ control laws below and adds individual IR3109 pair calibration.
 Use the [second edition module drawing, p. 12](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12)
 and the [later controller, p. 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36).
 Part designators below refer to voice A. Each of the eight voices has
-independent capacitors. The simulation begins with a centered representation
-of TP4 and ends at the coupling network into the VCA. Gain normalization,
+independent capacitors. The filter experiments use a centered TP4
+test signal. From 0.16.0 the [source mixer](../mixer/circuit_model.md)
+feeds modeled module TP4 volts, including DC. The path ends at
+the coupling network into the VCA. Gain normalization,
 the VCA envelope, the decimator and the output safety curve are separate.
 
 ## Signal and feedback

@@ -25,6 +25,13 @@ pub struct NoiseCoefficients {
 }
 
 impl NoiseCoefficients {
+    pub fn with_mixer_load(mut self, selected: bool) -> Self {
+        if selected {
+            self.parts.connect_noise_bus(crate::mixer::NOISE_BUS_OHMS);
+        }
+        self
+    }
+
     pub fn new(sample_rate_hz: f32) -> Self {
         Self {
             parts: Components::default(),

@@ -120,8 +120,10 @@ additional low-frequency shaping from the coupling capacitors.
 C1 (1 µF) and R2 (100 kΩ) give a 1.59 Hz output high-pass. R7 (1 kΩ)
 feeds D19/D20 at +10 and −5 V. The forward-drop model softens overloads
 beyond the rails. TR7 is upstream of this protection. SW1 remains open
-in normal operation. The simulation omits service grounding and loading
-from cable, voice inputs and measuring probes.
+in normal operation. From 0.16.0 the four selected
+[voice mixer inputs](../mixer/circuit_model.md) load the bus and raise
+the C1 corner to 13.34 Hz. The tests in this chapter use the unloaded
+reference. Service grounding, cables and probes remain outside the model.
 
 [NoiseCalibration](../../src/controller_noise/calibration.rs) supports
 separate TR8, VR1 and IC3 profiles in A–D and E–H order. The 0–4 source
@@ -129,5 +131,4 @@ ratio bound is a numerical guard. These settings survive resets and
 patch recall. State v10 added Noise Board at index 58. State v11 adds
 E–H Noise Board at index 59 with Follow, Late and Early encoded as 0,
 1 and 2. Earlier states follow the first controller. The common Whole-mode
-sample and hold always uses A–D. Mixed revisions affect the noise path
-alone. See [replacement and level matching](hardware_evidence.md).
+sample and hold always uses A–D. Mixer Board can follow these revisions when set to Match Noise. See [replacement and level matching](hardware_evidence.md).

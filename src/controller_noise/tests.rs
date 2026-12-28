@@ -160,7 +160,7 @@ fn previous_programs_use_the_revised_board_and_invalid_states_are_atomic() {
         assert!(synth.set_parameter(NOISE_BOARD as u32, 1.));
         let mut state = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(synth.save_state(&mut state), Some(state.len()));
-        assert_eq!(&state[..4], b"RF8\x0b");
+        assert_eq!(&state[..4], b"RF8\x0c");
         assert_eq!(&state[4..236], &previous[4..]);
         assert!(synth.set_parameter(NOISE_BOARD as u32, 0.));
         assert!(synth.load_state(&state));
@@ -188,6 +188,38 @@ fn early_series_trim_affects_the_tl082_path_only() {
         } else {
             assert_eq!(high, nominal);
             assert_eq!(low, nominal);
+        }
+    }
+}
+
+#[test]
+fn mixer_load_at_controller_tp4_preserves_the_tr7_tap() {
+    let open = NoiseCoefficients::new(48000.);
+    let connected = NoiseCoefficients::new(48000.).with_mixer_load(true);
+    for early in [false, true] {
+        for low in [false, true] {
+            let mut source = ControllerNoise::default();
+            let mut loaded = ControllerNoise::default();
+            let mut direct_power = 0.;
+            let mut loaded_power = 0.;
+            for _ in 0..48000 {
+                let a = source.sample(&open, early, low, 0);
+                let b = loaded.sample(&connected, early, low, 0);
+                assert_eq!(a.sample_hold.volts, b.sample_hold.volts);
+                direct_power += a
+                    .audio_volts
+                    .map(|v| f64::from(v).powi(2))
+                    .iter()
+                    .sum::<f64>();
+                loaded_power += b
+                    .audio_volts
+                    .map(|v| f64::from(v).powi(2))
+                    .iter()
+                    .sum::<f64>();
+            }
+            let ratio = (loaded_power / direct_power).sqrt();
+            println!("Controller TP4 early={early} low={low} loaded/open RMS {ratio:.5}");
+            assert!((0.84..0.94).contains(&ratio));
         }
     }
 }

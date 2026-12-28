@@ -3,7 +3,7 @@
 use crate::bipolar::THERMAL_PAIR_VOLTS;
 use std::f64::consts::PI;
 
-pub(super) const TP4_PEAK_VOLTS: f64 = 5.;
+pub(crate) const TP4_PEAK_VOLTS: f64 = 5.;
 const STAGE_FEEDBACK: f64 = 68e3;
 const STAGE_GROUND: f64 = 560.;
 const SOURCE_RESISTANCE: f64 = 150e3;

@@ -16,7 +16,7 @@ mod measurements;
 
 use crate::parameters::*;
 pub(crate) use decimator::Decimator;
-use integrator::{Integrator, RESET_VOLTS, Tap};
+use integrator::{Integrator, Tap};
 pub use pitch::PitchPath;
 pub(crate) use pitch::SUBSTEPS;
 use pitch::{MINIMUM_DUTY, PitchMemory, charging_current, frequency_hz};
@@ -45,7 +45,6 @@ struct Controls {
     first_tap: Tap,
     second_tap: Tap,
     synchronized: bool,
-    balance: f64,
 }
 
 impl Controls {
@@ -98,20 +97,19 @@ impl Controls {
             first_tap,
             second_tap,
             synchronized: parameters[OSCILLATOR_SYNC] > 0.5,
-            balance: parameters[OSCILLATOR_MIX] as f64,
         }
     }
 }
 
 impl OscillatorPair {
-    pub fn mix(
+    pub fn selector_volts(
         &mut self,
         parameters: &Parameters,
         path: &PitchPath,
         key: u8,
         envelope: f32,
         modulation: Modulation,
-    ) -> [f64; SUBSTEPS] {
+    ) -> [[f64; 2]; SUBSTEPS] {
         let mut controls = Controls::read(
             &self.calibration,
             parameters,

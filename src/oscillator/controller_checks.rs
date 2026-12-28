@@ -76,8 +76,9 @@ fn shaper_feedback_preserves_charge_and_area_across_subdivision() {
     for resistance in [10e3, 100e3] {
         let mut full = -0.2;
         let mut split = full;
-        let whole = waveform_conversion::Feedback::new(5e-6, resistance).advance(&mut full, 0.37);
-        let section = waveform_conversion::Feedback::new(1e-6, resistance);
+        let whole =
+            crate::rc_feedback::RcFeedback::new(5e-6, resistance, 100e-12).advance(&mut full, 0.37);
+        let section = crate::rc_feedback::RcFeedback::new(1e-6, resistance, 100e-12);
         let sum: f64 = (0..5).map(|_| section.advance(&mut split, 0.37)).sum();
         assert!((split - full).abs() < 1e-12);
         assert!((sum / 5. - whole).abs() < 1e-12);
@@ -88,7 +89,6 @@ fn shaper_feedback_preserves_charge_and_area_across_subdivision() {
 fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
     let mut settings = FACTORY_PROGRAMS[0].1;
     settings[OSCILLATOR_TWO_WAVEFORM] = 3.;
-    settings[OSCILLATOR_MIX] = 1.;
     settings[CROSS_MODULATION] = 1.;
     let path = PitchPath::new(&settings, 48000.);
     let motion = Modulation {
@@ -96,11 +96,14 @@ fn noise_reaches_every_mixer_substep_and_modulates_the_master() {
         ..STILL
     };
     let mut pair = OscillatorPair::default();
-    let mixed = pair.mix(&settings, &path, 69, 0., motion);
-    for (output, volts) in mixed.into_iter().zip(motion.noise_volts) {
-        assert!((output - f64::from(volts) / 5.).abs() < 1e-12);
+    let selected = pair.selector_volts(&settings, &path, 69, 0., motion);
+    for (output, volts) in selected.into_iter().zip(motion.noise_volts) {
+        assert!((output[1] - f64::from(volts)).abs() < 1e-12);
     }
-    settings[OSCILLATOR_MIX] = 0.;
-    let master = |motion| OscillatorPair::default().mix(&settings, &path, 69, 0., motion);
+    let master = |motion| {
+        OscillatorPair::default()
+            .selector_volts(&settings, &path, 69, 0., motion)
+            .map(|pair| pair[0])
+    };
     assert_ne!(master(motion), master(STILL));
 }

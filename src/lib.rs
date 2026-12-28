@@ -6,16 +6,19 @@ mod controller_noise;
 mod envelope;
 mod filter;
 mod lfo;
+mod mixer;
 mod oscillator;
 mod parameters;
 mod patch_state;
 mod performance;
+mod rc_feedback;
 mod voice;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
 pub use controller_noise::NoiseCalibration;
 pub use envelope::{EnvelopeCalibration, EnvelopeTiming};
 pub use filter::FilterCalibration;
 pub use lfo::LfoCalibration;
+pub use mixer::MixerCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
 use performance::Performance;
@@ -44,6 +47,13 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Install VR13, VR15 and effective OTA offsets for voices A through H.
+    pub fn set_mixer_calibration(&mut self, profiles: [MixerCalibration; 8]) {
+        for (voice, profile) in self.performance.voices.iter_mut().zip(profiles) {
+            voice.mixer.calibration = profile;
+        }
+    }
+
     /// Install independent noise profiles for A–D and E–H without resetting C90.
     pub fn set_noise_calibration(&mut self, profiles: [NoiseCalibration; 2]) {
         for (source, profile) in self.performance.noise_sources.iter_mut().zip(profiles) {
