@@ -26,6 +26,7 @@ const labels = {
   "filter-envelope-source": ["Env I", "Env II"],
   "oscillator-sync": ["Off", "On"],
   "arpeggiator-enabled": ["Off", "On"],
+  "vca-lfo-modulation": ["Off", "1", "2", "3"],
   "vcf-calibration": ["Late", "Early"],
   "filter-slope": ["12 dB", "24 dB"],
 };

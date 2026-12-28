@@ -1,5 +1,9 @@
 //! Validate host metadata and compile named parameter indices and programs.
 //! No JSON parsing or string lookup is needed in the audio callback.
+#[path = "build_support/amplifier_bias.rs"]
+mod amplifier_bias;
+#[path = "build_support/emitter.rs"]
+mod emitter;
 #[path = "build_support/filter_bias.rs"]
 mod filter_bias;
 #[path = "build_support/oscillator_tables.rs"]
@@ -83,6 +87,13 @@ fn main() {
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("filter_bias.rs"),
         bias,
+    )
+    .unwrap();
+    println!("cargo:rerun-if-changed=build_support/emitter.rs");
+    println!("cargo:rerun-if-changed=build_support/amplifier_bias.rs");
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("amplifier_bias.rs"),
+        amplifier_bias::tables(),
     )
     .unwrap();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");

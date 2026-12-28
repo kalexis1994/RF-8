@@ -1,4 +1,5 @@
 use crate::{
+    amplifier::{Amplifier, ControllerRates, Level, OutputRates},
     envelope::Envelope,
     filter::{FilterCoefficients, FilterFrame, VoiceFilter},
     oscillator::Decimator,
@@ -12,6 +13,8 @@ pub struct VoiceCoefficients {
     pub noise: crate::controller_noise::NoiseCoefficients,
     envelopes: [[f32; 4]; 2],
     pub filter: FilterCoefficients,
+    pub amplifier_control: ControllerRates,
+    output_rates: OutputRates,
     pitch_path: PitchPath,
 }
 impl VoiceCoefficients {
@@ -47,6 +50,10 @@ impl VoiceCoefficients {
                 ]),
             ],
             filter: FilterCoefficients::new(sample_rate_hz),
+            amplifier_control: ControllerRates::new(1. / f64::from(sample_rate_hz)),
+            output_rates: OutputRates::new(
+                1. / (f64::from(sample_rate_hz) * crate::oscillator::SUBSTEPS as f64),
+            ),
             pitch_path: PitchPath::new(parameters, sample_rate_hz),
         }
     }
@@ -61,6 +68,7 @@ pub struct Voice {
     pub(crate) oscillators: OscillatorPair,
     envelopes: [Envelope; 2],
     pub(crate) filter: VoiceFilter,
+    pub(crate) amplifier: Amplifier,
     decimator: Decimator,
 }
 
@@ -73,6 +81,7 @@ impl Voice {
             age,
             oscillators: self.oscillators,
             filter: self.filter,
+            amplifier: self.amplifier,
             decimator: self.decimator,
             ..Self::default()
         };
@@ -82,6 +91,7 @@ impl Voice {
         parameters: &Parameters,
         coefficients: &VoiceCoefficients,
         filter_frame: FilterFrame,
+        level: Level,
         modulation: Modulation,
     ) -> f32 {
         let key = if self.age == 0 { 69 } else { self.key };
@@ -106,9 +116,12 @@ impl Voice {
             modulation,
         );
         let cutoff_hz = filter_frame.cutoff_hz(key, contour);
-        for sample in
+        let filtered =
             self.filter
-                .process(signal, coefficients.filter.circuit, filter_frame, cutoff_hz)
+                .process(signal, coefficients.filter.circuit, filter_frame, cutoff_hz);
+        for sample in self
+            .amplifier
+            .process(filtered, amplitude, level, coefficients.output_rates)
         {
             self.decimator.push(sample as f32);
         }
@@ -116,7 +129,7 @@ impl Voice {
             self.active = false;
             return 0.;
         }
-        amplitude * self.decimator.output()
+        self.decimator.output()
     }
 }
 
@@ -144,7 +157,13 @@ mod tests {
         };
         for _ in 0..79 {
             assert_eq!(
-                voice.render_sample(&parameters, &coefficients, frame, modulation),
+                voice.render_sample(
+                    &parameters,
+                    &coefficients,
+                    frame,
+                    Level::default(),
+                    modulation
+                ),
                 0.
             );
             step(&mut continuous);

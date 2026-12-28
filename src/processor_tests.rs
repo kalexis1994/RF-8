@@ -264,7 +264,7 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
     assert!(processor.load_state(&bytes));
     assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
     assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
-    assert_eq!(&processor.parameters[42..], &[0.; 5]);
+    assert_eq!(&processor.parameters[42..47], &[0.; 5]);
     bytes[3] = 3;
     assert!(!processor.load_state(&bytes));
 }
@@ -278,12 +278,14 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
         (TUNING_SPREAD_CENTS, 3.),
         (FLYBACK_MICROSECONDS, 0.77),
         (VCF_SPREAD, 0.72),
+        (VCA_LEVEL, 0.85),
+        (VCA_LFO_MODULATION, 3.),
     ] {
         assert!(first.set_parameter(index as u32, value));
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x05");
+    assert_eq!(&bytes[..4], b"RF8\x06");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);
@@ -354,7 +356,7 @@ fn previous_filter_states_restore_late_calibration_and_early_recall_is_exact() {
     let late = render(&mut instrument, &note);
     assert!(instrument.set_parameter(VCF_CALIBRATION as u32, 1.));
     let mut state = [0; 4 + 4 * PARAMETER_COUNT];
-    assert_eq!(instrument.save_state(&mut state), Some(192));
+    assert_eq!(instrument.save_state(&mut state), Some(200));
     assert!(instrument.load_state(&previous));
     assert_eq!(instrument.parameters[VCF_CALIBRATION], 0.);
     assert_eq!(render(&mut instrument, &note), late);

@@ -5,8 +5,9 @@ provide a starting set of independent measurements. These are targets for
 simulation and reference captures. None of the analog readings below has
 been measured on an original instrument in this project.
 
-See the [oscillator experiments](vco/thermal_and_reset.md) and
-[filter experiments](vcf/hardware_evidence.md) for simulation results.
+See the [oscillator experiments](vco/thermal_and_reset.md),
+[filter experiments](vcf/hardware_evidence.md) and
+[amplifier tests](vca/results.md) for simulation results.
 
 ## Circuit targets in dependency order
 
@@ -17,7 +18,7 @@ See the [oscillator experiments](vco/thermal_and_reset.md) and
 | 3 | p. 26 §11 | 30 µs pulse space at C2 in the prescribed setup | Measure edge times in seconds and check the documented inversion on later units. At 48 kHz this space spans 1.44 samples. Measure fractional edges before decimation. |
 | 4 | p. 27 §12 | 10 V peak-to-peak at TP4 for each oscillator alone | Compare level, DC offset and harmonic ratios across waveforms. Calibrate a common scale before normalizing any captures. |
 | 5 | p. 27 §§13–17 | VCF tracking, width, contour depth, tuning and resonance | Use the prescribed order. Compare the C2 and C4 periods, then test both slope taps and the resonance decay trace. The [filter tests](vcf/results.md) cover complex gain, pulse decay, tuning and nonlinear integration. A calibrated TP6 trace remains open. |
-| 6 | p. 28 §§18–19 | 3 V peak-to-peak level target and small gate-induced DC shift | Compare the indicated test point under the published setup. Keep the output safety curve outside the voice in these measurements. |
+| 6 | p. 28 §§18–19 | 3 V peak-to-peak level target and small gate-induced DC shift | The [TP6 tests](vca/results.md) check gain at both taps and null a simulated gate offset. Measure LM-39 and TP6 together on a documented unit. |
 | 7 | p. 28 §20 | ENV 1 at TP8 and ENV 2 at TP7 | Measure 10%, 50%, 90% and peak times with the documented gate, then early release and retrigger. Track the nominal 5 s and trim 6 s cases separately. |
 | 8 | p. 29 §§21–24 | LFO delay, pitch modulation, filter depth and noise | Check the approximately 4 s delay setting and the two-octave total pitch excursion. Compare noise spectra between ranges and correlation across voices. |
 | 9 | p. 29 §26 and owner's manual pp. 24–25 | FSK and memory | Use authorized data dumps. Change one slider at a time, preserve raw bytes and require encode/decode round trips before writing banks. |

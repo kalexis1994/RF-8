@@ -9,6 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
     panel: crate::filter::Panel,
+    amplifier: crate::amplifier::Controller,
     arpeggiator: Arpeggiator,
     random_state: u32,
     noise_sources: [crate::controller_noise::ControllerNoise; 2],
@@ -25,6 +26,10 @@ fn vibrato_octaves(panel_semitones: f32, wheel: f32, waveform: f32) -> f32 {
 
 impl Performance {
     pub fn reset(&mut self) {
+        let amplifiers = self
+            .voices
+            .each_ref()
+            .map(|voice| voice.amplifier.calibration);
         let filters = self.voices.each_ref().map(|voice| voice.filter.calibration);
         let calibration = self
             .voices
@@ -35,8 +40,9 @@ impl Performance {
             ..Self::default()
         };
         self.set_calibration(calibration);
-        for (voice, profile) in self.voices.iter_mut().zip(filters) {
-            voice.filter.calibration = profile;
+        for ((voice, filter), amplifier) in self.voices.iter_mut().zip(filters).zip(amplifiers) {
+            voice.filter.calibration = filter;
+            voice.amplifier.calibration = amplifier;
         }
     }
 
@@ -186,6 +192,9 @@ impl Performance {
         let filter = self
             .panel
             .advance(parameters, &coefficients.filter, modulator);
+        let level = self
+            .amplifier
+            .advance(parameters, coefficients.amplifier_control, modulator);
         let drift = self.thermal.advance(&coefficients.thermal);
         let mut sum = 0.;
         for (index, voice) in self.voices.iter_mut().enumerate() {
@@ -200,6 +209,7 @@ impl Performance {
                 parameters,
                 coefficients,
                 filter.for_voice(index, &voice.filter.calibration),
+                level,
                 modulation,
             );
         }

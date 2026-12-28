@@ -102,7 +102,7 @@ VCA. Each path includes its own approximation to a 1 µF bipolar capacitor
 working into 100 kΩ + 470 Ω. We keep both paths charged, neglecting FET
 leakage, switching noise and off-state loading. The output is divided by
 5 × A to restore RF-8's nominal full-scale convention. This gain is
-independent of resonance. Absolute VCA gain awaits a separate calibration.
+independent of resonance. The [VCA model](../vca/circuit_model.md) restores volts at its input and calibrates gain at TP6.
 
 ## Numerical implementation
 

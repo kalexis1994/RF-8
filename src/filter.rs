@@ -9,6 +9,9 @@ mod variation;
 pub(crate) use controls::{FilterCoefficients, FilterFrame, Panel};
 use network::*;
 
+/// Voltage at the selected coupling network, before R160A/R161A attenuation.
+pub(crate) const OUTPUT_VOLTS_PER_UNIT: f64 = TP4_PEAK_VOLTS * SOURCE_GAIN;
+
 // VR14 production trim. The service tuning procedure uses a higher gain.
 const MAXIMUM_RESONANCE: f64 = 3.83;
 
@@ -66,7 +69,7 @@ impl VoiceFilter {
             let shallow = circuit.output.highpass(&mut self.output_memory[0], taps[0]);
             let steep = circuit.output.highpass(&mut self.output_memory[1], taps[1]);
             let selected = if frame.four_pole { steep } else { shallow };
-            selected / (TP4_PEAK_VOLTS * SOURCE_GAIN)
+            selected / OUTPUT_VOLTS_PER_UNIT
         };
         input.map(|sample| {
             let first = step(sample);

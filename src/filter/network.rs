@@ -1,9 +1,9 @@
 //! JP-8 service notes p. 12, module board. Values are in ohms, farads,
 //! seconds and volts. Alternating pole signs are absorbed into the states.
+use crate::bipolar::THERMAL_PAIR_VOLTS;
 use std::f64::consts::PI;
 
 pub(super) const TP4_PEAK_VOLTS: f64 = 5.;
-const THERMAL_PAIR_VOLTS: f64 = 2. * 8.617_333_262e-5 * 298.15;
 const STAGE_FEEDBACK: f64 = 68e3;
 const STAGE_GROUND: f64 = 560.;
 const SOURCE_RESISTANCE: f64 = 150e3;

@@ -1,5 +1,7 @@
 //! Portable RackForge adapter. Audio processing lives in the synthesis modules.
+mod amplifier;
 mod arpeggiator;
+mod bipolar;
 mod controller_noise;
 mod envelope;
 mod filter;
@@ -8,6 +10,7 @@ mod parameters;
 mod patch_state;
 mod performance;
 mod voice;
+pub use amplifier::AmplifierCalibration;
 pub use filter::FilterCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
@@ -34,6 +37,13 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Set VR17, VR18 and IC28 matching for physical voices A through H.
+    pub fn set_amplifier_calibration(&mut self, profiles: [AmplifierCalibration; 8]) {
+        for (voice, profile) in self.performance.voices.iter_mut().zip(profiles) {
+            voice.amplifier.calibration = profile;
+        }
+    }
+
     /// Set eight independent filter profiles in physical voice order A..H.
     pub fn set_filter_calibration(&mut self, profiles: [FilterCalibration; 8]) {
         for (voice, profile) in self.performance.voices.iter_mut().zip(profiles) {

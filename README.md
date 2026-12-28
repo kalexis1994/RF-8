@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.8.0 reads states v1 through v5 and writes v5.
+a new Rust implementation. Version 0.9.0 reads states v1 through v6 and writes v6.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 47 controls across six sections.
+internal arpeggiator. The panel exposes 49 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -62,6 +62,21 @@ The service oscillation trim is available to the Rust test harness.
 [Filter circuit and sources](docs/vcf/circuit_model.md) ·
 [Calibration and measured simulation results](docs/vcf/results.md)
 
+## Amplifier model
+
+In **Env II · VCA**, **VCA Level** controls the envelope gain of each
+voice. **Volume** remains the master gain. **VCA LFO Mod** selects Off,
+1, 2 or 3. Try a sustained note with a square LFO at 4 Hz and vibrato,
+PWM and filter modulation set to zero to isolate the tremolo.
+
+States v1–v5 load with full VCA level and tremolo off. The nonlinear
+gain curve, control timing and placement before the decimator can
+change the sound of older patches. The native calibration API supports
+independent level and balance trims on all eight voices.
+
+[Amplifier circuit and assumptions](docs/vca/circuit_model.md) ·
+[TP6 calibration, distortion and verification](docs/vca/results.md)
+
 ## Build and verify
 
 Use Rust 1.98.0 with the wasm32-unknown-unknown target and a sibling checkout
@@ -78,7 +93,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.8.0.rfplugin
+rackforge-store pack package RF-8-0.9.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -92,7 +107,7 @@ play a built package.
 - [Performance](src/performance.rs) assigns voices and handles MIDI. The
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
-  [envelopes](src/envelope.rs) and [filter](src/filter.rs).
+  [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
 - [Parameter metadata](package/metadata/parameters.json) defines parameter
   IDs, indices, ranges and defaults. [Factory overrides](programs/factory.json)
   use those IDs. [The Rust build script](build.rs) validates them against the
