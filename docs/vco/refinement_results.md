@@ -68,6 +68,9 @@ State v2 remains 172 bytes.
 
 ## Outstanding physical checks
 
+The [hardware evidence review](hardware_evidence.md) separates the TP4 pulse
+calibration from the IC13A sine label and checks a measured diode curve.
+
 Log serial, PROM, trims, temperature and probe loading. On a warmed board,
 measure the 3 V and 8 V pitch errors per core, then reserve intermediate
 keys. Compare KCV and LM-16 while toggling LOW and changing keys. Capture

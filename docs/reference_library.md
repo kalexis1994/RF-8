@@ -23,6 +23,10 @@ regional bulletins, a transistor-level die model or an authenticated firmware du
 
 ## Secondary evidence
 
+See the [oscillator hardware evidence](vco/hardware_evidence.md) for a
+14-bit JP-8 repair comparison, the probe locations and an independent
+1S2473 sensitivity check.
+
 | Reference | What it contributes | Boundary |
 | --- | --- | --- |
 | [Electric Druid, IR3109 filter designs](https://electricdruid.net/roland-filter-designs-with-the-ir3109-or-as3109/) | Jupiter 8 section and redraw of the second and fourth stage outputs | The AS3109 buffer figures describe a replacement device. Avoid treating them as original Roland limits. |
