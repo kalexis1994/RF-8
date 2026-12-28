@@ -75,15 +75,27 @@ impl OscillatorCalibration {
         (ideal - self.offset_octaves) * self.volts_per_octave
     }
 
-    pub(super) fn key_voltage(self, midi_key: u8, range_semitones: f64) -> f64 {
+    pub(crate) fn effective_pitch(self, volts: f64) -> f64 {
+        self.modulation(volts) + self.offset_octaves
+    }
+
+    fn ideal_voltage(midi_key: u8, range_semitones: f64) -> f64 {
         let key_number = f64::from(midi_key) - 36. + 12. + range_semitones;
-        let ideal = 8. - (84. - key_number) / 12.;
-        let control = self.control_voltage(ideal);
-        if !(0.0..10.0).contains(&control) {
-            return ideal;
+        8. - (84. - key_number) / 12.
+    }
+
+    pub(crate) fn converter_voltage(self, key: u8, range: f64, bits: usize) -> f64 {
+        let command = self.control_voltage(Self::ideal_voltage(key, range));
+        if !(0.0..10.0).contains(&command) {
+            return command;
         }
-        let code = (control / PITCH_STEP_VOLTS).round().min(16383.);
-        self.modulation(code * PITCH_STEP_VOLTS) + self.offset_octaves
+        let levels = (1 << bits) as f64;
+        let step = 10. / levels;
+        (command / step).round().min(levels - 1.) * step
+    }
+
+    pub(super) fn key_voltage(self, midi_key: u8, range_semitones: f64) -> f64 {
+        self.effective_pitch(self.converter_voltage(midi_key, range_semitones, 14))
     }
 
     pub(super) fn modulation(self, volts: f64) -> f64 {

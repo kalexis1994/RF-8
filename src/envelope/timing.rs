@@ -40,7 +40,7 @@ impl EnvelopeTiming {
 }
 
 // 10 kΩ B track, 4.7 kΩ across the high segment on A, D and R only.
-fn loaded_wiper(position: f64) -> f64 {
+pub(crate) fn loaded_wiper(position: f64) -> f64 {
     let upper = 1. - position;
     position / (position + upper * 0.47 / (upper + 0.47))
 }

@@ -1470,6 +1470,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 68,
+      "id": "control-path",
+      "name": "Control DAC",
+      "page": "osc",
+      "order": 68,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

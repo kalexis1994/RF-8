@@ -160,7 +160,7 @@ fn previous_programs_use_the_revised_board_and_invalid_states_are_atomic() {
         assert!(synth.set_parameter(NOISE_BOARD as u32, 1.));
         let mut state = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(synth.save_state(&mut state), Some(state.len()));
-        assert_eq!(&state[..4], b"RF8\x0e");
+        assert_eq!(&state[..4], b"RF8\x0f");
         assert_eq!(&state[4..236], &previous[4..]);
         assert!(synth.set_parameter(NOISE_BOARD as u32, 0.));
         assert!(synth.load_state(&state));

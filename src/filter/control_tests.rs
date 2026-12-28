@@ -152,3 +152,25 @@ fn eight_physical_profiles_are_repeatable_and_centered() {
         assert!(sum.into_iter().all(|value| value.abs() < 1e-8));
     }
 }
+
+#[test]
+fn scanned_hpf_follows_r158_and_c35_into_four_voice_inputs() {
+    let mut settings = FACTORY_PROGRAMS[0].1;
+    settings[CONTROL_PATH] = 1.;
+    settings[HIGHPASS_CUTOFF] = 0.;
+    let rates = FilterCoefficients::new(48000.);
+    let mut panel = Panel::default();
+    assert_eq!(panel.advance(&settings, &rates, 0.).highpass_hz, 0.);
+    settings[HIGHPASS_CUTOFF] = 1.;
+    let mut steady = Panel::default();
+    let full = steady.advance(&settings, &rates, 0.).highpass_hz;
+    let mut actual = 0.;
+    for _ in 0..480 {
+        actual = panel.advance(&settings, &rates, 0.).highpass_hz;
+    }
+    settings[HIGHPASS_CUTOFF] = (1. - (-26f64 / 22.).exp()) as f32;
+    let expected = Panel::default().advance(&settings, &rates, 0.).highpass_hz;
+    assert!((actual - expected).abs() < 0.001);
+    println!("Scanned HPF after 10 ms {actual:.3} Hz, endpoint {full:.3} Hz");
+    assert!((2500.0..2900.).contains(&full));
+}

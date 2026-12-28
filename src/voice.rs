@@ -16,7 +16,7 @@ pub struct VoiceCoefficients {
     pub filter: FilterCoefficients,
     pub amplifier_control: ControllerRates,
     output_rates: OutputRates,
-    pitch_path: PitchPath,
+    pub(crate) pitch_path: PitchPath,
 }
 impl VoiceCoefficients {
     pub fn new(
@@ -58,6 +58,7 @@ pub struct Voice {
     pub(crate) amplifier: Amplifier,
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct ControllerFrame {
     pub mixer: crate::mixer::Levels,
     pub amplifier: Level,

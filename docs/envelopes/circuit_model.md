@@ -28,7 +28,8 @@ the chip's internal conversion can all change intermediate times.
 
 On the [late controller, p. 36](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=36)
 the multiplexer holds the control levels. The model takes A, D and R
-as held between edits. For sustain, IC23 and IC25 use equal 47 kΩ
+as held between edits in Direct. The [scanned controller](../controller/circuit_model.md)
+samples the loaded tap through its 8-bit path in both hardware modes. For sustain, IC23 and IC25 use equal 47 kΩ
 feedback and ground resistors, giving a nominal gain of two. R151/C26
 and R162/C64 give 1 kΩ × 10 µF = 10 ms. Each four-voice board has a
 [controller](../../src/envelope/controller.rs) with two such poles.

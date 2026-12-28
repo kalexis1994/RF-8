@@ -52,6 +52,10 @@ pub struct PitchPath {
 }
 
 impl PitchPath {
+    pub(crate) fn set_depths(&mut self, parameters: &Parameters) {
+        self.cross_gain = 3. / (0.5 * RESET_VOLTS) * f64::from(parameters[CROSS_MODULATION]);
+        self.fine_volts = f64::from(parameters[OSCILLATOR_TWO_CENTS]) / 1200.;
+    }
     pub fn new(parameters: &Parameters, sample_rate_hz: f32) -> Self {
         let seconds = 1. / (SUBSTEPS as f64 * sample_rate_hz as f64);
         Self {

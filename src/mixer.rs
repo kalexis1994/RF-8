@@ -49,6 +49,11 @@ impl Coefficients {
         }
     }
 
+    pub fn advance_board(&self, controller: &mut Controller, board: usize) -> Levels {
+        controller.advance(&self.commands[board])
+    }
+
+    #[cfg(test)]
     pub fn advance(&self, controllers: &mut [Controller; 2]) -> [Levels; 2] {
         std::array::from_fn(|i| controllers[i].advance(&self.commands[i]))
     }

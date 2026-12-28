@@ -14,6 +14,7 @@ function request(method, params = {}) {
   });
 }
 const labels = {
+  "control-path": ["Direct", "14-bit", "12-bit"],
   "output-noise": ["Off", "Lynx ref"],
   "output-jack": ["Mix", "Line", "XLR", "Phones"],
   "line-pad": ["0 dB", "−20 dB"],

@@ -3,6 +3,7 @@ mod calibration;
 mod controller;
 mod timing;
 pub use timing::EnvelopeTiming;
+pub(crate) use timing::loaded_wiper;
 #[cfg(test)]
 mod measurements;
 #[cfg(test)]

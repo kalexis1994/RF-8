@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.19.0 reads states v1 through v14 and writes v14.
+a new Rust implementation. Version 0.20.0 reads states v1 through v15 and writes v15.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 68 controls across eight sections.
+internal arpeggiator. The panel exposes 69 controls across eight sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -16,6 +16,24 @@ holds non-arpeggiated notes and pitch bend spans roughly two semitones either wa
 Each voice mixes two oscillators before a high-pass and a resonant four-stage
 filter with selectable outputs. Envelope II drives amplitude. The filter
 can follow either envelope. All eight factory sounds were designed for RF-8.
+
+## Module controllers and pitch DAC
+
+Choose **VCO 1 + 2 → Control DAC**. Start with **14-bit** for the later
+interface or **12-bit** for the earlier pitch resolution. Both scan
+23 analog controls per four voices through an 8-bit converter. Play
+repeated notes and automate cutoff, mix or cross modulation to compare
+the held voltages with **Direct**, the 0.19.0 path. A note can start
+before its pitch slot updates. The scanned HPF also uses a revised
+load and may remove more bass at the same setting.
+
+State v15 appends Control DAC at index 68. Factory patches and earlier
+states start in Direct. Patch memory keeps the original slider values.
+Scan timings and the switch resistance are estimates. Native calibration
+can replace these estimates and supply measured converter weights.
+
+[Controller circuits and assumptions](docs/controller/circuit_model.md) ·
+[Tests and bench plan](docs/controller/results.md)
 
 ## Oscillator model
 
@@ -233,7 +251,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.19.0.rfplugin
+rackforge-store pack package RF-8-0.20.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at
@@ -248,6 +266,9 @@ play a built package.
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
 - [LFO](src/lfo.rs) runs the common clock, waveform selection, delay
   and modulation paths for Whole mode.
+- [Module controllers](src/module_controller.rs) scan the two banks of
+  panel controls. The [pitch interface](src/module_controller/pitch.rs)
+  drives the sixteen oscillator holds.
 - [Voice](src/voice.rs) connects the [oscillators](src/oscillator.rs),
   [source mixer](src/mixer.rs), [envelopes](src/envelope.rs), [filter](src/filter.rs) and [amplifier](src/amplifier.rs).
 - [Audio output](src/output_stage.rs) sums the two four-voice groups,

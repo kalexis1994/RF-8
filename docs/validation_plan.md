@@ -15,7 +15,7 @@ See the [oscillator experiments](vco/thermal_and_reset.md),
 
 | Priority | Reference | Observable | Experiment and current gap |
 | --- | --- | --- | --- |
-| 1 | p. 39, KCV | Pitch slope and offset per VCO | Run two-point tuning independently for 16 oscillators. Log cents at all intermediate keys and compare the two DAC profiles. The 14-bit model accepts independent fits. Physical inputs and the earlier converter remain open. |
+| 1 | p. 39, KCV | Pitch slope and offset per VCO | Run two-point tuning independently for 16 oscillators. Log cents at all intermediate keys and compare the two DAC profiles. [Controller tests](controller/results.md) cover both resolutions and the multiplexed holds. Measure TP1, TP2, switch apertures and KCV settling. The earlier PROM routine remains open. |
 | 2 | p. 26 §§7–10 | Center pitch and three-octave excursion | Separate zero-depth bias, full envelope depth and cross modulation at panel 5. Use the specified low-frequency sync condition. The nominal model reaches an eightfold ratio at the high plateau. |
 | 3 | p. 26 §11 | 30 µs pulse space at C2 in the prescribed setup | Measure edge times in seconds and check the documented inversion on later units. At 48 kHz this space spans 1.44 samples. Measure fractional edges before decimation. |
 | 4 | p. 27 §12 | 10 V peak-to-peak at TP4 for each oscillator alone | The [mixer tests](mixer/results.md) cover isolated pulses, phase, controller response, saw resets and output slew. Capture both LM voltages and module TP4 through a full balance sweep. |

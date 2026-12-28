@@ -46,7 +46,10 @@ That distinction determines which signals should be correlated across voices.
 The controller drawing shows RAM, latches, an 8-bit conversion path and
 4051 multiplexers feeding control destinations. Pitch uses a distinct KCV
 path. A global 14-bit quantizer applied to every slider would conflate the
-two. Recover each control's taper, polarity, sampling and settling independently.
+two. The [controller model](controller/circuit_model.md) scans 23 analog
+addresses per board and 16 separate KCV holds when Control DAC is
+set to 14-bit or 12-bit. The [bench plan](controller/results.md)
+covers code weights, switching order, acquisition and leakage.
 
 ### Pitch and oscillator core
 

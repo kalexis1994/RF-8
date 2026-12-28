@@ -19,7 +19,7 @@ pub(super) fn highpass_corner(position: f64) -> f64 {
 }
 
 pub(super) fn feedback_fraction(position: f64) -> f64 {
-    interpolate(position, BIAS.len(), |i| BIAS[i][1])
+    interpolate(position, BIAS.len(), |i| BIAS[i][2])
 }
 
 #[derive(Clone, Copy)]
@@ -27,6 +27,7 @@ pub(crate) struct FilterCoefficients {
     pub circuit: Circuit,
     panel_change: f64,
     highpass_change: f64,
+    scanned_highpass_change: f64,
 }
 
 impl FilterCoefficients {
@@ -37,6 +38,7 @@ impl FilterCoefficients {
             circuit: Circuit::new(seconds / crate::oscillator::SUBSTEPS as f64),
             panel_change: -(-seconds / 0.010).exp_m1(),
             highpass_change: -(-seconds / HIGH_PASS_SECONDS).exp_m1(),
+            scanned_highpass_change: -(-seconds / SCANNED_HIGH_PASS_SECONDS).exp_m1(),
         }
     }
 }
@@ -83,6 +85,9 @@ impl Panel {
         ]) {
             let change = match (self.initialized, index) {
                 (false, _) => 1.,
+                (_, HIGHPASS_CUTOFF) if parameters[CONTROL_PATH] != 0. => {
+                    coefficients.scanned_highpass_change
+                }
                 (_, HIGHPASS_CUTOFF) => coefficients.highpass_change,
                 _ => coefficients.panel_change,
             };
@@ -115,7 +120,12 @@ impl Panel {
         let resonance_limit = blend(MAXIMUM_RESONANCE, 3.50);
         let modulation_octaves = blend(2.49, 2.93) * lfo_depth * f64::from(lfo);
         FilterFrame {
-            highpass_hz: highpass_corner(highpass),
+            highpass_hz: if parameters[CONTROL_PATH] != 0. {
+                interpolate(highpass, BIAS.len(), |i| BIAS[i][1])
+                    / (TAU * HIGH_PASS_SCALE * HIGH_PASS_FARADS)
+            } else {
+                highpass_corner(highpass)
+            },
             highpass_position: highpass,
             resonance_position: resonance,
             resonance: feedback_fraction(resonance),

@@ -7,6 +7,8 @@ mod envelope;
 mod filter;
 mod lfo;
 mod mixer;
+mod module_controller;
+pub use module_controller::ScanCalibration;
 mod oscillator;
 mod output_stage;
 mod parameters;
@@ -21,18 +23,18 @@ pub use envelope::{EnvelopeCalibration, EnvelopeTiming};
 pub use filter::FilterCalibration;
 pub use lfo::LfoCalibration;
 pub use mixer::MixerCalibration;
+use module_controller::Board;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
 use performance::Performance;
 use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor, export_processor};
-use voice::VoiceCoefficients;
 #[cfg(test)]
 mod processor_tests;
 pub struct Rf8Processor {
     sample_rate_hz: f32,
     parameters: Parameters,
     envelope_timing: [EnvelopeTiming; 2],
-    coefficients: VoiceCoefficients,
+    controllers: [Board; 2],
     performance: Performance,
 }
 impl Default for Rf8Processor {
@@ -43,7 +45,14 @@ impl Default for Rf8Processor {
             sample_rate_hz: 48000.,
             parameters,
             envelope_timing,
-            coefficients: VoiceCoefficients::new(&parameters, 48000., &envelope_timing),
+            controllers: std::array::from_fn(|_| {
+                Board::new(
+                    &parameters,
+                    48000.,
+                    &envelope_timing,
+                    ScanCalibration::module(),
+                )
+            }),
             performance: Performance::default(),
         }
     }
@@ -69,8 +78,22 @@ impl Rf8Processor {
     }
 
     fn refresh_coefficients(&mut self) {
-        self.coefficients =
-            VoiceCoefficients::new(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+        for board in &mut self.controllers {
+            board.edit(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+        }
+    }
+
+    /// Install measured A–D, E–H and interface timings. Seed the holds on the next render.
+    pub fn set_scan_calibration(&mut self, modules: [ScanCalibration; 2], pitch: ScanCalibration) {
+        self.controllers = modules.map(|profile| {
+            Board::new(
+                &self.parameters,
+                self.sample_rate_hz,
+                &self.envelope_timing,
+                profile,
+            )
+        });
+        self.performance.set_pitch_scan(pitch);
     }
 
     /// Set the shared panel law for ENV-1 and ENV-2 without interrupting notes.
@@ -126,7 +149,9 @@ impl Processor for Rf8Processor {
     }
     fn reset(&mut self) {
         self.performance.reset();
-        self.refresh_coefficients();
+        for board in &mut self.controllers {
+            board.reset(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+        }
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {
         let parameter_index = index as usize;
@@ -201,11 +226,15 @@ impl Processor for Rf8Processor {
                 self.performance
                     .handle_midi(event.data, event.length, &self.parameters);
             }
-            frame.fill(self.performance.sample(
-                &self.parameters,
-                &self.coefficients,
-                self.sample_rate_hz,
-            ));
+            if self.parameters[CONTROL_PATH] != 0. {
+                for board in &mut self.controllers {
+                    board.advance(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+                }
+            }
+            frame.fill(
+                self.performance
+                    .sample(&self.controllers, self.sample_rate_hz),
+            );
         }
     }
 }

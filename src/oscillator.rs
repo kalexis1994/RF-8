@@ -27,6 +27,7 @@ use pitch::{MINIMUM_DUTY, PitchMemory, charging_current, frequency_hz};
 pub struct OscillatorPair {
     pub calibration: [OscillatorCalibration; 2],
     pub(crate) drift: [thermal::PitchDrift; 2],
+    pub(crate) held_pitch: Option<[f64; 2]>,
     master: Integrator,
     slave: Integrator,
     pitch: [PitchMemory; 2],
@@ -50,6 +51,7 @@ struct Controls {
 }
 
 impl Controls {
+    #[cfg(test)]
     fn read(
         calibration: &[OscillatorCalibration; 2],
         parameters: &Parameters,
@@ -57,6 +59,26 @@ impl Controls {
         key: u8,
         envelope: f32,
         modulation: Modulation,
+    ) -> Self {
+        Self::from_pitch(
+            calibration,
+            parameters,
+            path,
+            key,
+            envelope,
+            modulation,
+            None,
+        )
+    }
+
+    fn from_pitch(
+        calibration: &[OscillatorCalibration; 2],
+        parameters: &Parameters,
+        path: &PitchPath,
+        key: u8,
+        envelope: f32,
+        modulation: Modulation,
+        held_pitch: Option<[f64; 2]>,
     ) -> Self {
         let movement = match parameters[PWM_SOURCE] as u8 {
             1 => 0.,
@@ -81,11 +103,16 @@ impl Controls {
             (modulation.vibrato_octaves + 3. * envelope * parameters[PITCH_ENVELOPE_DEPTH]) as f64;
         let routing = parameters[PITCH_MODULATION_TARGET] as u8;
         let common_pitch = modulation.common_pitch_octaves as f64;
-        let first =
-            calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE]));
-        let range = f64::from(parameters[OSCILLATOR_TWO_SEMITONES]);
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
-        let second = calibration[1].key_voltage(if low { 36 } else { key }, range);
+        let [first, second] = held_pitch.unwrap_or_else(|| {
+            [
+                calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE])),
+                calibration[1].key_voltage(
+                    if low { 36 } else { key },
+                    f64::from(parameters[OSCILLATOR_TWO_SEMITONES]),
+                ),
+            ]
+        });
         let first_cv = common_pitch + if routing == 2 { 0. } else { modulation_volts };
         let second_cv = common_pitch
             + path.fine_volts
@@ -112,13 +139,14 @@ impl OscillatorPair {
         envelope: f32,
         modulation: Modulation,
     ) -> [SelectorSample; SUBSTEPS] {
-        let mut controls = Controls::read(
+        let mut controls = Controls::from_pitch(
             &self.calibration,
             parameters,
             path,
             key,
             envelope,
             modulation,
+            self.held_pitch,
         );
         std::array::from_fn(|index| {
             if let Tap::Noise(volts) = &mut controls.second_tap {

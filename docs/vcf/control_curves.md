@@ -6,6 +6,11 @@ The following results are simulations. We have no calibrated panel sweep,
 IR3109 harmonic spectrum or set of eight matched traces from an original
 JP-8. The two service trims still use the earlier fits to the TP6 drawings.
 
+**Revision in 0.20.0.** The derivation below describes Direct.
+Tracing LM-31 gives R158/C35 for the HPF and R131/C19 for VCF LFO
+depth. Both [scanned controller modes](../controller/circuit_model.md)
+use the revised HPF branch load and time constant.
+
 ## From panel position to current
 
 Follow VR1 and VR3 on [panel D, page 21](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=21),

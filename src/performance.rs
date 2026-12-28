@@ -1,14 +1,16 @@
 use crate::{
     arpeggiator::{Arpeggiator, Gate},
+    module_controller::{Board, PitchScanner},
     parameters::*,
-    voice::{Voice, VoiceCoefficients},
+    voice::Voice,
 };
 
 #[derive(Default)]
 pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
-    panel: crate::filter::Panel,
+    panel: [crate::filter::Panel; 2],
+    pitch: PitchScanner,
     mixers: [crate::mixer::Controller; 2],
     envelopes: [crate::envelope::Controller; 2],
     pub amplifier: [crate::amplifier::Controller; 2],
@@ -22,6 +24,13 @@ pub struct Performance {
     modulation_wheel: f32,
 }
 impl Performance {
+    pub fn set_pitch_scan(&mut self, profile: crate::ScanCalibration) {
+        self.pitch = PitchScanner::new(profile);
+        for voice in &mut self.voices {
+            voice.oscillators.held_pitch = None;
+        }
+    }
+
     pub fn reset(&mut self) {
         let lfo_calibration = self.lfo.calibration;
         let mixers = self.voices.each_ref().map(|voice| voice.mixer.calibration);
@@ -40,6 +49,7 @@ impl Performance {
             .map(|voice| voice.oscillators.calibration);
         *self = Self {
             thermal: self.thermal,
+            pitch: self.pitch.restart(),
             noise_sources: self
                 .noise_sources
                 .each_ref()
@@ -170,12 +180,9 @@ impl Performance {
             _ => {}
         }
     }
-    pub fn sample(
-        &mut self,
-        parameters: &Parameters,
-        coefficients: &VoiceCoefficients,
-        sample_rate_hz: f32,
-    ) -> f32 {
+    pub fn sample(&mut self, boards: &[Board; 2], sample_rate_hz: f32) -> f32 {
+        let parameters = &boards[0].settings;
+        let coefficients = &boards[0].rates;
         if parameters[ARPEGGIATOR_ENABLED] > 0.5 && parameters[ARP_CLOCK] == 2. {
             let gate = self
                 .arpeggiator
@@ -183,7 +190,8 @@ impl Performance {
             self.apply_gate(gate);
         }
         let [upper_early, lower_early] = crate::mixer::early_noise_boards(parameters);
-        let mixer_levels = coefficients.mixer.advance(&mut self.mixers);
+        self.pitch
+            .advance(&mut self.voices, parameters, sample_rate_hz);
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
         let noise = [
             self.noise_sources[0].sample(&coefficients.noise, upper_early, low, 0),
@@ -195,41 +203,56 @@ impl Performance {
             &noise[0].sample_hold,
             self.modulation_wheel,
         );
-        let filter = self
-            .panel
-            .advance(parameters, &coefficients.filter, modulation_frame.filter)
-            .with_pad_voltage(modulation_frame.pad.filter_volts);
-        let shapes = self
-            .envelopes
-            .each_mut()
-            .map(|controller| controller.advance(&coefficients.envelopes));
-        let levels = self.amplifier.each_mut().map(|controller| {
-            controller.advance(
-                parameters,
-                coefficients.amplifier_control,
-                modulation_frame.shared,
-            )
+        let groups: [_; 2] = std::array::from_fn(|i| {
+            let board = &boards[i];
+            let settings = &board.settings;
+            let rates = &board.rates;
+            let filter = self.panel[i]
+                .advance(settings, &rates.filter, modulation_frame.filter)
+                .with_pad_voltage(modulation_frame.pad.filter_volts);
+            let frame = crate::voice::ControllerFrame {
+                mixer: rates.mixer.advance_board(&mut self.mixers[i], i),
+                amplifier: self.amplifier[i].advance(
+                    settings,
+                    rates.amplifier_control,
+                    modulation_frame.shared,
+                ),
+                envelopes: self.envelopes[i].advance(&rates.envelopes),
+            };
+            (filter, frame)
         });
         let drift = self.thermal.advance(&coefficients.thermal);
         let mut buses = [[0.; crate::oscillator::SUBSTEPS]; 2];
         for (index, voice) in self.voices.iter_mut().enumerate() {
             voice.oscillators.drift = drift[index];
+            let group = index / 4;
+            let board = &boards[group];
+            let settings = &board.settings;
+            let (filter, frame) = groups[group];
+            let (pulse_width_lfo, vibrato_octaves) = if settings[CONTROL_PATH] != 0. {
+                (
+                    modulation_frame.shared * settings[PULSE_WIDTH_MODULATION],
+                    modulation_frame.filter * (settings[VIBRATO_DEPTH] + self.modulation_wheel)
+                        / 12.,
+                )
+            } else {
+                (
+                    modulation_frame.pulse_width,
+                    modulation_frame.vibrato_octaves,
+                )
+            };
             let modulation = crate::oscillator::Modulation {
-                pulse_width_lfo: modulation_frame.pulse_width,
+                pulse_width_lfo,
                 common_pitch_octaves: self.pitch_bend_semitones / 12.
                     + modulation_frame.pad.pitch_octaves,
-                vibrato_octaves: modulation_frame.vibrato_octaves,
+                vibrato_octaves,
                 noise_volts: noise[index / 4].audio_volts,
             };
             let contribution = voice.bus_contribution_volts(
-                parameters,
-                coefficients,
+                settings,
+                &board.rates,
                 filter.for_voice(index, &voice.filter.calibration),
-                crate::voice::ControllerFrame {
-                    mixer: mixer_levels[index / 4],
-                    amplifier: levels[index / 4],
-                    envelopes: shapes[index / 4],
-                },
+                frame,
                 modulation,
             );
             for (bus, volts) in buses[index / 4].iter_mut().zip(contribution) {

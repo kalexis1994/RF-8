@@ -7,6 +7,10 @@ and [pitch addendum, p. 39](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERV
 The earlier drawing on p. 11 uses a different noise circuit. The following
 equations assume nominal parts, a warmed board and ideal switches.
 
+The [scanned pitch interface](../controller/circuit_model.md) extends
+the static 14-bit calculation below with optional 12-bit resolution,
+sequential KCV holds and measured converter errors.
+
 ## Per-oscillator tuning
 
 The service example uses a core 20 cents sharp at 3 V and 30 cents flat
