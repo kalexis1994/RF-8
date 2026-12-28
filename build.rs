@@ -12,10 +12,14 @@ mod filter_bias;
 mod lfo_tables;
 #[path = "build_support/mixer_control.rs"]
 mod mixer_control;
+#[path = "build_support/modulation_depth.rs"]
+mod modulation_depth;
 #[path = "build_support/noise_diodes.rs"]
 mod noise_diodes;
 #[path = "build_support/oscillator_tables.rs"]
 mod oscillator_tables;
+#[path = "src/pulse_width.rs"]
+mod pulse_width;
 #[path = "build_support/switching_diode.rs"]
 mod switching_diode;
 use serde_json::Value;
@@ -127,6 +131,13 @@ fn main() {
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("lfo_tables.rs"),
         lfo_tables::tables(),
+    )
+    .unwrap();
+    println!("cargo:rerun-if-changed=src/pulse_width.rs");
+    println!("cargo:rerun-if-changed=build_support/modulation_depth.rs");
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("modulation_depth.rs"),
+        modulation_depth::tables(),
     )
     .unwrap();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");

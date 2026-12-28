@@ -1,6 +1,9 @@
 //! One independent parameter scanner per four voices and a shared pitch interface.
 mod acquisition;
 mod converter;
+#[cfg(test)]
+mod depth_tests;
+mod modulation_depth;
 mod panel;
 mod pitch;
 #[cfg(test)]
@@ -10,7 +13,7 @@ mod tests;
 use crate::{EnvelopeTiming, parameters::*, voice::VoiceCoefficients};
 pub use acquisition::ScanCalibration;
 use acquisition::{Acquisition, ScanClock};
-use panel::{ROUTES, dac_volts, decode, destination};
+use panel::{ROUTES, decode, destination};
 pub(crate) use pitch::PitchScanner;
 
 const SLOTS: usize = 32;
@@ -80,17 +83,22 @@ impl Board {
                 self.targets[slot] = self
                     .profile
                     .converter
-                    .apply(dac_volts(index, raw[index]), 8);
+                    .apply(self.profile.command_volts(index, raw[index]), 8);
                 if seed {
                     self.held[slot] = self.targets[slot];
-                    self.settings[index] = decode(index, self.held[slot], raw[index]);
+                    self.settings[index] = self.profile.depth(index, self.held[slot], raw[index]);
                 } else {
                     self.settings[index] = old[destination(route, &old)];
                 }
             }
             if seed {
-                self.post_targets =
-                    POST_ROUTES.map(|route| f64::from(self.settings[destination(route, raw)]));
+                self.post_targets = std::array::from_fn(|slot| {
+                    if matches!(slot, 0 | 2) {
+                        self.held[slot]
+                    } else {
+                        f64::from(self.settings[destination(POST_ROUTES[slot], raw)])
+                    }
+                });
                 self.post_voltages = self.post_targets;
             }
         }
@@ -107,6 +115,11 @@ impl Board {
         self.previous_volts = target;
         let average = *cell - 0.5 * track.off_seconds * track.loss_per_second[slot];
         let index = destination(ROUTES[slot], raw);
+        // C17 and C22 smooth voltage before TR21 and TR14A convert it to current.
+        if matches!(slot, 0 | 2) {
+            self.post_targets[slot] = average;
+            return;
+        }
         let value = decode(index, average, raw[index]);
         if slot < POST_ROUTES.len() {
             self.post_targets[slot] = value.into();
@@ -154,7 +167,12 @@ impl Board {
             if (target - *value).abs() < 1e-12 {
                 *value = target;
             }
-            self.settings[destination(route, raw)] = *value as f32;
+            let index = destination(route, raw);
+            self.settings[index] = if matches!(i, 0 | 2) {
+                self.profile.depth(index, *value, raw[index])
+            } else {
+                *value as f32
+            };
         }
         self.rates.pitch_path.set_depths(&self.settings);
     }

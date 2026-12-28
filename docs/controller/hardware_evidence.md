@@ -2,6 +2,8 @@
 
 [Scan model](circuit_model.md) · [Bench plan](results.md) · [Cassette and sheets](../factory_programs.md)
 
+The [0.22.0 model](modulation_depth.md) supersedes the vibrato dead zone below with a continuous bias curve. The cassette observations still apply.
+
 ## Digital control data
 
 The [Encore retrofit manual, pp. 22–23](https://www.encoreelectronics.com/jp8mk.pdf#page=22)

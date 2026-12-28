@@ -25,8 +25,10 @@ pub use lfo::LfoCalibration;
 pub use mixer::MixerCalibration;
 use module_controller::Board;
 pub use oscillator::OscillatorCalibration;
+mod pulse_width;
 use parameters::*;
 use performance::Performance;
+pub use pulse_width::PWM_SPAN;
 use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor, export_processor};
 #[cfg(test)]
 mod processor_tests;

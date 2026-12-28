@@ -36,12 +36,11 @@ pub(super) fn destination(route: usize, settings: &Parameters) -> usize {
     }
 }
 
-// Encore JP8MK p. 22, modcon RAM offsets 02, 03 and 06.
+// Encore JP8MK p. 22, modcon RAM offsets 03 and 06.
 // Treat the documented lower limits as estimated dead zones. The tape also
 // contains literal zero commands, which must discharge the selected hold.
 fn code_bounds(index: usize) -> (f64, f64) {
     match index {
-        VIBRATO_DEPTH => (13., 255.),
         PITCH_ENVELOPE_DEPTH => (14., 255.),
         OSCILLATOR_TWO_CENTS => (5., 250.),
         _ => (0., 255.),
@@ -63,7 +62,7 @@ pub(super) fn dac_volts(index: usize, value: f32) -> f64 {
     let (low, high) = code_bounds(index);
     let travel = position(index, value.into()).clamp(0., 1.);
     let steps = (travel * (high - low)).round();
-    if steps == 0. && matches!(index, VIBRATO_DEPTH | PITCH_ENVELOPE_DEPTH) {
+    if steps == 0. && index == PITCH_ENVELOPE_DEPTH {
         return 0.;
     }
     let code = low + steps;

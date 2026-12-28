@@ -6,7 +6,8 @@ controller poles, sample-and-hold edge and auxiliary performance controls.
 [Circuit and assumptions](circuit_model.md) · [Numerical checks](../../src/lfo/measurements.rs) · [Transient checks](../../src/lfo/transient_tests.rs) · [Processor checks](../../src/lfo/processor_tests.rs)
 
 See the [Legowelt pulse and vibrato comparison](pwm_calibration.md)
-for output measurements with continuous and scanned controls.
+for output measurements with continuous and scanned controls and the
+[0.22.0 results](../controller/modulation_depth.md) for the revised PWM and vibrato paths.
 
 ## Nominal and service settings
 

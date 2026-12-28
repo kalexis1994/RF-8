@@ -1,3 +1,4 @@
+use super::panel::dac_volts;
 use super::*;
 use crate::{OscillatorCalibration, voice::Voice};
 
@@ -5,17 +6,24 @@ use crate::{OscillatorCalibration, voice::Voice};
 fn all_23_routes_round_trip_active_codes_and_canonicalize_dead_zones() {
     for (i, index) in ROUTES.into_iter().enumerate() {
         assert!(!ROUTES[..i].contains(&index));
+        let profile = ScanCalibration::module();
         for code in 0..=255 {
             let volts = 5. * f64::from(code) / 256.;
-            let setting = decode(index, volts, 1.);
+            let setting = profile.depth(index, volts, 1.);
             let clipped = match index {
-                VIBRATO_DEPTH if code <= 13 => 0,
                 PITCH_ENVELOPE_DEPTH if code <= 14 => 0,
                 OSCILLATOR_TWO_CENTS => code.clamp(5, 250),
                 _ => code,
             };
             assert_eq!(
-                dac_volts(index, setting),
+                profile.command_volts(
+                    index,
+                    if index == PULSE_WIDTH_MODULATION {
+                        code as f32 / 255.
+                    } else {
+                        setting
+                    }
+                ),
                 f64::from(clipped) * 5. / 256.,
                 "route {index} code {code}"
             );
@@ -129,7 +137,7 @@ fn every_hold_tracks_its_own_address_and_ignores_other_panel_controls() {
     for _ in 0..35000 {
         board.advance(&p, hz, &timing);
     }
-    assert_eq!(board.settings[PULSE_WIDTH], 31. / 255.);
+    assert!((board.settings[PULSE_WIDTH] - 0.1234).abs() < 0.0012);
     assert_eq!(board.settings[PULSE_WIDTH_MODULATION], 1.);
     assert_eq!(board.settings[FILTER_CUTOFF], 1.);
 }

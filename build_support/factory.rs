@@ -27,7 +27,7 @@ fn controls(panel: &Panel<'_>) -> Value {
         "vibrato-depth": 12. * fraction("vco_lfo").powi(3),
         "pitch-envelope-depth": fraction("vco_env"),
         "pitch-modulation-target": switch("pitch_target", &["both","one","two"]),
-        "pulse-width": if manual { 0.5 - 0.49 * width } else { 0.5 },
+        "pulse-width": if manual { crate::modulation_depth::manual_width(width) } else { 0.5 },
         "pulse-width-modulation": if manual { 0. } else { width },
         "pwm-source": switch("pwm_source", &["lfo","manual","env"]),
         "cross-modulation": fraction("cross_mod"),

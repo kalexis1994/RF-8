@@ -231,7 +231,10 @@ impl Performance {
             let (filter, frame) = groups[group];
             let (pulse_width_lfo, vibrato_octaves) = if settings[CONTROL_PATH] != 0. {
                 (
-                    modulation_frame.shared * settings[PULSE_WIDTH_MODULATION],
+                    crate::oscillator::scanned_pwm_movement(
+                        modulation_frame.shared,
+                        settings[PULSE_WIDTH_MODULATION],
+                    ),
                     modulation_frame.filter * (settings[VIBRATO_DEPTH] + self.modulation_wheel)
                         / 12.,
                 )

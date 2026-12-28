@@ -2,6 +2,8 @@
 
 [Legowelt JP-8 screening](../legowelt_screening.md) · [Calibration example](../../examples/calibrate_pwm/main.rs) · [LFO circuit](circuit_model.md) · [ENV timing](../envelopes/results.md)
 
+The [0.22.0 follow-up](../controller/modulation_depth.md) revises the scanned paths and extends the example. This page records the 0.21.0 baseline at commit `e6be15b`.
+
 ## What the recordings constrain
 
 The Jupiter-8 owner's manual, printed page 17, describes separate pitch

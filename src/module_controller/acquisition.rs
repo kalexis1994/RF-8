@@ -2,6 +2,7 @@
 //! See docs/controller/circuit_model.md for timing assumptions.
 #[derive(Clone, Copy)]
 pub struct ScanCalibration {
+    pub(super) vibrato_anchor: super::modulation_depth::VibratoAnchor,
     pub(super) converter: super::converter::Converter,
     slot_seconds: f64,
     aperture_seconds: f64,
@@ -33,6 +34,7 @@ impl ScanCalibration {
             return None;
         }
         Some(Self {
+            vibrato_anchor: Default::default(),
             converter: Default::default(),
             slot_seconds: slot_us * 1e-6,
             aperture_seconds: aperture_us * 1e-6,

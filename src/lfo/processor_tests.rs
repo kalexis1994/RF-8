@@ -62,7 +62,7 @@ fn all_four_destinations_receive_the_delayed_signal() {
         (FILTER_LFO_DEPTH, 0.8),
         (VCA_LFO_MODULATION, 3.),
     ] {
-        let render = |amount, delay| {
+        let render = |amount, delay, waveform| {
             let mut processor = Rf8Processor::default();
             for (index, value) in [
                 (VIBRATO_DEPTH, 0.),
@@ -70,7 +70,7 @@ fn all_four_destinations_receive_the_delayed_signal() {
                 (FILTER_LFO_DEPTH, 0.),
                 (OSCILLATOR_ONE_WAVEFORM, 2.),
                 (PWM_SOURCE, 0.),
-                (LFO_SHAPE, 2.),
+                (LFO_SHAPE, waveform),
                 (LFO_DELAY_SECONDS, delay),
                 (destination, amount),
             ] {
@@ -88,14 +88,21 @@ fn all_four_destinations_receive_the_delayed_signal() {
             );
             output
         };
-        let plain = render(0., 0.);
+        let plain = render(0., 0., 2.);
         assert!(plain.iter().any(|v| v.abs() > 0.001));
+        let delayed = render(depth, 4., 2.);
+        if destination == PULSE_WIDTH_MODULATION {
+            // R126 biases PWM even while the delayed LM-26 return is silent.
+            assert!(delayed != plain);
+            assert!(
+                delayed == render(depth, 4., 0.),
+                "LFO shape leaked during PWM delay"
+            );
+        } else {
+            assert!(delayed == plain, "premature modulation at {destination}");
+        }
         assert!(
-            render(depth, 4.) == plain,
-            "premature modulation at {destination}"
-        );
-        assert!(
-            render(depth, 0.) != plain,
+            render(depth, 0., 2.) != delayed,
             "missing modulation at {destination}"
         );
     }

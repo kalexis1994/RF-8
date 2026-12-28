@@ -26,7 +26,8 @@ relative to 8 feet. Fine tuning is separate.
 
 - Rate spans 0.05–40 Hz logarithmically. Delay spans 0–4 seconds.
   Vibrato uses an estimated cubic taper to 12 semitones. Tracking
-  reaches 1.2. Manual PWM sweeps duty from 50% toward 1%.
+  reaches 1.2. In 0.22.0 manual PWM follows the [bias current curve](controller/modulation_depth.md)
+  from 50% toward the section 11 minimum.
 - The two pitch ranges, fine tuning, mix and small modulation amounts
   need particular care when comparing recordings. The diagrams have
   limited resolution. A percent in the table expresses an estimate.

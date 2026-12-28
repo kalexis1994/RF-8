@@ -1,7 +1,7 @@
-//! Isolated, continuous control tests through the complete RF-8 signal path.
+//! Isolated continuous and scanned tests through the complete RF-8 signal path.
 use crate::edges::RATE_HZ;
 use rackforge_plugin_sdk::{MidiEvent, Processor};
-use rf8::{EnvelopeCalibration, Rf8Processor};
+use rf8::{EnvelopeCalibration, LfoCalibration, Rf8Processor, ScanCalibration};
 
 #[allow(dead_code)]
 #[path = "../../src/parameters.rs"]
@@ -12,6 +12,18 @@ use controls::*;
 pub enum Path {
     Continuous,
     Scanned,
+    Fitted {
+        code: u8,
+        semitones: f64,
+        rate_ratio: f64,
+    },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Source {
+    Lfo,
+    Manual,
+    Envelope,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -20,7 +32,7 @@ pub struct Settings {
     pub depth: f64,
     pub rate_hz: f64,
     pub vibrato_semitones: f64,
-    pub envelope_pwm: bool,
+    pub source: Source,
 }
 
 impl Settings {
@@ -34,7 +46,7 @@ impl Settings {
             (OSCILLATOR_MIX, 0.),
             (
                 CONTROL_PATH,
-                if matches!(path, Path::Scanned) {
+                if !matches!(path, Path::Continuous) {
                     1.
                 } else {
                     0.
@@ -53,7 +65,7 @@ impl Settings {
             (ENVELOPE_TWO_SUSTAIN, 1.),
             (PULSE_WIDTH, self.width),
             (PULSE_WIDTH_MODULATION, self.depth),
-            (PWM_SOURCE, if self.envelope_pwm { 2. } else { 0. }),
+            (PWM_SOURCE, self.source as u8 as f64),
             (LFO_RATE_HZ, self.rate_hz),
             (VIBRATO_DEPTH, self.vibrato_semitones),
         ] {
@@ -64,9 +76,30 @@ impl Settings {
             assert!(processor.set_parameter(index as u32, value.into()));
         }
         processor.set_envelope_calibration([[timing, EnvelopeCalibration::default()]; 8]);
+        if let Path::Fitted {
+            code,
+            semitones,
+            rate_ratio,
+        } = path
+        {
+            let profile = ScanCalibration::module()
+                .with_vibrato_anchor(code, semitones)
+                .unwrap();
+            processor.set_scan_calibration([profile; 2], ScanCalibration::pitch());
+            processor.set_lfo_calibration(
+                LfoCalibration::default()
+                    .with_timing_capacitance_nf(47. * rate_ratio)
+                    .unwrap(),
+            );
+        }
         processor.reset();
-        let mut audio = vec![0.; 7 * RATE_HZ];
-        let gate = [MidiEvent::new(0, [0x90, 48, 96], 3).unwrap()];
+        let (key, seconds) = if matches!(self.source, Source::Manual) {
+            (60, 1)
+        } else {
+            (48, 7)
+        };
+        let mut audio = vec![0.; seconds * RATE_HZ];
+        let gate = [MidiEvent::new(0, [0x90, key, 96], 3).unwrap()];
         for (index, block) in audio.chunks_mut(BLOCK).enumerate() {
             let events = if index == 0 { &gate[..] } else { &[] };
             processor.process(&[], block, events, &[], block.len() as u32, 0, 1);

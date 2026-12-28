@@ -6,8 +6,6 @@ pub const SUBSTEPS: usize = 4;
 pub const REFERENCE_VOLTS: f64 = 4.75;
 
 pub const INPUT_TIME_CONSTANT: f64 = 20_000. * 10e-9;
-// Service section 11. C2 is nine semitones below the 442 Hz reference.
-pub const MINIMUM_DUTY: f64 = 30e-6 * 442. * 0.594_603_557_501_360_5;
 
 pub fn charging_current(frequency_hz: f64) -> f64 {
     CAPACITANCE_FARADS * RESET_VOLTS * frequency_hz

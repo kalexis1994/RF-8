@@ -21,7 +21,16 @@ pub(crate) use decimator::Decimator;
 use integrator::{Integrator, Tap};
 pub use pitch::PitchPath;
 pub(crate) use pitch::SUBSTEPS;
-use pitch::{MINIMUM_DUTY, PitchMemory, charging_current, frequency_hz};
+use pitch::{PitchMemory, charging_current, frequency_hz};
+
+use crate::pulse_width::{MINIMUM_DUTY, PWM_SPAN};
+
+// Sheet 12 R116/R126 mix LM-26 with +10 V before the width OTA.
+// The effective AC/DC ratio is constrained by the Long 3 capture.
+pub(crate) fn scanned_pwm_movement(shared: f32, depth: f32) -> f32 {
+    const RETURN_GAIN: f32 = 0.89;
+    -(PWM_SPAN as f32) * depth * (1. + RETURN_GAIN * shared).clamp(0., 2.)
+}
 
 #[derive(Default, Clone, Copy)]
 pub struct OscillatorPair {
@@ -82,6 +91,9 @@ impl Controls {
     ) -> Self {
         let movement = match parameters[PWM_SOURCE] as u8 {
             1 => 0.,
+            2 if parameters[CONTROL_PATH] != 0. => {
+                -2. * PWM_SPAN as f32 * envelope * parameters[PULSE_WIDTH_MODULATION]
+            }
             2 => -envelope * parameters[PULSE_WIDTH_MODULATION],
             _ => modulation.pulse_width_lfo,
         };

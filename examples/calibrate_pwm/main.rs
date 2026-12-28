@@ -1,6 +1,7 @@
 //! Calibrate two isolated RF-8 patches against Legowelt's Synth PWM long series.
 mod edges;
 mod fit;
+mod manual;
 mod render;
 
 use edges::{Cycle, RATE_HZ, measure};
@@ -9,7 +10,7 @@ use render::{
     Path::{Continuous, Scanned},
     Settings,
 };
-use rf8::EnvelopeCalibration;
+use rf8::{EnvelopeCalibration, PWM_SPAN, ScanCalibration};
 use std::io::Write;
 use std::{error::Error, path::Path};
 
@@ -17,7 +18,7 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const CARRIER_HZ: f64 = 130.813;
 const END_SECONDS: f64 = 6.75;
 
-fn read_cycles(path: &Path) -> Result<Vec<Cycle>> {
+fn read_audio(path: &Path, frames: usize) -> Result<Vec<f32>> {
     let mut reader =
         hound::WavReader::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let spec = reader.spec();
@@ -30,13 +31,20 @@ fn read_cycles(path: &Path) -> Result<Vec<Cycle>> {
     }
     let audio = reader
         .samples::<i16>()
-        .take(7 * RATE_HZ)
+        .take(frames)
         .map(|s| s.map(f32::from))
         .collect::<hound::Result<Vec<_>>>()?;
-    if audio.len() != 7 * RATE_HZ {
-        return Err("Expected at least seven seconds of audio".into());
+    if audio.len() != frames {
+        return Err("Truncated measurement window".into());
     }
-    Ok(measure(&audio, CARRIER_HZ, END_SECONDS)?)
+    Ok(audio)
+}
+fn read_cycles(path: &Path) -> Result<Vec<Cycle>> {
+    Ok(measure(
+        &read_audio(path, 7 * RATE_HZ)?,
+        CARRIER_HZ,
+        END_SECONDS,
+    )?)
 }
 
 fn describe_recovery(label: &str, cycles: &[Cycle]) -> (fit::Fit<2>, fit::Fit<4>) {
@@ -87,7 +95,7 @@ fn calibrate_recovery(
         depth: 2. * span,
         rate_hz: pitch.parameter,
         vibrato_semitones: pitch.amplitude() / 100.,
-        envelope_pwm: true,
+        source: render::Source::Envelope,
     };
     let nominal = measure(
         &control.render(EnvelopeCalibration::default(), Continuous),
@@ -103,12 +111,36 @@ fn calibrate_recovery(
         END_SECONDS,
     )?;
     let (model, output) = describe_recovery("RF-8 adjusted", &adjusted);
+    let command = ScanCalibration::pwm_code(span / PWM_SPAN).ok_or("Invalid ENV span")?;
+    control.depth = f64::from(command) / 255.;
+    let code = ScanCalibration::module()
+        .vibrato_code(control.vibrato_semitones)
+        .ok_or("Invalid pitch depth")?;
+    println!("Scanned PWM code {command}, vibrato code {code}");
     let scanned = measure(
         &control.render(EnvelopeCalibration::service_reference(), Scanned),
         CARRIER_HZ,
         END_SECONDS,
     )?;
     let (scan_model, scan_output) = describe_recovery("RF-8 scanned", &scanned);
+    let rate_ratio = scan_output.parameter / pitch.parameter;
+    println!(
+        "Fitted timing ratio {rate_ratio:.6}, effective depth {:.6} semitones at code {code}",
+        control.vibrato_semitones
+    );
+    let fitted = measure(
+        &control.render(
+            EnvelopeCalibration::service_reference(),
+            render::Path::Fitted {
+                code,
+                semitones: control.vibrato_semitones,
+                rate_ratio,
+            },
+        ),
+        CARRIER_HZ,
+        END_SECONDS,
+    )?;
+    let (fit_model, fit_output) = describe_recovery("RF-8 fitted", &fitted);
     let (_, held_out) = describe_recovery("Long 2", validation);
     for (label, cycles) in [
         ("long-1", training),
@@ -116,6 +148,7 @@ fn calibrate_recovery(
         ("nominal", &nominal),
         ("adjusted", &adjusted),
         ("scanned", &scanned),
+        ("fitted", &fitted),
     ] {
         trace(traces, label, cycles)?;
     }
@@ -123,6 +156,7 @@ fn calibrate_recovery(
         ("nominal", baseline, response),
         ("adjusted", model, output),
         ("scanned", scan_model, scan_output),
+        ("fitted", fit_model, fit_output),
     ] {
         println!(
             "Long 2 vs {label}: recovery curve RMSE {:.3} pp, pitch rate error {:+.5} Hz, depth error {:+.3} cents",
@@ -160,7 +194,7 @@ fn calibrate_periodic(training: &[Cycle], traces: &mut dyn Write) -> Result<()> 
         depth: 2. * target.amplitude(),
         rate_hz: target.parameter,
         vibrato_semitones: 0.,
-        envelope_pwm: false,
+        source: render::Source::Lfo,
     };
     let baseline = measure(
         &control.render(EnvelopeCalibration::default(), Continuous),
@@ -177,12 +211,41 @@ fn calibrate_periodic(training: &[Cycle], traces: &mut dyn Write) -> Result<()> 
         END_SECONDS,
     )?;
     describe_periodic("RF-8 adjusted", &adjusted);
+    let swing = 0.5 - target.coefficients[2];
+    let code =
+        ScanCalibration::pwm_code(2. * swing / PWM_SPAN).ok_or("Outside one-sided PWM range")?;
+    println!(
+        "Implied AC/DC return factor {:.5}, PWM code {code}",
+        target.amplitude() / swing / (response.amplitude() / target.amplitude())
+    );
+    control.width = 0.5;
+    control.depth = f64::from(code) / 255.;
     let scanned = measure(
         &control.render(EnvelopeCalibration::default(), Scanned),
         CARRIER_HZ,
         END_SECONDS,
     )?;
     describe_periodic("RF-8 scanned", &scanned);
+    for command in [0_u8, 64, 128, 191, 255] {
+        control.depth = f64::from(command) / 255.;
+        let sweep = measure(
+            &control.render(EnvelopeCalibration::default(), Scanned),
+            CARRIER_HZ,
+            END_SECONDS,
+        )?;
+        let label = format!("pwm-{command}");
+        let (low, high) = sweep
+            .iter()
+            .map(|c| c.duty)
+            .fold((1f64, 0f64), |(low, high), d| (low.min(d), high.max(d)));
+        println!(
+            "{label}: gain {:.5}, measured {:.3} to {:.3} %",
+            ScanCalibration::pwm_gain(command),
+            100. * low,
+            100. * high
+        );
+        trace(traces, &label, &sweep)?;
+    }
     for (label, cycles) in [
         ("long-3", training),
         ("centered", &baseline),
@@ -202,6 +265,7 @@ fn main() -> Result<()> {
     let captures = [read(1)?, read(2)?, read(3)?];
     let mut traces = Vec::new();
     writeln!(traces, "series,seconds,duty_fraction,pitch_cents")?;
+    manual::compare(Path::new(&dir), &mut traces)?;
     calibrate_recovery(&captures[0], &captures[1], &mut traces)?;
     calibrate_periodic(&captures[2], &mut traces)?;
     if let Some(path) = std::env::args_os().nth(2) {

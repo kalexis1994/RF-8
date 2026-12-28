@@ -62,8 +62,9 @@ No extra quantizer is applied to the resulting continuous voltage.
   host's seconds. The exact panel encoding still needs verification.
 - Reserve code 128 for zero fine tune. Scale below and above center by
   123 and 122 codes respectively. The signed depth controls use magnitude
-  plus a separate sign. Manual PWM samples pulse width. Other PWM modes
-  sample depth and retain RF-8's independent pulse bias.
+  plus a separate sign. Manual PWM converts target width to a level
+  code. Other PWM modes sample slider position and retain RF-8's
+  independent pulse bias. See the [0.22.0 depth curves](modulation_depth.md).
 - Range, gates and switch data remain separate. The simulation reserves
   the fourth address bank for switching and assumes a zero bus reference
   on unused slots. It does not reproduce RAM write collisions, the
@@ -132,8 +133,8 @@ binary weight errors. Interactions between bits need a full code sweep.
 ## Downstream filters
 
 R116/C17, R150/C23, R114/C22, R152/C24 and R99/C13 each give an
-unloaded 10 ms constant. Scanned pitch and PWM use these outputs directly
-with the common LFO, bypassing the older depth smoothing on that route.
+unloaded 10 ms constant. Scanned vibrato and PWM convert the smoothed voltages to nonlinear
+bias currents before applying modulation. They bypass the older depth smoothing.
 The mixer, VCF, VCA, envelope and LFO rate/delay circuits retain their
 own dynamics.
 
