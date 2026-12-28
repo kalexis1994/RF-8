@@ -92,7 +92,7 @@ clarifies why both slopes can share a four-stage state. The output selector
 chooses the second or fourth tap. RF-8 now integrates the OTA cascade,
 BA662 feedback, input compensation and coupling capacitors before decimation.
 See the [circuit derivation](vcf/circuit_model.md) and [workshop experiments](vcf/results.md).
-The panel trim produces decaying resonance. A separate native calibration
+The [two filter calibrations](vcf/hardware_evidence.md) both produce decaying resonance. A separate native calibration
 can drive the filter into oscillation. Actual chip curves, control tapers
 and loaded outputs still need measurements.
 

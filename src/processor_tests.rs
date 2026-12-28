@@ -264,7 +264,7 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
     assert!(processor.load_state(&bytes));
     assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
     assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
-    assert_eq!(&processor.parameters[42..], &[0.; 3]);
+    assert_eq!(&processor.parameters[42..], &[0.; 4]);
     bytes[3] = 3;
     assert!(!processor.load_state(&bytes));
 }
@@ -282,7 +282,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x03");
+    assert_eq!(&bytes[..4], b"RF8\x04");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);
@@ -338,4 +338,29 @@ fn filter_profiles_follow_physical_voices_across_resets() {
     for (voice, profile) in instrument.performance.voices.iter().zip(profiles) {
         assert_eq!(voice.filter.calibration, profile);
     }
+}
+
+#[test]
+fn previous_filter_states_restore_late_calibration_and_early_recall_is_exact() {
+    let mut instrument = Rf8Processor::default();
+    let note = [midi_event(0, [0x90, 53, 112])];
+    let mut previous = b"RF8\x03".to_vec();
+    for value in &instrument.parameters[..45] {
+        previous.extend(value.to_le_bytes());
+    }
+    let late = render(&mut instrument, &note);
+    assert!(instrument.set_parameter(VCF_CALIBRATION as u32, 1.));
+    let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+    assert_eq!(instrument.save_state(&mut state), Some(188));
+    assert!(instrument.load_state(&previous));
+    assert_eq!(instrument.parameters[VCF_CALIBRATION], 0.);
+    assert_eq!(render(&mut instrument, &note), late);
+    assert!(instrument.load_state(&state));
+    assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
+    assert_ne!(render(&mut instrument, &note), late);
+    state[184..].copy_from_slice(&0.5_f32.to_le_bytes());
+    assert!(!instrument.load_state(&state));
+    assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
+    previous[3] = 4;
+    assert!(!instrument.load_state(&previous));
 }

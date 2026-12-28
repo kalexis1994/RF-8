@@ -106,7 +106,7 @@ impl Voice {
             modulation,
         );
         let cutoff_hz = filter_frame
-            .with_tracking_scale(self.filter.calibration.tracking_scale)
+            .with_calibration(&self.filter.calibration)
             .cutoff_hz(key, contour);
         for sample in
             self.filter

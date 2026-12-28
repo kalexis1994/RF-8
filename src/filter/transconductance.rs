@@ -25,15 +25,15 @@ pub(super) fn tangent(volts: f64, scale: f64) -> Tangent {
     }
 }
 
-pub(super) fn highpass(memory: &mut f64, input: f64, step: f64) -> f64 {
+pub(super) fn highpass(memory: &mut f64, input: f64, step: f64, offset: f64) -> f64 {
     if step == 0. {
         *memory = 0.;
         return input;
     }
-    let difference = input - *memory;
+    let difference = input - *memory + offset;
     let estimate = difference / (1. + step);
     let pair = tangent(estimate, super::network::HIGH_PASS_SCALE);
     let output = (difference - step * pair.intercept) / (1. + step * pair.slope);
     *memory += 2. * (difference - output);
-    output
+    output - offset
 }

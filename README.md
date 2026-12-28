@@ -1,13 +1,13 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.6.0 reads states v1 through v3 and writes v3.
+a new Rust implementation. Version 0.7.0 reads states v1 through v4 and writes v4.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
 
 Start with **Ember Brass** for the basic voice or **Neon Steps** to hear the
-internal arpeggiator. The panel exposes 45 controls across six sections.
+internal arpeggiator. The panel exposes 46 controls across six sections.
 **DIN Steps** waits for MIDI Start and Clock. On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
@@ -40,16 +40,22 @@ silence. All three controls default to zero for existing and factory programs.
 
 ## Filter model
 
-Version 0.6.0 changes how saved programs sound. It keeps their 45 parameter
-values and state format. The high-pass slider opens fully at zero. The
+In **HPF + VCF**, **VCF calibration** selects the two service setups.
+**Late** retains the 0.6.0 calibration for existing states and factory
+programs. **Early** has a narrower panel sweep, a lower resonance trim
+and deeper filter LFO modulation. It changes the filter only. The current
+state format adds one control at index 45.
+
+The high-pass slider opens fully at zero. The
 resonance loop always listens to pole four. Changing slope switches the
 listening point between poles two and four without clearing the filter.
 
-For a comparison, load **Cobalt**, set filter envelope and LFO depth to zero,
+For a comparison, load **Cobalt**, set filter envelope depth, LFO depth and key follow to zero,
 raise resonance and sweep cutoff slowly on a sustained note. Switch between
-the two slopes. At full panel resonance a sharp edge rings and dies away.
+the two calibrations and slopes. At full panel resonance a sharp edge rings and dies away.
 The service oscillation trim is available to the Rust test harness.
 
+[Hardware evidence and early calibration](docs/vcf/hardware_evidence.md) ·
 [Filter circuit and sources](docs/vcf/circuit_model.md) ·
 [Calibration and measured simulation results](docs/vcf/results.md)
 
@@ -69,7 +75,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.6.0.rfplugin
+rackforge-store pack package RF-8-0.7.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

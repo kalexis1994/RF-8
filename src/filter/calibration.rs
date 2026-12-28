@@ -1,11 +1,14 @@
-use super::{MAXIMUM_RESONANCE, network::*};
+use super::network::*;
 
 /// A physical voice profile, independent of the selected patch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FilterCalibration {
     tune_ratio: f64,
-    pub(crate) tracking_scale: f64,
-    pub(super) feedback_gain: f64,
+    pub(super) tracking_scale: f64,
+    pub(super) width_scale: f64,
+    pub(super) feedback_gain: Option<f64>,
+    pub(super) highpass_offset_volts: f64,
+    pub(super) resonance_offset_volts: f64,
     pole_rates: [f64; 4],
     pub(super) highpass_rate: f64,
 }
@@ -15,7 +18,10 @@ impl Default for FilterCalibration {
         Self {
             tune_ratio: 1.,
             tracking_scale: 1.,
-            feedback_gain: MAXIMUM_RESONANCE,
+            width_scale: 1.,
+            feedback_gain: None,
+            highpass_offset_volts: 0.,
+            resonance_offset_volts: 0.,
             pole_rates: [FIRST_RATE_RATIO, 1., 1., 1.],
             highpass_rate: 1.,
         }
@@ -39,9 +45,36 @@ impl FilterCalibration {
         Some(Self {
             tune_ratio: (tune_cents / 1200.).exp2(),
             tracking_scale,
-            feedback_gain,
+            feedback_gain: Some(feedback_gain),
             ..Self::default()
         })
+    }
+
+    /// VR19 scales only the panel travel around the 442 Hz tuning point.
+    /// Supply the measured octave span divided by the nominal octave span.
+    pub fn with_width_scale(mut self, scale: f64) -> Option<Self> {
+        if !(0.5..=1.5).contains(&scale) {
+            return None;
+        }
+        self.width_scale = scale;
+        Some(self)
+    }
+
+    /// Signed equivalent input errors in microvolts. Positive IC26A error
+    /// increases the sensed high-pass voltage. Positive IC25A error adds
+    /// current at the first pole. The two BA662 offsets are independent.
+    pub fn with_ba662_offsets_uv(
+        mut self,
+        ic26_highpass: f64,
+        ic25_resonance: f64,
+    ) -> Option<Self> {
+        let permitted = -2000.0..=2000.;
+        if !permitted.contains(&ic26_highpass) || !permitted.contains(&ic25_resonance) {
+            return None;
+        }
+        self.highpass_offset_volts = ic26_highpass * 1e-6 * HIGH_PASS_DIVISOR;
+        self.resonance_offset_volts = ic25_resonance * 1e-6 * RETURN_DIVISOR;
+        Some(self)
     }
 
     /// Enter C45A followed by C47A, C48A, C50A and C49A in signal order.

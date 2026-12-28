@@ -6,7 +6,7 @@ simulation and reference captures. None of the analog readings below has
 been measured on an original instrument in this project.
 
 See the [oscillator experiments](vco/thermal_and_reset.md) and
-[filter experiments](vcf/results.md) for simulation results.
+[filter experiments](vcf/hardware_evidence.md) for simulation results.
 
 ## Circuit targets in dependency order
 

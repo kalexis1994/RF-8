@@ -37,14 +37,20 @@ impl VoiceFilter {
         };
         let steps = self.calibration.steps(circuit, cutoff_hz);
         let highpass_step = circuit.prewarp(frame.highpass_hz) * self.calibration.highpass_rate;
-        let resonance = frame.resonance * self.calibration.feedback_gain;
+        let resonance = frame.resonance
+            * self
+                .calibration
+                .feedback_gain
+                .unwrap_or(frame.resonance_limit);
         let mut step = |sample| {
             let volts = transconductance::highpass(
                 &mut self.highpass_memory,
                 sample * TP4_PEAK_VOLTS,
                 highpass_step,
+                self.calibration.highpass_offset_volts,
             );
-            let feed = FEED_GAIN * circuit.feed.highpass(&mut self.feed_memory, volts);
+            let feed = FEED_GAIN * circuit.feed.highpass(&mut self.feed_memory, volts)
+                + self.calibration.resonance_offset_volts;
             let taps = self
                 .cascade
                 .advance(volts, feed, steps, resonance, circuit.feedback);
@@ -67,6 +73,10 @@ impl VoiceFilter {
 #[cfg(test)]
 mod nonlinear_reference;
 #[cfg(test)]
+mod profile_tests;
+#[cfg(test)]
 mod response_tests;
 #[cfg(test)]
 mod service_tests;
+#[cfg(test)]
+mod spectrum_tests;

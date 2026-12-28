@@ -2,6 +2,9 @@
 
 [Plan](experiment_plan.md) · [Circuit](circuit_model.md) · [Workshop tests](../../src/filter/service_tests.rs)
 
+The [0.7.0 follow-up](hardware_evidence.md) compares early and late
+service settings and examines the available hardware measurements.
+
 These are **simulations**. No JP-8 was recorded for this experiment.
 Values fitted to service drawings check internal consistency. The
 independent solvers measure numerical accuracy for the chosen equations.

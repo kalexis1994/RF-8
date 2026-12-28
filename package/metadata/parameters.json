@@ -977,6 +977,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 45,
+      "id": "vcf-calibration",
+      "name": "VCF calibration",
+      "page": "filter",
+      "order": 45,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

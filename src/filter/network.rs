@@ -16,7 +16,7 @@ pub(super) const OTHER_SCALE: f64 = THERMAL_PAIR_VOLTS * OTHER_DIVISOR;
 pub(super) const POLE_FARADS: f64 = 240e-12;
 
 // IC26A, R141A/R142A and C45A.
-const HIGH_PASS_DIVISOR: f64 = (150e3 + 470.) / 470.;
+pub(super) const HIGH_PASS_DIVISOR: f64 = (150e3 + 470.) / 470.;
 pub(super) const HIGH_PASS_SCALE: f64 = THERMAL_PAIR_VOLTS * HIGH_PASS_DIVISOR;
 pub(super) const HIGH_PASS_FARADS: f64 = 680e-12;
 
@@ -25,6 +25,7 @@ pub(super) const HIGH_PASS_FARADS: f64 = 680e-12;
 const RETURN_RESISTANCE: f64 = 100e3 + 1.5e3;
 const FEED_LOAD: f64 = 10e3 * RETURN_RESISTANCE / (10e3 + RETURN_RESISTANCE);
 pub(super) const FEED_GAIN: f64 = FEED_LOAD / (150e3 + FEED_LOAD);
+pub(super) const RETURN_DIVISOR: f64 = RETURN_RESISTANCE / 1.5e3;
 pub(super) const RESONANCE_SCALE: f64 = THERMAL_PAIR_VOLTS * RETURN_RESISTANCE / 1.5e3;
 
 #[derive(Clone, Copy)]
