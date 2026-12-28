@@ -90,7 +90,7 @@ calibrated axes, so 0.25 is an approximate target.
 
 Without the extra subdivision the 48 kHz result was 0.28840. Finite
 sampling of peaks, time warping and the number of complete extrema
-affect the ratio. The linear resonance slider mapping is provisional.
+affect the ratio. The [0.8.0 controller model](control_curves.md) supersedes the linear resonance mapping.
 
 ## Independent checks
 

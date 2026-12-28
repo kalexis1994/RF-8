@@ -100,6 +100,30 @@ fn both_taps_match_the_continuous_response_in_gain_and_phase() {
 }
 
 #[test]
+fn intermediate_resonance_matches_the_closed_loop_on_both_taps() {
+    for early in [false, true] {
+        let mut previous = -100.;
+        for slider in [0., 0.25, 0.5, 0.75, 1.] {
+            let mut parameters = FACTORY_PROGRAMS[0].1;
+            parameters[RESONANCE] = slider;
+            parameters[VCF_CALIBRATION] = f32::from(early);
+            let frame = Panel::default().advance(&parameters, &FilterCoefficients::new(48000.), 0.);
+            let feedback = frame.resonance * frame.resonance_limit;
+            for steep in [false, true] {
+                let measured = measured_response(1000., 0., feedback, steep).db();
+                let reference = analog_response(1000., 0., feedback, steep).db();
+                println!("Early {early}, slider {slider}, steep {steep}, 1 kHz {measured:.4} dB");
+                assert!((measured - reference).abs() < 0.04);
+                if steep {
+                    assert!(measured > previous);
+                    previous = measured;
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn slope_switch_preserves_the_fourth_stage_and_feedback_memory() {
     let coefficients = FilterCoefficients::new(48000.);
     let mut frame = Panel::default().advance(&FACTORY_PROGRAMS[0].1, &coefficients, 0.);

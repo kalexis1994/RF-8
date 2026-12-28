@@ -1,5 +1,8 @@
 # RF-8 0.6.0 filter circuit
 
+The [0.8.0 update](control_curves.md) replaces the HPF and resonance
+control laws below and adds individual IR3109 pair calibration.
+
 [Experiment](experiment_plan.md) · [Calibration and results](results.md) · [Rust entry point](../../src/filter.rs)
 
 Use the [second edition module drawing, p. 12](https://www.synfo.nl/servicemanuals/Roland/JP-8_SERVICE_NOTES_2nd.pdf#page=12)

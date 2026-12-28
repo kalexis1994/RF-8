@@ -1,5 +1,7 @@
 //! Validate host metadata and compile named parameter indices and programs.
 //! No JSON parsing or string lookup is needed in the audio callback.
+#[path = "build_support/filter_bias.rs"]
+mod filter_bias;
 #[path = "build_support/oscillator_tables.rs"]
 mod oscillator_tables;
 use serde_json::Value;
@@ -73,6 +75,14 @@ fn main() {
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("oscillator_tables.rs"),
         tables,
+    )
+    .unwrap();
+    println!("cargo:rerun-if-changed=build_support/filter_bias.rs");
+    let mut bias = String::new();
+    filter_bias::write_tables(&mut bias);
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("filter_bias.rs"),
+        bias,
     )
     .unwrap();
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiled_catalog.rs");

@@ -140,8 +140,8 @@ processor.set_filter_calibration(board);
 
 Actual slider curves for HPF and resonance, OTA gain versus bias,
 large-signal distortion, capacitor tolerances and loaded VCA response
-still need paired measurements. The provisional HPF upper endpoint
-remains 3 kHz. The measurement sequence is in the [capture plan](results.md#replacing-estimates-with-measurements).
+still need paired measurements. The 3 kHz ceiling used here was superseded by the
+[0.8.0 bias model](control_curves.md). The measurement sequence is in the [capture plan](results.md#replacing-estimates-with-measurements).
 
 ## Reproduction and compatibility
 

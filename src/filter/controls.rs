@@ -1,12 +1,32 @@
 //! Module controller page 36. The panel parameters drive held control
 //! voltages. Envelopes, keyboard pitch and the LFO modulate them downstream.
+use super::network::{HIGH_PASS_FARADS, HIGH_PASS_SCALE};
 use super::{FilterCalibration, MAXIMUM_RESONANCE, network::Circuit};
 use crate::parameters::*;
+use std::f64::consts::TAU;
+
+include!(concat!(env!("OUT_DIR"), "/filter_bias.rs"));
+
+fn interpolate(position: f64, count: usize, sample: impl Fn(usize) -> f64) -> f64 {
+    let address = position.clamp(0., 1.) * (count - 1) as f64;
+    let index = (address as usize).min(count - 2);
+    let low = sample(index);
+    low + (address - index as f64) * (sample(index + 1) - low)
+}
+
+pub(super) fn highpass_corner(position: f64) -> f64 {
+    interpolate(position, BIAS.len(), |i| BIAS[i][0]) / (TAU * HIGH_PASS_SCALE * HIGH_PASS_FARADS)
+}
+
+pub(super) fn feedback_fraction(position: f64) -> f64 {
+    interpolate(position, BIAS.len(), |i| BIAS[i][1])
+}
 
 #[derive(Clone, Copy)]
 pub(crate) struct FilterCoefficients {
     pub circuit: Circuit,
     panel_change: f64,
+    highpass_change: f64,
 }
 
 impl FilterCoefficients {
@@ -16,6 +36,7 @@ impl FilterCoefficients {
         Self {
             circuit: Circuit::new(seconds / crate::oscillator::SUBSTEPS as f64),
             panel_change: -(-seconds / 0.010).exp_m1(),
+            highpass_change: -(-seconds / HIGH_PASS_SECONDS).exp_m1(),
         }
     }
 }
@@ -23,12 +44,16 @@ impl FilterCoefficients {
 #[derive(Default, Clone, Copy)]
 pub(crate) struct Panel {
     initialized: bool,
-    held: [f64; 6],
+    held: [f64; 7],
 }
 
 #[derive(Clone, Copy)]
 pub(crate) struct FilterFrame {
     pub highpass_hz: f64,
+    highpass_position: f64,
+    resonance_position: f64,
+    pub(super) spread: f64,
+    pub(super) voice: usize,
     pub resonance: f64,
     pub four_pole: bool,
     pub(super) resonance_limit: f64,
@@ -45,12 +70,6 @@ impl Panel {
         coefficients: &FilterCoefficients,
         lfo: f32,
     ) -> FilterFrame {
-        let change = if self.initialized {
-            coefficients.panel_change
-        } else {
-            1.
-        };
-        self.initialized = true;
         for (held, index) in self.held.iter_mut().zip([
             FILTER_CUTOFF,
             RESONANCE,
@@ -58,10 +77,30 @@ impl Panel {
             HIGHPASS_CUTOFF,
             KEYBOARD_TRACKING,
             VCF_CALIBRATION,
+            VCF_SPREAD,
         ]) {
-            *held += change * (f64::from(parameters[index]) - *held);
+            let change = match (self.initialized, index) {
+                (false, _) => 1.,
+                (_, HIGHPASS_CUTOFF) => coefficients.highpass_change,
+                _ => coefficients.panel_change,
+            };
+            let target = f64::from(parameters[index]);
+            *held += change * (target - *held);
+            // Reach exact bypass and avoid lingering denormals after automation.
+            if (target - *held).abs() < 1e-12 {
+                *held = target;
+            }
         }
-        let [cutoff, resonance, envelope, highpass, tracking, early] = self.held;
+        self.initialized = true;
+        let [
+            cutoff,
+            resonance,
+            envelope,
+            highpass,
+            tracking,
+            early,
+            spread,
+        ] = self.held;
         // Service adjustments 14 and 16 set independent spans and anchors.
         // Slew the change in log frequency without clearing the capacitors.
         let blend = |late: f64, first: f64| late + early * (first - late);
@@ -73,11 +112,13 @@ impl Panel {
         let resonance_limit = blend(MAXIMUM_RESONANCE, 3.50);
         let modulation_octaves =
             blend(2.49, 2.93) * f64::from(parameters[FILTER_LFO_DEPTH]) * f64::from(lfo);
-        // Preserve the previous upper estimate. Zero opens the HPF path.
-        let corner_hz = 3000. * ((200_f64).powf(highpass) - 1.) / 199.;
         FilterFrame {
-            highpass_hz: corner_hz,
-            resonance,
+            highpass_hz: highpass_corner(highpass),
+            highpass_position: highpass,
+            resonance_position: resonance,
+            resonance: feedback_fraction(resonance),
+            spread,
+            voice: 0,
             four_pole: parameters[FILTER_SLOPE] > 0.5,
             resonance_limit,
             panel_octaves,
@@ -89,7 +130,31 @@ impl Panel {
 }
 
 impl FilterFrame {
+    pub fn for_voice(mut self, index: usize, profile: &FilterCalibration) -> Self {
+        self = self.with_calibration(profile);
+        self.voice = index;
+        if self.spread != 0. {
+            let variation = &super::variation::VOICES[index];
+            self.panel_octaves *= 1. + self.spread * variation.width;
+            self.panel_octaves += self.spread * variation.tune_cents / 1200.;
+            self.tracking *= 1. + self.spread * variation.tracking;
+            self.highpass_hz *= 1. + self.spread * variation.highpass;
+            self.resonance *= 1. + self.spread * variation.feedback;
+        }
+        self
+    }
+
     pub fn with_calibration(mut self, profile: &FilterCalibration) -> Self {
+        if let Some(curves) = &profile.control_curves {
+            self.highpass_hz = interpolate(self.highpass_position, curves.highpass_hz.len(), |i| {
+                curves.highpass_hz[i]
+            });
+            self.resonance = interpolate(
+                self.resonance_position,
+                curves.feedback_fraction.len(),
+                |i| curves.feedback_fraction[i],
+            );
+        }
         self.tracking *= profile.tracking_scale;
         self.panel_octaves *= profile.width_scale;
         self

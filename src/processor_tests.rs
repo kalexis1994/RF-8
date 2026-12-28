@@ -264,7 +264,7 @@ fn saved_low_override_and_previous_vibrato_depth_survive_recall() {
     assert!(processor.load_state(&bytes));
     assert_eq!(processor.parameters[LOW_BASE_HZ], 2.);
     assert_eq!(processor.parameters[VIBRATO_DEPTH], 1.);
-    assert_eq!(&processor.parameters[42..], &[0.; 4]);
+    assert_eq!(&processor.parameters[42..], &[0.; 5]);
     bytes[3] = 3;
     assert!(!processor.load_state(&bytes));
 }
@@ -277,12 +277,13 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
         (THERMAL_RISE_CELSIUS, 10.),
         (TUNING_SPREAD_CENTS, 3.),
         (FLYBACK_MICROSECONDS, 0.77),
+        (VCF_SPREAD, 0.72),
     ] {
         assert!(first.set_parameter(index as u32, value));
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x04");
+    assert_eq!(&bytes[..4], b"RF8\x05");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);
@@ -319,6 +320,8 @@ fn filter_profiles_follow_physical_voices_across_resets() {
         let delta = index as f64 - 3.5;
         FilterCalibration::from_service_trims(delta, 1. + delta * 0.001, 3.8 + delta * 0.01)
             .unwrap()
+            .with_ir3109_transfer([1.; 4], [delta * 0.001; 4])
+            .unwrap()
             .with_capacitances_pf(680. + delta, [240. + delta, 239., 241., 240.])
             .unwrap()
     });
@@ -351,14 +354,20 @@ fn previous_filter_states_restore_late_calibration_and_early_recall_is_exact() {
     let late = render(&mut instrument, &note);
     assert!(instrument.set_parameter(VCF_CALIBRATION as u32, 1.));
     let mut state = [0; 4 + 4 * PARAMETER_COUNT];
-    assert_eq!(instrument.save_state(&mut state), Some(188));
+    assert_eq!(instrument.save_state(&mut state), Some(192));
     assert!(instrument.load_state(&previous));
     assert_eq!(instrument.parameters[VCF_CALIBRATION], 0.);
     assert_eq!(render(&mut instrument, &note), late);
     assert!(instrument.load_state(&state));
     assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
     assert_ne!(render(&mut instrument, &note), late);
-    state[184..].copy_from_slice(&0.5_f32.to_le_bytes());
+    let mut fourth = state[..188].to_vec();
+    fourth[3] = 4;
+    assert!(instrument.set_parameter(VCF_SPREAD as u32, 1.));
+    assert!(instrument.load_state(&fourth));
+    assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
+    assert_eq!(instrument.parameters[VCF_SPREAD], 0.);
+    state[184..188].copy_from_slice(&0.5_f32.to_le_bytes());
     assert!(!instrument.load_state(&state));
     assert_eq!(instrument.parameters[VCF_CALIBRATION], 1.);
     previous[3] = 4;

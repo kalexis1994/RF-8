@@ -196,7 +196,12 @@ impl Performance {
                 vibrato_octaves,
                 noise_volts: noise_volts[index / 4],
             };
-            sum += voice.render_sample(parameters, coefficients, filter, modulation);
+            sum += voice.render_sample(
+                parameters,
+                coefficients,
+                filter.for_voice(index, &voice.filter.calibration),
+                modulation,
+            );
         }
         let mixed_signal = sum * parameters[OUTPUT_LEVEL] * 0.32;
         mixed_signal / (1. + mixed_signal * mixed_signal).sqrt()

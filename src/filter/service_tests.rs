@@ -55,7 +55,7 @@ fn service_oscillation_and_normal_decay_are_distinct() {
         let mut peak = 0_f64;
         for index in 0..384000 {
             let input = if index == 0 { 1. } else { 0. };
-            let output = core.advance(input, 0., steps, gain, circuit.feedback)[1];
+            let output = core.advance(input, 0., steps, gain, circuit.feedback, &profile.pairs)[1];
             if index >= 288000 {
                 if previous < 0. && output >= 0. {
                     crossings.push(index);
@@ -175,7 +175,7 @@ fn panel_voltage_follows_elapsed_time_and_does_not_slew_audio_modulation() {
             panel.advance(&parameters, &coefficients, 0.);
         }
         let frame = panel.advance(&parameters, &coefficients, 0.);
-        assert!((frame.resonance - 1. + (-1_f64).exp()).abs() < 1e-11);
+        assert!((frame.resonance - controls::feedback_fraction(1. - (-1_f64).exp())).abs() < 1e-11);
         let full = panel.advance(&parameters, &coefficients, 1.);
         assert!((full.cutoff_hz(60, 0.) / frame.cutoff_hz(60, 0.) - 2.49_f64.exp2()).abs() < 1e-10);
     }

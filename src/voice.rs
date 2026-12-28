@@ -105,9 +105,7 @@ impl Voice {
             first_envelope,
             modulation,
         );
-        let cutoff_hz = filter_frame
-            .with_calibration(&self.filter.calibration)
-            .cutoff_hz(key, contour);
+        let cutoff_hz = filter_frame.cutoff_hz(key, contour);
         for sample in
             self.filter
                 .process(signal, coefficients.filter.circuit, filter_frame, cutoff_hz)

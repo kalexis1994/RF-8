@@ -7,22 +7,54 @@ pub(super) struct Tangent {
     pub intercept: f64,
 }
 
-// Odd [7/6] Padé approximation. Limit the argument before evaluating
-// the polynomial so a large transient cannot reverse the slope.
+// Odd [7/6] Padé approximation near the origin. Use the exact tails
+// to avoid an artificial current plateau with a nonzero derivative.
+#[inline(always)]
 fn pair_current(normalized: f64) -> f64 {
-    let x = normalized.clamp(-4.5, 4.5);
+    if normalized.abs() > 3. {
+        return normalized.tanh();
+    }
+    let x = normalized;
     let square = x * x;
     x * (135135. + square * (17325. + square * (378. + square)))
         / (135135. + square * (62370. + square * (3150. + 28. * square)))
 }
 
-pub(super) fn tangent(volts: f64, scale: f64) -> Tangent {
-    let current = pair_current(volts / scale);
-    let slope = 1. - current * current;
-    Tangent {
-        slope,
-        intercept: scale * current - slope * volts,
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct DifferentialPair {
+    pub scale: f64,
+    pub imbalance: f64,
+}
+
+impl DifferentialPair {
+    // Subtract the quiescent current and preserve the measured small-signal gm.
+    // tanh(x + b) reduces to this form with imbalance = tanh(b).
+    #[inline(always)]
+    pub fn linearize(self, volts: f64) -> Tangent {
+        let current = pair_current(volts / self.scale);
+        // Matched stages need no bias correction or extra division.
+        if self.imbalance == 0. {
+            let slope = 1. - current * current;
+            return Tangent {
+                slope,
+                intercept: self.scale * current - slope * volts,
+            };
+        }
+        let correction = (1. + self.imbalance * current).recip();
+        let slope = (1. - current * current) * correction * correction;
+        Tangent {
+            slope,
+            intercept: self.scale * current * correction - slope * volts,
+        }
     }
+}
+
+pub(super) fn tangent(volts: f64, scale: f64) -> Tangent {
+    DifferentialPair {
+        scale,
+        imbalance: 0.,
+    }
+    .linearize(volts)
 }
 
 pub(super) fn highpass(memory: &mut f64, input: f64, step: f64, offset: f64) -> f64 {

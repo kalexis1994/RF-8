@@ -998,6 +998,27 @@
         "advanced": false
       },
       "suggested_control": "knob"
+    },
+    {
+      "index": 46,
+      "id": "vcf-spread",
+      "name": "VCF spread",
+      "page": "filter",
+      "order": 46,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
     }
   ]
 }

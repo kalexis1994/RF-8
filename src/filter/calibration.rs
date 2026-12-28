@@ -1,4 +1,6 @@
-use super::network::*;
+use super::{network::*, transconductance::DifferentialPair};
+
+const NOMINAL_SCALES: [f64; 4] = [FIRST_SCALE, OTHER_SCALE, OTHER_SCALE, OTHER_SCALE];
 
 /// A physical voice profile, independent of the selected patch.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -10,7 +12,9 @@ pub struct FilterCalibration {
     pub(super) highpass_offset_volts: f64,
     pub(super) resonance_offset_volts: f64,
     pole_rates: [f64; 4],
+    pub(super) pairs: [DifferentialPair; 4],
     pub(super) highpass_rate: f64,
+    pub(super) control_curves: Option<ControlCurves>,
 }
 
 impl Default for FilterCalibration {
@@ -22,13 +26,49 @@ impl Default for FilterCalibration {
             feedback_gain: None,
             highpass_offset_volts: 0.,
             resonance_offset_volts: 0.,
+            pairs: NOMINAL_SCALES.map(|scale| DifferentialPair {
+                scale,
+                imbalance: 0.,
+            }),
             pole_rates: [FIRST_RATE_RATIO, 1., 1., 1.],
             highpass_rate: 1.,
+            control_curves: None,
         }
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct ControlCurves {
+    pub highpass_hz: [f64; 9],
+    pub feedback_fraction: [f64; 9],
+}
+
 impl FilterCalibration {
+    /// Supply isolated HPF corners and relative feedback at 1/8-travel
+    /// intervals, including bypass and full scale. Measured corners include
+    /// the fitted C45, so its capacitance correction is skipped.
+    pub fn with_control_curves(
+        mut self,
+        highpass_hz: [f64; 9],
+        feedback_fraction: [f64; 9],
+    ) -> Option<Self> {
+        let valid =
+            |points: &[f64; 9]| points[0] == 0. && points.windows(2).all(|pair| pair[0] <= pair[1]);
+        if !valid(&highpass_hz)
+            || !valid(&feedback_fraction)
+            || !(0.0..=20_000.).contains(&highpass_hz[8])
+            || highpass_hz[8] == 0.
+            || feedback_fraction[8] != 1.
+        {
+            return None;
+        }
+        self.control_curves = Some(ControlCurves {
+            highpass_hz,
+            feedback_fraction,
+        });
+        Some(self)
+    }
+
     /// Equivalent settings of VR20, VR16 and VR14. Feedback above four
     /// is reserved for experiments with the workshop oscillation procedure.
     pub fn from_service_trims(
@@ -91,7 +131,27 @@ impl FilterCalibration {
         Some(self)
     }
 
-    pub(super) fn steps(self, circuit: Circuit, hz: f64) -> [f64; 4] {
+    /// Relative saturation voltage and signed quiescent current imbalance
+    /// for IC27 stages 1..4. Refer signs to the alternating state convention.
+    /// Bounds are numerical limits, independent of any production tolerance.
+    pub fn with_ir3109_transfer(
+        mut self,
+        scale_ratios: [f64; 4],
+        imbalances: [f64; 4],
+    ) -> Option<Self> {
+        for (index, pair) in self.pairs.iter_mut().enumerate() {
+            if !(0.5..=2.).contains(&scale_ratios[index])
+                || !(-0.1..=0.1).contains(&imbalances[index])
+            {
+                return None;
+            }
+            pair.scale = NOMINAL_SCALES[index] * scale_ratios[index];
+            pair.imbalance = imbalances[index];
+        }
+        Some(self)
+    }
+
+    pub(super) fn steps(&self, circuit: Circuit, hz: f64) -> [f64; 4] {
         let shared_rate = circuit.prewarp(hz * self.tune_ratio);
         self.pole_rates.map(|ratio| shared_rate * ratio)
     }

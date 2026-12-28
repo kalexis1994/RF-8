@@ -2,7 +2,7 @@
 //! the four implicit capacitor equations to a single affine feedback loop.
 use super::{
     network::*,
-    transconductance::{Tangent, tangent},
+    transconductance::{DifferentialPair, Tangent, tangent},
 };
 
 #[derive(Default, Clone, Copy)]
@@ -31,7 +31,8 @@ impl Stage {
     }
 }
 
-struct Loop {
+struct Loop<'a> {
+    pairs: &'a [DifferentialPair; 4],
     direct: f64,
     compensation: f64,
     feedback: f64,
@@ -39,7 +40,7 @@ struct Loop {
     steps: [f64; 4],
 }
 
-impl Loop {
+impl Loop<'_> {
     fn solve(&self, stages: [Stage; 4], return_path: Tangent) -> [f64; 4] {
         let [first, second, third, fourth] = stages;
         let offset = fourth.output(third.output(second.output(first.offset)));
@@ -64,22 +65,22 @@ impl Loop {
             Stage::linearize(
                 memory[0],
                 self.steps[0],
-                tangent(input - first, FIRST_SCALE),
+                self.pairs[0].linearize(input - first),
             ),
             Stage::linearize(
                 memory[1],
                 self.steps[1],
-                tangent(first - second, OTHER_SCALE),
+                self.pairs[1].linearize(first - second),
             ),
             Stage::linearize(
                 memory[2],
                 self.steps[2],
-                tangent(second - third, OTHER_SCALE),
+                self.pairs[2].linearize(second - third),
             ),
             Stage::linearize(
                 memory[3],
                 self.steps[3],
-                tangent(third - fourth, OTHER_SCALE),
+                self.pairs[3].linearize(third - fourth),
             ),
         ];
         self.solve(stages, return_path)
@@ -94,8 +95,10 @@ impl Cascade {
         steps: [f64; 4],
         resonance: f64,
         coupling: Coupling,
+        pairs: &[DifferentialPair; 4],
     ) -> [f64; 2] {
         let network = Loop {
+            pairs,
             direct: SOURCE_GAIN * input,
             compensation: feed + coupling.direct * self.return_memory,
             feedback: coupling.direct,
@@ -112,7 +115,11 @@ impl Cascade {
         let mut outputs = network.refine(self.memory, estimate);
         // A loud edge at high resonance can leave the small-signal region.
         // Bound solver work even with extreme sample-accurate automation.
-        if (outputs[0] - estimate[0]).abs() > 0.01 {
+        if outputs
+            .iter()
+            .zip(estimate)
+            .any(|(new, old)| (new - old).abs() > 0.01)
+        {
             outputs = network.refine(self.memory, outputs);
         }
         for (memory, volts) in self.memory.iter_mut().zip(outputs) {

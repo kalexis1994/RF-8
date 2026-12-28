@@ -5,6 +5,7 @@ mod cascade;
 mod controls;
 mod network;
 mod transconductance;
+mod variation;
 pub(crate) use controls::{FilterCoefficients, FilterFrame, Panel};
 use network::*;
 
@@ -35,8 +36,16 @@ impl VoiceFilter {
         } else {
             circuit
         };
-        let steps = self.calibration.steps(circuit, cutoff_hz);
-        let highpass_step = circuit.prewarp(frame.highpass_hz) * self.calibration.highpass_rate;
+        let mut steps = self.calibration.steps(circuit, cutoff_hz);
+        let mut pairs = self.calibration.pairs;
+        if frame.spread != 0. {
+            variation::VOICES[frame.voice].apply(frame.spread, &mut steps, &mut pairs);
+        }
+        let highpass_step = if self.calibration.control_curves.is_some() {
+            circuit.prewarp(frame.highpass_hz)
+        } else {
+            circuit.prewarp(frame.highpass_hz) * self.calibration.highpass_rate
+        };
         let resonance = frame.resonance
             * self
                 .calibration
@@ -51,9 +60,9 @@ impl VoiceFilter {
             );
             let feed = FEED_GAIN * circuit.feed.highpass(&mut self.feed_memory, volts)
                 + self.calibration.resonance_offset_volts;
-            let taps = self
-                .cascade
-                .advance(volts, feed, steps, resonance, circuit.feedback);
+            let taps =
+                self.cascade
+                    .advance(volts, feed, steps, resonance, circuit.feedback, &pairs);
             let shallow = circuit.output.highpass(&mut self.output_memory[0], taps[0]);
             let steep = circuit.output.highpass(&mut self.output_memory[1], taps[1]);
             let selected = if frame.four_pole { steep } else { shallow };
@@ -70,6 +79,10 @@ impl VoiceFilter {
     }
 }
 
+#[cfg(test)]
+mod control_tests;
+#[cfg(test)]
+mod distortion_tests;
 #[cfg(test)]
 mod nonlinear_reference;
 #[cfg(test)]
