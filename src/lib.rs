@@ -5,6 +5,7 @@ mod bipolar;
 mod controller_noise;
 mod envelope;
 mod filter;
+mod keyboard;
 mod lfo;
 mod mixer;
 mod module_controller;
@@ -37,6 +38,7 @@ mod processor_tests;
 pub struct Rf8Processor {
     sample_rate_hz: f32,
     parameters: Parameters,
+    lower: Parameters,
     envelope_timing: [EnvelopeTiming; 2],
     controllers: [Board; 2],
     performance: Performance,
@@ -49,6 +51,7 @@ impl Default for Rf8Processor {
         Self {
             sample_rate_hz: 48000.,
             parameters,
+            lower: parameters,
             envelope_timing,
             controllers: std::array::from_fn(|_| {
                 Board::new(
@@ -81,22 +84,28 @@ impl Rf8Processor {
     /// Calibrate the selected Whole-mode controller without restarting the oscillator.
     pub fn set_lfo_calibration(&mut self, profile: LfoCalibration) {
         self.performance.lfo.calibration = profile;
+        self.performance.lower_lfo.calibration = profile;
     }
 
     fn refresh_coefficients(&mut self) {
-        for board in &mut self.controllers {
-            board.edit(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+        self.lower = lower_settings(&self.parameters);
+        for (board, settings) in self
+            .controllers
+            .iter_mut()
+            .zip([&self.parameters, &self.lower])
+        {
+            board.edit(settings, self.sample_rate_hz, &self.envelope_timing);
         }
     }
 
     /// Install measured A–D, E–H and interface timings. Seed the holds on the next render.
     pub fn set_scan_calibration(&mut self, modules: [ScanCalibration; 2], pitch: ScanCalibration) {
-        self.controllers = modules.map(|profile| {
+        self.controllers = std::array::from_fn(|i| {
             Board::new(
-                &self.parameters,
+                [&self.parameters, &self.lower][i],
                 self.sample_rate_hz,
                 &self.envelope_timing,
-                profile,
+                modules[i],
             )
         });
         self.performance.set_pitch_scan(pitch);
@@ -155,8 +164,13 @@ impl Processor for Rf8Processor {
     }
     fn reset(&mut self) {
         self.performance.reset();
-        for board in &mut self.controllers {
-            board.reset(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+        self.lower = lower_settings(&self.parameters);
+        for (board, settings) in self
+            .controllers
+            .iter_mut()
+            .zip([&self.parameters, &self.lower])
+        {
+            board.reset(settings, self.sample_rate_hz, &self.envelope_timing);
         }
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {
@@ -168,17 +182,36 @@ impl Processor for Rf8Processor {
         if STEP[parameter_index] == 1. {
             setting = setting.round();
         }
+        if matches!(parameter_index, UPPER_PROGRAM | LOWER_PROGRAM)
+            && setting >= 0.
+            && self.parameters[parameter_index] != setting
+        {
+            select_patch(&mut self.parameters, parameter_index, setting as usize);
+            self.refresh_coefficients();
+            return true;
+        }
         if self.parameters[parameter_index] != setting {
             self.parameters[parameter_index] = setting;
-            if parameter_index == ARPEGGIATOR_ENABLED || parameter_index == ARP_CLOCK {
+            if parameter_index == KEY_MODE
+                || (self.parameters[KEY_MODE] != 0.
+                    && matches!(parameter_index, ARPEGGIATOR_ENABLED | ARP_CLOCK))
+            {
+                self.refresh_coefficients();
+                self.performance
+                    .reassign(&self.parameters, parameter_index == KEY_MODE);
+            } else if matches!(parameter_index, ARPEGGIATOR_ENABLED | ARP_CLOCK) {
                 self.reset();
             } else if matches!(parameter_index, BENDER_POSITION | PAD_PRESS) {
+                self.lower[parameter_index] = setting;
                 // Live gestures feed the summing nodes directly, outside the scanned controls.
                 for board in &mut self.controllers {
                     board.settings[parameter_index] = setting;
                 }
             } else {
                 self.refresh_coefficients();
+                if matches!(parameter_index, UPPER_HOLD | LOWER_HOLD) {
+                    self.performance.update_hold(&self.parameters);
+                }
             }
         }
         true
@@ -278,14 +311,22 @@ impl Processor for Rf8Processor {
                     .handle_midi(event.data, event.length, &self.parameters);
             }
             if self.parameters[CONTROL_PATH] != 0. {
-                for board in &mut self.controllers {
-                    board.advance(&self.parameters, self.sample_rate_hz, &self.envelope_timing);
+                for (board, settings) in self
+                    .controllers
+                    .iter_mut()
+                    .zip([&self.parameters, &self.lower])
+                {
+                    board.advance(settings, self.sample_rate_hz, &self.envelope_timing);
                 }
             }
-            frame.fill(
-                self.performance
-                    .sample(&self.controllers, self.sample_rate_hz),
-            );
+            let [left, right] = self
+                .performance
+                .sample(&self.controllers, self.sample_rate_hz);
+            if frame.len() == 2 {
+                frame.copy_from_slice(&[left, right]);
+            } else {
+                frame.fill((left + right) * 0.5);
+            }
         }
     }
 }
@@ -301,3 +342,6 @@ export_processor!(
 
 #[cfg(test)]
 mod memory_tests;
+
+#[cfg(test)]
+mod part_tests;

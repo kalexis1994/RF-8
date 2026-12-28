@@ -27,6 +27,28 @@ impl Volume {
     }
 }
 
+/// OPH126 VR2. Complementary A/C gangs drive VR1 through TR6 and TR3.
+/// The reverse audio taper is a proxy with 85% open-circuit gain at noon.
+pub(super) fn balance(settings: &Parameters) -> Option<[Volume; 2]> {
+    if settings[KEY_MODE] == 0. {
+        return None;
+    }
+    let volume = f64::from(settings[OUTPUT_LEVEL]);
+    let bottom = parallel(50e3 * volume, 34e3);
+    let track = 50e3 * (1. - volume) + bottom;
+    let load = parallel(track, 68e3);
+    let position = f64::from(settings[PART_BALANCE]);
+    Some([position, 1. - position].map(|travel| {
+        let gain = 1. - (1. - travel).powf(-0.15_f64.log2());
+        let shunt = parallel(50e3 * gain, load);
+        let top = shunt / (2.2e3 + 50e3 * (1. - gain) + shunt);
+        Volume {
+            top,
+            wiper: top * bottom / track,
+        }
+    }))
+}
+
 pub(super) fn line_divider(load: f64, padded: bool) -> f64 {
     // R7–R9 feed the permanently connected 8.2 kΩ / 1 kΩ ladders.
     // Only the external termination moves when the switch changes.

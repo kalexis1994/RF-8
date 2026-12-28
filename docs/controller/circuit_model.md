@@ -88,8 +88,8 @@ The model visits A1, A2, B1, B2 through H2 in order. It applies the
 forward oscillator calibration after storage. Pitch bend, LFO, ENV,
 fine trim, X-MOD and thermal effects stay downstream. LOW fixes the
 second key command before conversion. Notes outside the converter span
-retain the plugin's extrapolation. The IR3109 portamento path and
-the complete automatic frequency measurement loop remain separate work.
+retain the plugin's extrapolation. The [IR3109 portamento path](../keyboard_modes.md) now follows the holds.
+The complete automatic frequency measurement loop remains separate work.
 
 ## Timing and storage
 

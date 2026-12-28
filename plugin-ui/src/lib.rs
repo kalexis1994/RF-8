@@ -1,5 +1,6 @@
 //! RF-8 control surface. This module never runs on the audio thread.
 mod faceplate;
+mod keyboard;
 mod layout;
 mod rotary;
 mod routing;

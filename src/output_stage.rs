@@ -1,4 +1,4 @@
-//! JP-8 Whole-mode jack board, from the two IC1 sums to loaded connectors.
+//! JP-8 jack board, from the two IC1 sums to loaded connectors.
 mod driver;
 #[cfg(test)]
 mod frequency_tests;
@@ -29,6 +29,7 @@ enum Jack {
 pub(crate) struct Circuit {
     jack: Jack,
     loads: Loads,
+    parts: Option<[Volume; 2]>,
     summer_step: f64,
     driver_step: f64,
     line_feedback: Pole,
@@ -59,6 +60,7 @@ impl Circuit {
         }
         Self {
             jack,
+            parts: network::balance(settings),
             summer_step: seconds * 1e6,
             driver_step: seconds * 3e6,
             line_feedback: Pole::new(seconds, 68e3 * 22e-12),
@@ -78,59 +80,111 @@ impl Circuit {
 pub(crate) struct Board {
     buses: [Summer; 2],
     mix: Response,
+    lines: [PartDriver; 2],
+    phones: Response,
+    residual: residual::Noise,
+    histories: [Decimator; 6],
+}
+
+#[derive(Default)]
+struct PartDriver {
     line: Response,
     reverse: Response,
     balanced: Response,
-    phones: Response,
-    residual: residual::Noise,
-    histories: [Decimator; 4],
+}
+
+impl PartDriver {
+    fn drive(&mut self, wiper: f64, circuit: &Circuit) -> [f64; 2] {
+        let step = circuit.driver_step;
+        let line = self.line.drive(-wiper, &circuit.line_feedback, step, 13.5);
+        let reverse = self.reverse.drive(-line, &circuit.inverter, step, 13.5);
+        let balanced = self.balanced.coupled(line - reverse, &circuit.coupling);
+        [
+            line * circuit.loads.line,
+            balanced * circuit.loads.xlr_divider,
+        ]
+    }
 }
 
 impl Board {
+    #[cfg(test)]
     fn connector_volts(&mut self, buses: [f64; 2], circuit: &Circuit) -> [f64; 4] {
+        let [mix, line, xlr, phones, ..] = self.outputs(buses, circuit);
+        [mix, line, xlr, phones]
+    }
+
+    fn outputs(&mut self, buses: [f64; 2], circuit: &Circuit) -> [f64; 6] {
         let loads = &circuit.loads;
         let step = circuit.driver_step;
         let upper = self.buses[0].advance(buses[0], circuit.summer_step);
         let lower = self.buses[1].advance(buses[1], circuit.summer_step);
-        let common = 0.5 * (upper + lower);
-        let wiper = common * loads.volume.wiper;
-
-        // Both VR1 gangs see the same voltage in Whole. Solve one copy of
-        // the matched IC3/IC4 pair and keep the separate IC2 Mix amplifier.
+        let (wipers, phones_input) = if let Some([u, l]) = circuit.parts {
+            (
+                [upper * u.wiper, lower * l.wiper],
+                -(47. / 68.) * (upper * u.top + lower * l.top),
+            )
+        } else {
+            let common = 0.5 * (upper + lower);
+            (
+                [common * loads.volume.wiper; 2],
+                -2. * (47. / 68.) * common * loads.volume.top,
+            )
+        };
         let mix = self
             .mix
-            .drive(-2. * wiper, &circuit.line_feedback, step, 13.5);
-        let line = self.line.drive(-wiper, &circuit.line_feedback, step, 13.5);
-        let reverse = self.reverse.drive(-line, &circuit.inverter, step, 13.5);
-        let balanced = self.balanced.coupled(line - reverse, &circuit.coupling);
-
+            .drive(-(wipers[0] + wipers[1]), &circuit.line_feedback, step, 13.5);
+        let [line, xlr] = self.lines[0].drive(wipers[0], circuit);
+        let [lower_line, lower_xlr] = if circuit.parts.is_some() {
+            self.lines[1].drive(wipers[1], circuit)
+        } else {
+            [line, xlr]
+        };
         let phones = self.phones.drive(
-            -2. * (47. / 68.) * common * loads.volume.top,
+            phones_input,
             &circuit.phones_feedback,
             step,
             loads.phones.swing,
         );
         [
             mix * loads.line,
-            line * loads.line,
-            balanced * loads.xlr_divider,
+            line,
+            xlr,
             phones * loads.phones.divider,
+            lower_line,
+            lower_xlr,
         ]
     }
 
-    pub fn render(&mut self, [upper, lower]: [[f64; SUBSTEPS]; 2], circuit: &Circuit) -> f32 {
-        // Switching the monitor never cold-starts a filter or a coupling cap.
+    #[cfg(test)]
+    pub fn render(&mut self, buses: [[f64; SUBSTEPS]; 2], circuit: &Circuit) -> f32 {
+        self.render_stereo(buses, circuit)[0]
+    }
+
+    pub fn render_stereo(
+        &mut self,
+        [upper, lower]: [[f64; SUBSTEPS]; 2],
+        circuit: &Circuit,
+    ) -> [f32; 2] {
         for (a, b) in upper.into_iter().zip(lower) {
-            let volts = self.connector_volts([a, b], circuit);
-            for (history, voltage) in self.histories.iter_mut().zip(volts) {
+            let volts = self.outputs([a, b], circuit);
+            let count = if circuit.parts.is_some() { 6 } else { 4 };
+            for (history, voltage) in self.histories[..count].iter_mut().zip(volts) {
                 history.push(voltage as f32);
             }
         }
-        let volts = self.histories[circuit.jack as usize].output();
         let residual = self
             .residual
             .sample(circuit.jack, circuit.residual.as_ref());
-        let signal = (volts + residual) * circuit.monitor_gain;
-        signal / (1. + signal * signal).sqrt()
+        let monitor = |index: usize| {
+            let signal = (self.histories[index].output() + residual) * circuit.monitor_gain;
+            signal / (1. + signal * signal).sqrt()
+        };
+        let upper = monitor(circuit.jack as usize);
+        let lower = match (circuit.parts, circuit.jack) {
+            (Some(_), Jack::Line) => monitor(4),
+            (Some(_), Jack::Balanced) => monitor(5),
+            _ => upper,
+        };
+        [lower, upper]
     }
 }

@@ -1,0 +1,79 @@
+.keyboard {
+  display: grid; padding: 1cqw .7cqw .4cqw; margin-top: .65cqw;
+  grid-template-columns: 10fr 16fr 10fr 15fr 15fr 28fr;
+  align-items: end; gap: 1.45cqw; border-top: 1px solid var(--rule);
+}
+.keyboard > div { min-width: 0 }
+.key-pair,.key-pair > div { display: flex; gap: max(4px,.4cqw) }
+.key-pair > div { flex: 1; min-width: 0 }
+.keyboard button,.keyboard select,.keyboard svg { height: clamp(38px,3.85cqw,72px) }
+.keyboard button { font-size: clamp(9px,.88cqw,16px) }
+.keyboard .hold { --plastic: #86c584 }
+.keyboard .modes { --plastic: #62d3d5 }
+.keyboard .edit-part { --plastic: #629cd4 }
+.keyboard button:disabled { cursor: default; filter: saturate(.55) brightness(.78) }
+.keyboard select { font-size: clamp(11px,1.04cqw,19px); color: #ffe5bb; padding: 0 .42em }
+.keyboard h3 { white-space: nowrap }
+.division output { font: bold 1.08em monospace; color: #ff9855 }
+.division svg {
+  display: block; width: 100%; touch-action: none; cursor: pointer;
+  box-shadow: 0 0 0 2px #101010, 0 3px 4px #111a; background: #272624;
+}
+.division svg:focus-visible { outline: 2px solid #ffb860; outline-offset: 3px }
+.division .white { fill: #ece6d3; stroke: #282722; stroke-width: 1.4 }
+.division .black { fill: #171718; stroke: #060505; stroke-width: 2 }
+.division .white.below { fill: #94abb9 }
+.division .black.below { fill: #19242e }
+.division rect.boundary { fill: #f97732; stroke: #fc3; stroke-width: 1.3 }
+.division rect:hover { fill: #e9ac72 }
+#voice:not([data-mode="split"]) .division { opacity: .64 }
+#voice[data-mode="whole"] :is([data-control="part-balance"],[data-control="lower-program"]) { opacity: .65 }
+#voice[data-edit="lower"] [data-control="lower-program"] select,
+#voice[data-edit="upper"] [data-control="upper-program"] select { border-color: #e69150 }
+[data-control="portamento-mode"] text { font-size: 11.7px }
+#digits { gap: .55cqw }
+#digits > div { display: flex; justify-content: center; min-width: 0; gap: .23cqw }
+.bezel { padding-inline: 1cqw; grid-template-columns: minmax(0,1fr) }
+#digits > div > svg { flex: 1; width: 100%; max-width: 2.15cqw }
+#digits:has(.lower-number:not([hidden])) { padding-inline: .25cqw }
+@container instrument (min-width: 1121px) {
+  footer:has(.lower-number:not([hidden])) { grid-template-columns: 20fr 12fr 24fr 24fr 7fr 13fr }
+  .performance .lane text:not(.number,.source) { font-size: 15px }
+  .performance [data-control="portamento-mode"] text:not(.number) { font-size: 12px }
+  .performance .lane .number { font-size: 11.5px }
+  .arp-keys button { font-size: max(8px,2.18cqw) }
+}
+@container instrument (max-width: 1120px) {
+  #digits > div > svg { max-width: 22px }
+}
+.bezel strong { white-space: pre; font-size: clamp(8px,.67cqw,13px) }
+#voice .generators[data-part="lower"] { margin-top: 0; border: none; padding-top: 0 }
+@container instrument (max-width: 1120px) {
+  .keyboard { padding-block: 12px; grid-template-columns: 10fr 15fr 10fr 15fr 15fr; gap: 14px }
+  .division { grid-column: 1 / -1; width: min(100%,620px); justify-self: center }
+  .division svg { height: 60px }
+  .performance section { flex-basis: calc(var(--units) * .07%) }
+  .performance section:nth-child(-n+2) { flex-basis: calc(var(--units) * .095%) }
+}
+@container instrument (max-width: 750px) {
+  .keyboard { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 14px 10px }
+  .keyboard > div { grid-column: span 2 }
+  .keyboard .patch { grid-column: span 3 }
+  .keyboard .division { grid-column: 1 / -1 }
+  .performance section { flex-basis: 100% }
+  .performance section[aria-label="MASTER"] { flex-basis: 80%; max-width: 80% }
+  .performance section[aria-label="PORTAMENTO"] { max-width: 46%; flex-basis: 46% }
+  .performance section[aria-label="Performance"] { max-width: 54%; flex-basis: 54% }
+  .performance section[aria-label="ARPEGGIO"] { flex-basis: 100% }
+}
+@container instrument (max-width: 600px) {
+  .keyboard { grid-template-columns: 1fr 1fr }
+  .keyboard > div,.keyboard .patch { grid-column: auto }
+  .keyboard .modes { grid-area: 1 / 1 / 2 / 3 }
+  .division svg { height: 44px }
+  .keyboard button { font-size: 10px }
+  .performance section[aria-label="MASTER"] { flex-basis: 100%; max-width: 100% }
+  .performance section[aria-label="PORTAMENTO"],.performance section[aria-label="Performance"] {
+    flex-basis: 80%; max-width: 80%; margin: auto;
+  }
+}

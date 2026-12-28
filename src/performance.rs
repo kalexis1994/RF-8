@@ -1,5 +1,6 @@
+mod midi;
 use crate::{
-    arpeggiator::{Arpeggiator, Gate},
+    arpeggiator::Arpeggiator,
     module_controller::{Board, PitchScanner},
     parameters::*,
     voice::Voice,
@@ -18,8 +19,8 @@ pub struct Performance {
     pub lfo: crate::lfo::Controller,
     pub noise_sources: [crate::controller_noise::ControllerNoise; 2],
     output: crate::output_stage::Board,
-    sustain_pedal: bool,
-    voice_sequence: u64,
+    keyboard: crate::keyboard::Keyboard,
+    pub lower_lfo: crate::lfo::Controller,
     midi_bender_position: f32,
     modulation_wheel: f32,
 }
@@ -61,6 +62,7 @@ impl Performance {
             ..Self::default()
         };
         self.lfo.calibration = lfo_calibration;
+        self.lower_lfo.calibration = lfo_calibration;
         for (voice, profile) in self.voices.iter_mut().zip(mixers) {
             voice.mixer.calibration = profile;
         }
@@ -86,127 +88,51 @@ impl Performance {
         }
     }
 
-    fn play(&mut self, key: u8) {
-        if !self.voices.iter().any(|voice| voice.gate) {
-            self.lfo.trigger_delay();
-        }
-        self.voice_sequence += 1;
-        let voice = self
-            .voices
-            .iter_mut()
-            .min_by_key(|voice| (voice.active, voice.gate, voice.age))
-            .unwrap();
-        voice.start(key, self.voice_sequence);
-    }
-    fn release(&mut self) {
-        for voice in &mut self.voices {
-            voice.gate = false;
-        }
-    }
-    fn apply_gate(&mut self, gate: Gate) {
-        match gate {
-            Gate::Hold => {}
-            Gate::Close => self.release(),
-            Gate::Open(key) => {
-                self.release();
-                self.play(key);
-            }
-        }
-    }
-    pub fn handle_midi(&mut self, data: [u8; 3], length: u8, parameters: &Parameters) {
-        let [status, key, value] = data;
-        let arpeggiator_enabled = parameters[ARPEGGIATOR_ENABLED] > 0.5;
-        if arpeggiator_enabled && parameters[ARP_CLOCK] == 0. && length == 1 {
-            let gate = self.arpeggiator.transport(status, parameters);
-            self.apply_gate(gate);
-            return;
-        }
-        if length != 3 || key >= 128 || value >= 128 {
-            return;
-        }
-        match status & 0xf0 {
-            0x90 if value > 0 => {
-                self.arpeggiator.press(key);
-                if !arpeggiator_enabled {
-                    for voice in &mut self.voices {
-                        if voice.key == key {
-                            voice.gate = false;
-                        }
-                    }
-                    self.play(key);
-                }
-            }
-            0x80 | 0x90 => {
-                self.arpeggiator.release(key);
-                if arpeggiator_enabled && self.arpeggiator.is_empty() {
-                    self.release();
-                }
-                if !arpeggiator_enabled && !self.sustain_pedal {
-                    for voice in &mut self.voices {
-                        if voice.key == key {
-                            voice.gate = false;
-                        }
-                    }
-                }
-            }
-            0xb0 => match key {
-                80 => self.lfo.pad_pressed = value >= 64,
-                1 => self.modulation_wheel = value as f32 / 127.,
-                64 => {
-                    self.sustain_pedal = value >= 64;
-                    if !self.sustain_pedal && !arpeggiator_enabled {
-                        for voice in &mut self.voices {
-                            if !self.arpeggiator.contains(voice.key) {
-                                voice.gate = false;
-                            }
-                        }
-                    }
-                }
-                119 if arpeggiator_enabled && parameters[ARP_CLOCK] == 1. => {
-                    let gate = self.arpeggiator.external_gate(value >= 64, parameters);
-                    self.apply_gate(gate)
-                }
-                120 => self.reset(),
-                123 => {
-                    self.arpeggiator.clear_keys();
-                    self.release();
-                }
-                _ => {}
-            },
-            0xe0 => {
-                self.midi_bender_position =
-                    ((value as u16 * 128 + key as u16) as f32 - 8192.) / 8192.
-            }
-            _ => {}
-        }
-    }
-    pub fn sample(&mut self, boards: &[Board; 2], sample_rate_hz: f32) -> f32 {
+    pub fn sample(&mut self, boards: &[Board; 2], sample_rate_hz: f32) -> [f32; 2] {
         let parameters = &boards[0].settings;
         let coefficients = &boards[0].rates;
         if parameters[ARPEGGIATOR_ENABLED] > 0.5 && parameters[ARP_CLOCK] == 2. {
             let gate = self
                 .arpeggiator
                 .advance_internal(parameters, sample_rate_hz);
-            self.apply_gate(gate);
+            self.apply_gate(gate, parameters);
         }
         let [upper_early, lower_early] = crate::mixer::early_noise_boards(parameters);
-        self.pitch
-            .advance(&mut self.voices, parameters, sample_rate_hz);
+        self.pitch.advance_parts(
+            &mut self.voices,
+            [parameters, &boards[1].settings],
+            sample_rate_hz,
+        );
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
         let noise = [
             self.noise_sources[0].sample(&coefficients.noise, upper_early, low, 0),
-            self.noise_sources[1].sample(&coefficients.noise, lower_early, low, 1),
+            self.noise_sources[1].sample(
+                &boards[1].rates.noise,
+                lower_early,
+                boards[1].settings[OSCILLATOR_TWO_LOW_RANGE] > 0.5,
+                1,
+            ),
         ];
-        let modulation_frame = self.lfo.advance_with_noise(
+        let upper_frame = self.lfo.advance_with_noise(
             parameters,
             &coefficients.lfo,
             &noise[0].sample_hold,
             self.modulation_wheel,
         );
+        let lower_frame = (parameters[KEY_MODE] != 0.).then(|| {
+            self.lower_lfo.advance_with_noise(
+                &boards[1].settings,
+                &boards[1].rates.lfo,
+                &noise[1].sample_hold,
+                self.modulation_wheel,
+            )
+        });
+        let modulation_frames = [&upper_frame, lower_frame.as_ref().unwrap_or(&upper_frame)];
         let bend = (self.midi_bender_position + parameters[BENDER_POSITION]).clamp(-1., 1.);
         // Approximate full-scale lever travel as one volt at the filter summing node.
         let filter_bend = bend * parameters[BEND_VCF_DEPTH] * parameters[BEND_VCF];
         let groups: [_; 2] = std::array::from_fn(|i| {
+            let modulation_frame = modulation_frames[i];
             let board = &boards[i];
             let settings = &board.settings;
             let rates = &board.rates;
@@ -232,6 +158,7 @@ impl Performance {
         for (index, voice) in self.voices.iter_mut().enumerate() {
             voice.oscillators.drift = drift[index];
             let group = index / 4;
+            let modulation_frame = modulation_frames[group];
             let board = &boards[group];
             let settings = &board.settings;
             let (filter, frame) = groups[group];
@@ -269,6 +196,6 @@ impl Performance {
                 *bus += volts;
             }
         }
-        self.output.render(buses, &coefficients.output)
+        self.output.render_stereo(buses, &coefficients.output)
     }
 }

@@ -161,7 +161,11 @@ fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
         assert!(hits <= 1);
         count += hits;
     }
-    assert_eq!(count, 21);
+    assert_eq!(count, 30);
+    assert_eq!(strip.matches("data-key=").count(), 61);
+    assert_eq!(keyboard::split_note(60), "C4");
+    assert_eq!(readout("portamento-mode", 2.), "UPPER ONLY");
+    assert_eq!(readout("part-balance", 0.5), "Center");
     assert_eq!(strip.matches("data-control=").count(), count);
     assert_eq!(strip.matches("role=\"switch\"").count(), 5);
     assert_eq!(readout("master-tune-hz", 440.), "440.0 Hz");

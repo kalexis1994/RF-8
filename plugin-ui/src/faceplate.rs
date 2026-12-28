@@ -28,7 +28,10 @@ pub fn render() -> String {
             lane(
                 &mut html,
                 control,
-                !matches!(*module, "MASTER" | "ARPEGGIO" | "BENDER" | "LFO MOD"),
+                !matches!(
+                    *module,
+                    "MASTER" | "ARPEGGIO" | "BENDER" | "LFO MOD" | "PORTAMENTO"
+                ),
             );
         }
         if *module == "ARPEGGIO" {
@@ -38,6 +41,7 @@ pub fn render() -> String {
     }
     html.push_str(include_str!("../art/lever.html"));
     html.push_str("</div>");
+    html.push_str(&crate::keyboard::render());
     html
 }
 

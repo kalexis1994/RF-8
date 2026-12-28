@@ -15,6 +15,8 @@ pub enum DialKind {
     Volume,
     Tuning,
     Rise,
+    Balance,
+    GlideTime,
 }
 use DialKind::*;
 
@@ -31,7 +33,13 @@ impl DialKind {
 
     pub fn readout(self, value: f64) -> String {
         match self {
-            Volume => format!("{:.1}", value * 10.),
+            Balance if (value - 0.5).abs() < 0.0001 => "Center".into(),
+            Balance => format!(
+                "{} {:.0}%",
+                if value < 0.5 { "Lower" } else { "Upper" },
+                (value - 0.5).abs() * 200.
+            ),
+            Volume | GlideTime => format!("{:.1}", value * 10.),
             Tuning => format!("{value:.1} Hz"),
             Rise => format!("{value:.2} s"),
             Fine => format!("{value:+.0} ct"),
@@ -50,7 +58,7 @@ impl DialKind {
 
     fn sweep(self) -> f64 {
         match self {
-            Fine | Coarse | Mix | Volume | Tuning | Rise => 135.,
+            Fine | Coarse | Mix | Volume | Tuning | Rise | Balance | GlideTime => 135.,
             _ => 60.,
         }
     }
@@ -90,7 +98,8 @@ impl DialKind {
                   <text x="-17" y="66">RANGE</text>
                   <text x="40" y="100">8′</text><text x="-25" y="143">16′</text><text x="105" y="143">4′</text>
                   <text x="-8" y="218">32′</text><text x="88" y="218">2′</text>"##,
-                Volume | Rise => r#"<text x="40" y="102">5</text><text x="-3" y="218">0</text><text x="83" y="218">10</text>"#,
+                Balance => r#"<text x="40" y="102">0</text><text class="number" x="5" y="225">LOWER</text><text class="number" x="76" y="225">UPPER</text>"#,
+                Volume | Rise | GlideTime => r#"<text x="40" y="102">5</text><text x="-3" y="218">0</text><text x="83" y="218">10</text>"#,
                 Tuning | Fine=>r#"<text x="40" y="102">0</text><text x="-3" y="218">−</text><text x="83" y="218">+</text>"#,
                 Mix=>r##"<text x="40" y="100">5</text>
                   <path class="ink" d="M10 275V223m-4 8 4-8 4 8M70 275V223m-4 8 4-8 4 8"/>

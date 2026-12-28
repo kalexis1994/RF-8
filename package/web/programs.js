@@ -4,16 +4,17 @@ import { request } from "./bridge.js";
 const segments = ["5 2 25 2", "28 5 28 22", "28 28 28 45", "5 48 25 48",
   "2 28 2 45", "2 5 2 22", "5 25 25 25"];
 
-export function programBar(error, reload) {
+export function programBar(error, reload, parts) {
+  const heading = document.querySelector(".program h3");
   const display = document.querySelector("#digits");
   const keys = document.querySelector("#keys");
   const slots = document.querySelector("#slots");
   const write = document.querySelector("#write");
   const save = document.querySelector("rf-program-save");
-  const fallback = document.querySelector("select");
+  const fallback = document.querySelector(".program select");
   const selector = document.querySelector("rf-program-select");
   let selected, first, timeout, catalog = [], busy = false;
-  const digits = Array.from({ length: 2 }, () => {
+  function digit(container) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "-1 -1 32 52");
     for (const line of segments) {
@@ -21,19 +22,27 @@ export function programBar(error, reload) {
       part.setAttribute("points", line);
       svg.append(part);
     }
-    display.append(svg);
+    container.append(svg);
     return svg;
-  });
+  }
+  const pixels = [...display.children].map(group => [digit(group), digit(group)]);
 
   function show() {
-    const user = !first && selected?.match(/^custom\.user-(\d{2})$/)?.[1];
-    const address = first ? first + "-" : user || selected?.match(/^jp-([1-8]{2})$/)?.[1] || "--";
-    display.nextElementSibling.textContent = user ? "USER MEMORY" : "PATCH NUMBER";
-    digits.forEach((svg, position) => {
-      const mask = display_segments(Number(address[position]) || 10);
-      [...svg.children].forEach((bar, index) => bar.classList.toggle("lit", !!(mask & (1 << index))));
-    });
-    display.setAttribute("aria-label", (user ? "User memory " : "Patch number ") + address);
+    const user = !parts.layered && !first && selected?.match(/^custom\.user-(\d{2})$/)?.[1];
+    const number = part => first && parts.active === part ? first + "-" : user || parts.address(part);
+    const address = number(parts.active);
+    heading.textContent = parts.layered ? "BASE PROGRAM" : "PROGRAM";
+    display.firstElementChild.hidden = !parts.layered;
+    display.nextElementSibling.textContent = parts.layered ? "LOWER   UPPER" : user ? "USER MEMORY" : "PATCH NUMBER";
+    for (const [i, part] of ["lower", "upper"].entries()) {
+      const value = number(part);
+      pixels[i].forEach((svg, position) => {
+        const mask = display_segments(Number(value[position]) || 10);
+        [...svg.children].forEach((bar, index) => bar.classList.toggle("lit", !!(mask & (1 << index))));
+      });
+    }
+    display.setAttribute("aria-label", parts.layered ? "Lower " + number("lower") + " Upper " + number("upper") :
+      (user ? "User memory " : "Patch number ") + address);
     for (const key of keys.children) {
       key.classList.toggle("active", !user && key.value === (first ?? address[1]));
     }
@@ -55,6 +64,10 @@ export function programBar(error, reload) {
     if (busy) return;
     busy = true;
     try {
+      if (parts.layered && id.startsWith("jp-")) {
+        await parts.selectNumber(id.slice(3));
+        return;
+      }
       const reselect = selected === id;
       await request("plugin.select_sound", { sound_id: id });
       if (reselect && selected === id) await reload();
@@ -106,6 +119,10 @@ export function programBar(error, reload) {
   fallback.onchange = () => select(fallback.value);
   selector.addEventListener("rf-program-open", cancel);
   selector.addEventListener("rf-program-error", event => error(new Error(event.detail.error)));
+  parts.onChange(() => {
+    document.querySelector("#status").textContent = parts.layered ? "4 + 4 VOICES" : "8 VOICES";
+    cancel();
+  });
   show();
   return ({ sounds = [], selected_sound_id }) => {
     const useFallback = !customElements.get("rf-program-select");
@@ -117,6 +134,7 @@ export function programBar(error, reload) {
       fallback.replaceChildren(...sounds.map(sound => new Option(sound.name, sound.id)));
     }
     catalog = sounds;
+    parts.catalog(sounds);
     if (selected !== selected_sound_id) {
       selected = selected_sound_id;
       cancel();

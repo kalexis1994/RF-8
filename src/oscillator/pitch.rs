@@ -38,6 +38,7 @@ pub fn frequency_hz(volts: f64, reference_hz: f64) -> f64 {
 
 #[derive(Clone, Copy)]
 pub struct PitchPath {
+    pub(super) portamento: super::portamento::Rate,
     pub substep_seconds: f64,
     pub settling_fraction: f64,
     pub sine_feedback: RcFeedback,
@@ -57,6 +58,7 @@ impl PitchPath {
     pub fn new(parameters: &Parameters, sample_rate_hz: f32) -> Self {
         let seconds = 1. / (SUBSTEPS as f64 * sample_rate_hz as f64);
         Self {
+            portamento: super::portamento::Rate::new(parameters, sample_rate_hz),
             substep_seconds: seconds,
             settling_fraction: 1. - (-seconds / INPUT_TIME_CONSTANT).exp(),
             sine_feedback: RcFeedback::new(seconds, 100e3, 100e-12),

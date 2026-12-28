@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="panel.css">
   <link rel="stylesheet" href="hardware.css">
   <link rel="stylesheet" href="performance.css">
+  <link rel="stylesheet" href="keyboard.css">
 </head>
 <body>
   <main>
@@ -24,7 +25,10 @@
         <rf-program-select hide-number hide-bank fit="0.8"></rf-program-select>
         <select hidden aria-label="Program"></select>
       </div>
-      <div class="bezel"><div id="digits" role="img"></div><strong>PATCH NUMBER</strong></div>
+      <div class="bezel">
+        <div id="digits" role="img"><div class="lower-number" hidden></div><div class="upper-number"></div></div>
+        <strong>PATCH NUMBER</strong>
+      </div>
       <div class="address"><h3>PATCH NUMBER &nbsp;11–88</h3><div id="keys"></div></div>
       <div class="memory"><h3>PATCH PRESET &nbsp;·&nbsp; USER</h3><div id="slots"></div></div>
       <div class="write"><h3>MEMORY</h3><button id="write" disabled aria-haspopup="dialog">WRITE</button></div>

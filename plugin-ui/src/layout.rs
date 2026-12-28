@@ -44,7 +44,8 @@ impl Control {
             Dial(Octave | Mix) => 128,
             Dial(Coarse) => 148,
             Dial(Fine) => 112,
-            Dial(Volume | Tuning | Rise) => 120,
+            Dial(Volume | Tuning | Rise | Balance | GlideTime) => 120,
+            ThreeWay(Choice::Portamento) => 138,
             ThreeWay(_) => 108,
             HighPass => 104,
             _ => 80,
@@ -159,6 +160,7 @@ pub const MODULES: &[(&str, &[Control])] = &[
         "MASTER",
         &[
             control("output-level", "VOLUME", Dial(Volume), ""),
+            control("part-balance", "BALANCE", Dial(Balance), ""),
             control("master-tune-hz", "MASTER|TUNE", Dial(Tuning), ""),
         ],
     ),
@@ -181,6 +183,13 @@ pub const MODULES: &[(&str, &[Control])] = &[
             control("pad-vco-depth", "VCO", Fader, "MOD"),
             control("pad-vcf-depth", "VCF", Fader, "MOD"),
             control("pad-rise-seconds", "RISE|TIME", Dial(Rise), ""),
+        ],
+    ),
+    (
+        "PORTAMENTO",
+        &[
+            control("portamento-time", "TIME", Dial(GlideTime), ""),
+            control("portamento-mode", "", ThreeWay(Choice::Portamento), ""),
         ],
     ),
 ];

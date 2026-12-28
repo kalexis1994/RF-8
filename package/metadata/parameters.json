@@ -40,6 +40,16 @@
       "id": "output",
       "name": "Audio Output",
       "order": 7
+    },
+    {
+      "id": "keyboard",
+      "name": "Keyboard",
+      "order": 8
+    },
+    {
+      "id": "lower",
+      "name": "Lower panel",
+      "order": 9
     }
   ],
   "parameters": [
@@ -1672,6 +1682,1014 @@
         "maximum": 1,
         "default": 0,
         "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 78,
+      "id": "key-mode",
+      "name": "Key mode",
+      "page": "keyboard",
+      "order": 78,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 79,
+      "id": "split-point",
+      "name": "Split point",
+      "page": "keyboard",
+      "order": 79,
+      "kind": {
+        "type": "float",
+        "minimum": 36,
+        "maximum": 96,
+        "default": 60,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 80,
+      "id": "part-balance",
+      "name": "Balance",
+      "page": "keyboard",
+      "order": 80,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5,
+        "step": 0.001
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 81,
+      "id": "portamento-mode",
+      "name": "Portamento",
+      "page": "keyboard",
+      "order": 81,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 82,
+      "id": "portamento-time",
+      "name": "Portamento time",
+      "page": "keyboard",
+      "order": 82,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.001
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 83,
+      "id": "upper-program",
+      "name": "Upper patch",
+      "page": "keyboard",
+      "order": 83,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 63,
+        "default": -1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 84,
+      "id": "lower-program",
+      "name": "Lower patch",
+      "page": "keyboard",
+      "order": 84,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 63,
+        "default": -1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 85,
+      "id": "upper-hold",
+      "name": "Upper hold",
+      "page": "keyboard",
+      "order": 85,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 86,
+      "id": "lower-hold",
+      "name": "Lower hold",
+      "page": "keyboard",
+      "order": 86,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 87,
+      "id": "lower-oscillator-one-waveform",
+      "name": "Lower Wave I",
+      "page": "lower",
+      "order": 87,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 88,
+      "id": "lower-oscillator-two-waveform",
+      "name": "Lower Wave II",
+      "page": "lower",
+      "order": 88,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 2,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 89,
+      "id": "lower-oscillator-one-octave",
+      "name": "Lower Octave I",
+      "page": "lower",
+      "order": 89,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 90,
+      "id": "lower-oscillator-two-semitones",
+      "name": "Lower Tune II",
+      "page": "lower",
+      "order": 90,
+      "kind": {
+        "type": "float",
+        "minimum": -24,
+        "maximum": 24,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 91,
+      "id": "lower-oscillator-two-cents",
+      "name": "Lower Cents II",
+      "page": "lower",
+      "order": 91,
+      "kind": {
+        "type": "float",
+        "minimum": -50,
+        "maximum": 50,
+        "default": 7,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 92,
+      "id": "lower-oscillator-mix",
+      "name": "Lower Balance",
+      "page": "lower",
+      "order": 92,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.46,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 93,
+      "id": "lower-cross-modulation",
+      "name": "Lower Cross mod",
+      "page": "lower",
+      "order": 93,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 94,
+      "id": "lower-oscillator-sync",
+      "name": "Lower Sync",
+      "page": "lower",
+      "order": 94,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 95,
+      "id": "lower-lfo-rate-hz",
+      "name": "Lower LFO Hz",
+      "page": "lower",
+      "order": 95,
+      "kind": {
+        "type": "float",
+        "minimum": 0.05,
+        "maximum": 40,
+        "default": 4.2,
+        "step": 0.05
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 96,
+      "id": "lower-pulse-width",
+      "name": "Lower Pulse width",
+      "page": "lower",
+      "order": 96,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.48,
+        "step": 0.001
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 97,
+      "id": "lower-pulse-width-modulation",
+      "name": "Lower PWM",
+      "page": "lower",
+      "order": 97,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.22,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 98,
+      "id": "lower-vibrato-depth",
+      "name": "Lower Vibrato (st)",
+      "page": "lower",
+      "order": 98,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 0.035,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 99,
+      "id": "lower-highpass-cutoff",
+      "name": "Lower High pass",
+      "page": "lower",
+      "order": 99,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.04,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 100,
+      "id": "lower-filter-cutoff",
+      "name": "Lower Cutoff",
+      "page": "lower",
+      "order": 100,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.48,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 101,
+      "id": "lower-resonance",
+      "name": "Lower Resonance",
+      "page": "lower",
+      "order": 101,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.23,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 102,
+      "id": "lower-filter-slope",
+      "name": "Lower 24 dB",
+      "page": "lower",
+      "order": 102,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 103,
+      "id": "lower-filter-envelope-depth",
+      "name": "Lower Env I",
+      "page": "lower",
+      "order": 103,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 1,
+        "default": 0.45,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 104,
+      "id": "lower-keyboard-tracking",
+      "name": "Lower Key follow",
+      "page": "lower",
+      "order": 104,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1.2,
+        "default": 0.45,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 105,
+      "id": "lower-filter-lfo-depth",
+      "name": "Lower LFO depth",
+      "page": "lower",
+      "order": 105,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.02,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 106,
+      "id": "lower-envelope-one-attack",
+      "name": "Lower Attack",
+      "page": "lower",
+      "order": 106,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.39,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 107,
+      "id": "lower-envelope-one-decay",
+      "name": "Lower Decay",
+      "page": "lower",
+      "order": 107,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.65,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 108,
+      "id": "lower-envelope-one-sustain",
+      "name": "Lower Sustain",
+      "page": "lower",
+      "order": 108,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.32,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 109,
+      "id": "lower-envelope-one-release",
+      "name": "Lower Release",
+      "page": "lower",
+      "order": 109,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.63,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 110,
+      "id": "lower-envelope-two-attack",
+      "name": "Lower Attack",
+      "page": "lower",
+      "order": 110,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.28,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 111,
+      "id": "lower-envelope-two-decay",
+      "name": "Lower Decay",
+      "page": "lower",
+      "order": 111,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.7,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 112,
+      "id": "lower-envelope-two-sustain",
+      "name": "Lower Sustain",
+      "page": "lower",
+      "order": 112,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.72,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 113,
+      "id": "lower-envelope-two-release",
+      "name": "Lower Release",
+      "page": "lower",
+      "order": 113,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.68,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 114,
+      "id": "lower-lfo-shape",
+      "name": "Lower LFO shape",
+      "page": "lower",
+      "order": 114,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 115,
+      "id": "lower-filter-envelope-source",
+      "name": "Lower VCF source",
+      "page": "lower",
+      "order": 115,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 116,
+      "id": "lower-oscillator-two-low-range",
+      "name": "Lower Low range",
+      "page": "lower",
+      "order": 116,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 117,
+      "id": "lower-pitch-envelope-depth",
+      "name": "Lower Env I pitch",
+      "page": "lower",
+      "order": 117,
+      "kind": {
+        "type": "float",
+        "minimum": -1,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 118,
+      "id": "lower-pitch-modulation-target",
+      "name": "Lower Pitch target",
+      "page": "lower",
+      "order": 118,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 119,
+      "id": "lower-pwm-source",
+      "name": "Lower PWM source",
+      "page": "lower",
+      "order": 119,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 120,
+      "id": "lower-vca-level",
+      "name": "Lower VCA Level",
+      "page": "lower",
+      "order": 120,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 121,
+      "id": "lower-vca-lfo-modulation",
+      "name": "Lower VCA LFO Mod",
+      "page": "lower",
+      "order": 121,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 3,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 122,
+      "id": "lower-envelope-one-polarity",
+      "name": "Lower Polarity",
+      "page": "lower",
+      "order": 122,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 123,
+      "id": "lower-envelope-one-key-follow",
+      "name": "Lower Key Follow",
+      "page": "lower",
+      "order": 123,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 124,
+      "id": "lower-envelope-two-key-follow",
+      "name": "Lower Key Follow",
+      "page": "lower",
+      "order": 124,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 1
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": false,
+        "read_only": false,
+        "advanced": false
+      },
+      "suggested_control": "knob"
+    },
+    {
+      "index": 125,
+      "id": "lower-lfo-delay-seconds",
+      "name": "Lower LFO Delay (s)",
+      "page": "lower",
+      "order": 125,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 4,
+        "default": 0,
+        "step": 0.01
       },
       "flags": {
         "automatable": true,

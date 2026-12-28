@@ -45,6 +45,16 @@ fn main() {
         writeln!(source, "pub const {symbol}: usize = {index};").unwrap();
         ids.push(id);
     }
+    source.push_str("pub const PART_BINDINGS: &[(usize,usize)] = &[\n");
+    for parameter in parameters.iter().filter(|p| p["page"] == "lower") {
+        let lower = parameter["id"].as_str().unwrap();
+        let upper = lower.strip_prefix("lower-").unwrap();
+        let index = ids.iter().position(|id| *id == upper).unwrap();
+        assert_eq!(parameter["kind"], parameters[index]["kind"]);
+        let symbol = upper.to_ascii_uppercase().replace('-', "_");
+        writeln!(source, "({symbol}, LOWER_{symbol}),").unwrap();
+    }
+    source.push_str("];\n");
     for property in ["minimum", "maximum", "step", "default"] {
         let values: Vec<_> = parameters
             .iter()
@@ -63,7 +73,7 @@ fn main() {
     }
     assert_eq!(programs.len(), overrides.as_object().unwrap().len());
     source.push_str("pub const FACTORY_PROGRAMS: &[(&str, Parameters)] = &[\n");
-    for program in programs {
+    for (address, program) in programs.iter().enumerate() {
         let id = program["id"].as_str().unwrap();
         let edits = overrides[id].as_object().expect("Missing program");
         for key in edits.keys() {
@@ -75,11 +85,20 @@ fn main() {
         let mut values = Vec::new();
         for (parameter, key) in parameters.iter().zip(&ids) {
             let kind = &parameter["kind"];
-            let value = edits
-                .get(*key)
-                .unwrap_or(&kind["default"])
-                .as_f64()
-                .unwrap();
+            let source_id = if parameter["page"] == "lower" {
+                key.strip_prefix("lower-").unwrap()
+            } else {
+                key
+            };
+            let value = if matches!(*key, "upper-program" | "lower-program") {
+                address as f64
+            } else {
+                edits
+                    .get(source_id)
+                    .unwrap_or(&kind["default"])
+                    .as_f64()
+                    .unwrap()
+            };
             let range = kind["minimum"].as_f64().unwrap()..=kind["maximum"].as_f64().unwrap();
             assert!(range.contains(&value), "{id} / {key} out of range");
             if kind["step"].as_f64() == Some(1.) {

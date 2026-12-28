@@ -38,6 +38,17 @@ impl Arpeggiator {
     pub fn is_empty(&self) -> bool {
         self.keys.count == 0
     }
+    pub fn retain(&mut self, pressed: u128) {
+        let mut count = 0;
+        for index in 0..self.keys.count {
+            let key = self.keys.in_play_order[index];
+            if pressed & (1 << key) != 0 {
+                self.keys.in_play_order[count] = key;
+                count += 1;
+            }
+        }
+        self.keys.count = count;
+    }
     pub fn clear_keys(&mut self) {
         self.keys.count = 0;
     }

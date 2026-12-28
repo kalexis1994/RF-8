@@ -55,8 +55,13 @@ impl PitchScanner {
         }
     }
 
+    #[cfg(test)]
     pub fn advance(&mut self, voices: &mut [Voice; 8], raw: &Parameters, hz: f32) {
-        let mode = raw[CONTROL_PATH] as u8;
+        self.advance_parts(voices, [raw, raw], hz)
+    }
+
+    pub fn advance_parts(&mut self, voices: &mut [Voice; 8], parts: [&Parameters; 2], hz: f32) {
+        let mode = parts[0][CONTROL_PATH] as u8;
         if mode != self.mode {
             self.mode = mode;
             self.clock = ScanClock::default();
@@ -66,8 +71,9 @@ impl PitchScanner {
                 }
                 return;
             }
-            self.volts =
-                std::array::from_fn(|i| command(&voices[i / 2], i % 2, raw, mode, &self.profile));
+            self.volts = std::array::from_fn(|i| {
+                command(&voices[i / 2], i % 2, parts[i / 8], mode, &self.profile)
+            });
             self.previous = self.volts[15];
             // Seed at the end of H2, one slot before A1 refreshes.
             self.age = std::array::from_fn(|i| (15 - i) as f64 * self.acquisition.slot_seconds);
@@ -81,7 +87,7 @@ impl PitchScanner {
         }
         self.clock.advance(seconds);
         while let Some(i) = self.clock.next::<16>(self.acquisition.slot_seconds) {
-            let target = command(&voices[i / 2], i % 2, raw, mode, &self.profile);
+            let target = command(&voices[i / 2], i % 2, parts[i / 8], mode, &self.profile);
             self.volts[i] = self
                 .acquisition
                 .capture(i, self.volts[i], self.previous, target);

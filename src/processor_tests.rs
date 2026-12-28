@@ -217,7 +217,13 @@ fn legacy_state_restores_existing_controls_and_defaults_new_ones() {
         processor.set_parameter(MASTER_TUNE_HZ as u32, 442.);
         assert!(processor.load_state(&legacy));
         assert_eq!(&processor.parameters[..36], &values[..36]);
-        assert_eq!(&processor.parameters[36..], &defaults[36..]);
+        assert_eq!(
+            &processor.parameters[36..LOWER_OSCILLATOR_ONE_WAVEFORM],
+            &defaults[36..LOWER_OSCILLATOR_ONE_WAVEFORM]
+        );
+        for &(upper, lower) in PART_BINDINGS {
+            assert_eq!(processor.parameters[lower], processor.parameters[upper]);
+        }
         legacy[3] = 2;
         assert!(!processor.load_state(&legacy));
     }
@@ -285,7 +291,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x10");
+    assert_eq!(&bytes[..4], b"RF8\x11");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);

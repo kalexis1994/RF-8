@@ -147,13 +147,13 @@ balance, control currents and signal distortion.
   Solo prioritizes the low note. Unison redistributes voices as the chord
   changes. Poly 1 preserves release tails and Poly 2 shortens earlier tails.
   The arpeggiator follows key entry order and offers four directions and one
-  to four octaves. RF-8 implements the arpeggiator and a single allocator
-  that prefers idle voices, then releases, then the oldest held voice.
+  to four octaves. The [allocator](../src/keyboard.rs) retains the original RF-8 stealing
+  policy in Whole and gives held notes priority in the four-voice banks.
 - [Parts and outputs, pp. 4–5 and 11](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=5).
   Whole, Dual and Split affect voice budgets, hold behavior and routing.
-  The [output board](output/circuit_model.md) implements Whole routing,
-  with an identical signal on both channels. Dual and Split require VR2,
-  separate patch states and modulation per part.
+  The [output board](output/circuit_model.md) feeds both channels equally
+  in Whole. [Dual and Split](keyboard_modes.md) engage VR2, separate
+  patch states and modulation per part.
 - [Tape memory, pp. 24–25](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=24).
   Distinguish 64 individual sounds from eight combinations. Keep file
   identifiers, verification and partial bank operations separate from

@@ -6,6 +6,7 @@ mod decimator;
 mod flyback;
 mod integrator;
 mod pitch;
+mod portamento;
 mod selector;
 pub(crate) use selector::SelectorSample;
 pub(crate) mod thermal;
@@ -37,6 +38,7 @@ pub struct OscillatorPair {
     pub calibration: [OscillatorCalibration; 2],
     pub(crate) drift: [thermal::PitchDrift; 2],
     pub(crate) held_pitch: Option<[f64; 2]>,
+    glide: portamento::Glide,
     master: Integrator,
     slave: Integrator,
     pitch: [PitchMemory; 2],
@@ -60,6 +62,24 @@ struct Controls {
     synchronized: bool,
 }
 
+fn key_voltages(
+    calibration: &[OscillatorCalibration; 2],
+    parameters: &Parameters,
+    key: u8,
+) -> [f64; 2] {
+    [
+        calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE])),
+        calibration[1].key_voltage(
+            if parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5 {
+                36
+            } else {
+                key
+            },
+            f64::from(parameters[OSCILLATOR_TWO_SEMITONES]),
+        ),
+    ]
+}
+
 impl Controls {
     #[cfg(test)]
     fn read(
@@ -74,10 +94,9 @@ impl Controls {
             calibration,
             parameters,
             path,
-            key,
             envelope,
             modulation,
-            None,
+            key_voltages(calibration, parameters, key),
         )
     }
 
@@ -85,10 +104,9 @@ impl Controls {
         calibration: &[OscillatorCalibration; 2],
         parameters: &Parameters,
         path: &PitchPath,
-        key: u8,
         envelope: f32,
         modulation: Modulation,
-        held_pitch: Option<[f64; 2]>,
+        [first, second]: [f64; 2],
     ) -> Self {
         let movement = match parameters[PWM_SOURCE] as u8 {
             1 => 0.,
@@ -123,15 +141,6 @@ impl Controls {
         let routing = parameters[PITCH_MODULATION_TARGET] as u8;
         let common_pitch = modulation.common_pitch_octaves as f64;
         let low = parameters[OSCILLATOR_TWO_LOW_RANGE] > 0.5;
-        let [first, second] = held_pitch.unwrap_or_else(|| {
-            [
-                calibration[0].key_voltage(key, 12. * f64::from(parameters[OSCILLATOR_ONE_OCTAVE])),
-                calibration[1].key_voltage(
-                    if low { 36 } else { key },
-                    f64::from(parameters[OSCILLATOR_TWO_SEMITONES]),
-                ),
-            ]
-        });
         let first_cv = common_pitch
             + f64::from(modulation.bend_octaves * parameters[BEND_VCO_ONE])
             + if routing == 2 { 0. } else { modulation_volts };
@@ -153,6 +162,10 @@ impl Controls {
 }
 
 impl OscillatorPair {
+    pub(crate) fn initialize_glide(&mut self) {
+        self.glide = Default::default();
+    }
+
     pub fn selector_samples(
         &mut self,
         parameters: &Parameters,
@@ -161,14 +174,16 @@ impl OscillatorPair {
         envelope: f32,
         modulation: Modulation,
     ) -> [SelectorSample; SUBSTEPS] {
+        let target = self
+            .held_pitch
+            .unwrap_or_else(|| key_voltages(&self.calibration, parameters, key));
         let mut controls = Controls::from_pitch(
             &self.calibration,
             parameters,
             path,
-            key,
             envelope,
             modulation,
-            self.held_pitch,
+            self.glide.advance(target, path.portamento),
         );
         std::array::from_fn(|index| {
             if let Tap::Noise(volts) = &mut controls.second_tap {

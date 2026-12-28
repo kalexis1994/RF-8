@@ -9,7 +9,7 @@ export function bindControl(lane, parameter, error, targets) {
   const output = lane.querySelector("output");
   const positions = lane.dataset.positions;
   const manual = id === "pulse-width";
-  const bias = manual && document.querySelector("#bias");
+  const bias = manual && document.querySelector(parameter.page === "lower" ? "#lower-bias" : "#bias");
   const dial = lane.classList.contains("dial");
   const toggle = input.tagName === "BUTTON";
   const moving = lane.querySelector(".moving");
@@ -56,8 +56,8 @@ export function bindControl(lane, parameter, error, targets) {
     input.onclick = () => channel.edit(Number(input.getAttribute("aria-checked") !== "true"));
   } else if (moving || positions) {
     bindGesture(lane, input, parameter, channel.edit);
-    if (id === "master-tune-hz") {
-      input.title = "Double-click to center at 440 Hz";
+    if (id === "master-tune-hz" || id === "part-balance") {
+      input.title = id === "part-balance" ? "Double-click to center the balance" : "Double-click to center at 440 Hz";
       input.ondblclick = () => channel.edit(kind.default);
     }
   } else input.oninput = () => channel.edit(input.valueAsNumber);
@@ -86,7 +86,10 @@ export function remainingControls(schema, targets) {
       // The original slider ends at a square wave. Retain the full RF-8 duty range as a trim.
       const label = document.createElement("label");
       label.innerHTML = 'Pulse bias<input id="bias" type="range" aria-label="Pulse bias"><output></output>';
-      group.append(label);
+      const lower = label.cloneNode(true);
+      lower.querySelector("input").id = "lower-bias";
+      lower.hidden = true;
+      group.append(label, lower);
     }
     if (group.children.length > 1) extended.append(group);
   }

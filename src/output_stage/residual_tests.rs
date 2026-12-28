@@ -87,7 +87,7 @@ fn v13_migrates_silently_and_the_reference_round_trips_and_resets() {
         assert!(synth.set_parameter(OUTPUT_NOISE as u32, 1.));
         let mut state = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(synth.save_state(&mut state), Some(state.len()));
-        assert_eq!(&state[..4], b"RF8\x10");
+        assert_eq!(&state[..4], b"RF8\x11");
         assert_eq!(&state[4..272], &old[4..]);
         assert!(synth.load_state(&state));
         assert_eq!(synth.parameters[OUTPUT_NOISE], 1.);

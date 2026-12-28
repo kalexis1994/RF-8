@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "rf8-panel"
-version = "0.25.0"
+version = "0.26.0"
 dependencies = [
  "serde_json",
  "wasm-bindgen",

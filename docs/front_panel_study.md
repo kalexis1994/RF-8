@@ -1,10 +1,10 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.25.0 PLAY surface](../package/web/play.html)
+Design references gathered on 0.22.1. The [0.26.0 PLAY surface](../package/web/play.html)
 adds master controls, arpeggio, performance and user memory to the
 synthesis panel. The [schema](../package/metadata/parameters.json)
-supplies 78 parameters. The [catalog](../package/metadata/presets.json)
-defines the factory and user banks. State v16 adds the performance routes.
+supplies 126 parameters. The [catalog](../package/metadata/presets.json)
+defines the factory and user banks. State v17 stores both parts.
 
 ## Twelve photographs of original instruments
 
@@ -51,8 +51,8 @@ digit as pending, allow Escape to cancel, and light the confirmed address
 only after RackForge accepts it. Use the catalog ID, e.g. `jp-35`.
 Keep the host selector for search, browsing and non-factory sounds. A host
 selection clears any incomplete entry. A single active address fits Whole
-mode. Leave out the second part, A–H patch combinations, tape keys and
-other functions without an engine action. Keep oscillator mix distinct
+mode. [Dual and Split](keyboard_modes.md) show both patch numbers. The A–H
+keys recall saved combinations. Keep oscillator mix distinct
 from the original Upper/Lower balance knob.
 
 ## Parameter map
@@ -121,10 +121,10 @@ The source switch reveals one of two independent host parameters in a
 single physical slot. Selecting LFO or ENV-1 leaves manual bias intact.
 The full width remains editable in More using the same write queue.
 Low-range base frequency stays with the hardware adjustments.
-The [coverage tests](../plugin-ui/src/tests.rs) check all 39 mapped IDs
+The [coverage tests](../plugin-ui/src/tests.rs) check the 39 synthesis controls and 30 shared controls
 against the packaged schema and exercise transfer curves and switch order.
 
-## Performance and memory in 0.25.0
+## Performance and memory
 
 The Soundgas overhead and SynthMania close-ups above guide the master
 knobs, orange range keys, yellow mode keys, five toggle stems, four depth
@@ -132,7 +132,9 @@ faders and the textured lever. A third strip places the controls from the
 left of the keyboard alongside the arpeggiator. This keeps the panel usable
 without a virtual keyboard. DIN, CC119, local clock, division and pad hold
 are RF-8 adaptations. A double-click centers master tuning. RF-8 has no
-autotune cycle, Upper/Lower balance, portamento or tape transport.
+autotune cycle or tape transport. The keyboard strip adds green Hold keys,
+turquoise Key Mode and blue Panel Mode selectors. The five-octave key
+strip sets the Split boundary directly.
 
 The lever and incoming MIDI bend sum before limiting. Full travel feeds
 up to one octave of pitch modulation. Full filter bend is an estimated
@@ -141,7 +143,7 @@ are design assumptions awaiting measurements. The momentary pad uses
 the existing AL-6 model. Neither gesture is latched in stored state.
 
 The original A–H keys recall combinations of patches. RF-8 assigns them
-to the first eight Whole-mode user slots. The red WRITE key calls the host
+to the first eight user slots, each containing a complete setup. The red WRITE key calls the host
 save dialog. The [program library](../src/program_memory.rs) validates
 numbered IDs, payloads and storage paths before installing snapshots.
 A fresh save uses the first free slot. Replacement keeps the slot and

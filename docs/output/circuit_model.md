@@ -28,7 +28,7 @@ therefore has no wiper contribution. Ideal low-impedance IC1 outputs
 make its fixed track loads negligible. The two identical driver chains
 can be represented by one state for each matched node. Both jack loads
 are retained. A stereo host receives the same signal on both channels.
-Split and Dual require a different switch state, VR2 and two part engines.
+For Split and Dual see [VR2 and separate part drivers](../keyboard_modes.md).
 
 ## Current sums and the volume law
 

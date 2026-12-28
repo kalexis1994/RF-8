@@ -67,6 +67,9 @@ pub(crate) struct ControllerFrame {
 
 impl Voice {
     pub fn start(&mut self, key: u8, age: u64) {
+        if self.age == 0 {
+            self.oscillators.initialize_glide();
+        }
         self.key = key;
         self.active = true;
         self.gate = true;

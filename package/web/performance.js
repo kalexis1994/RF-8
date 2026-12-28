@@ -48,7 +48,7 @@ function bindSpring(target, pad, channel) {
   };
 }
 
-export function bindPerformance(target, { id, index, name, kind }, error, targets) {
+export function bindPerformance(target, { id, index, name, kind }, error, targets, parts) {
   const { action } = target.dataset;
   const buttons = target.querySelectorAll("button");
   target.dataset.rackforgeParameterIndex = index;
@@ -64,6 +64,7 @@ export function bindPerformance(target, { id, index, name, kind }, error, target
         const active = action === "latch" ? value === 1 : Number(button.value) === value;
         button.setAttribute("aria-pressed", String(active));
       }
+      if (id === "key-mode") parts.changeMode(value);
       if (id === "arp-clock") {
         targets.get("tempo-bpm").classList.toggle("inactive", value !== 2);
         targets.get("clock-division").classList.toggle("inactive", value === 1);

@@ -1,25 +1,25 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.25.0 reads states v1 through v16 and writes v16.
+a new Rust implementation. Version 0.26.0 reads states v1 through v17 and writes v17.
 
 ## Play
 
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-78 controls across eight schema pages.
+126 parameters across ten schema pages.
 
 The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
 Escape cancels the first digit. The host program selector also supports search.
-**Synth** controls 39 synthesis and 21 performance parameters. Choose **More**
+**Synth** controls 39 synthesis parameters per part and 30 shared parameters. Choose **More**
 for the other 18 parameters and the full-range **Pulse bias** trim.
 
 **WRITE** opens RackForge's save dialog. Save a new snapshot of the panel
 or replace the selected user program. Slots 01–08 light the A–H keys.
 The selector also reaches user programs 09–64. Factory programs stay
-read-only. The A–H keys recall single sounds in this Whole-mode instrument.
+read-only. The A–H keys recall whole setups, including both edited parts.
 User programs live in the host library, separate from the current patch state.
 
 Drag a rotary control up or down. Hold Shift when starting the drag for
@@ -38,14 +38,38 @@ Drag the faders vertically, click a slot to jump, or use the arrow keys
 after focusing a control. Press Space on a switch. ENV MOD has a center
 zero to preserve negative RF-8 depths. The VCF keyboard control spans
 0–120% and the VCA LFO selector has four positions. Switches and
-program selection track RackForge updates. The lower row adapts the
-single-timbre engine to one two-digit display.
+program selection track RackForge updates. The display shows a single address in Whole and
+both addresses in Dual or Split, Lower first.
+
+## Dual and Split
+
+Press **Dual** for four layered notes or **Split** for four voices on
+each side of the keyboard. For example, select **31 Lo Strings** under
+Lower Patch and **35 Lo Brass** under Upper Patch. Select **Lower** or
+**Upper** under Panel Mode to edit that sound. The ivory number keys
+now load a patch into the selected part. The main program browser
+recalls an entire setup, including its keyboard mode.
+
+Click or drag across **Split Point** to set the first Upper note.
+The arrow keys move by semitones, or by octaves with Shift. The initial
+boundary is C4 (MIDI 60). In Split the arpeggiator and CC64 operate on
+Lower. The two Hold buttons work separately. In Whole and Dual either
+button holds the entire keyboard.
+
+Turn **Balance** toward Lower or Upper, or double-click it to center.
+Whole bypasses this control. Mix and Phones sum the parts. Choose Line
+or XLR in More for Lower on the left and Upper on the right.
+
+**Portamento** follows the previous pitch of each physical voice.
+Start with On and a nonzero Time, then alternate four-note chords in
+Dual. Upper Only confines glide to the upper keys in Split.
+See the [routing, circuit assumptions and validation](docs/keyboard_modes.md).
 
 Turn on the arpeggiator and choose DIN to wait for MIDI Start and Clock.
 On a host that filters realtime
 messages, switch Clock to Local or send alternating CC119 values at 127 and 0
 in CC119 mode. Send note-ons before the first step. CC1 adds vibrato, CC64
-holds non-arpeggiated notes. **Rate** controls the local clock only.
+operates the hold pedal. **Rate** controls the local clock only.
 CC119 supplies both edges and bypasses **Division**.
 
 ## Performance controls
@@ -314,7 +338,7 @@ node --test plugin-ui/tests/bridge.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.25.0.rfplugin
+rackforge-store pack package RF-8-0.26.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`
@@ -326,10 +350,10 @@ play a built package.
 ## Code map
 
 - [RackForge adapter](src/lib.rs) handles automation, state and audio buffers.
-- [Performance](src/performance.rs) assigns voices and handles MIDI. The
+- [Keyboard](src/keyboard.rs) assigns voices. [MIDI](src/performance/midi.rs) routes keys, pedal and clock. The
   [arpeggiator](src/arpeggiator.rs) owns key order, transport and gate timing.
 - [LFO](src/lfo.rs) runs the common clock, waveform selection, delay
-  and modulation paths for Whole mode.
+  and modulation paths, independently for each active part.
 - [Module controllers](src/module_controller.rs) scan the two banks of
   panel controls. The [pitch interface](src/module_controller/pitch.rs)
   drives the sixteen oscillator holds.
@@ -353,9 +377,8 @@ unpacked package path and run
 `cargo test -p rackforge-core --test rf8_midi_clock -- --ignored`.
 Some host revisions lack the required clock routing API.
 
-The engine is a single-timbre behavioral prototype. Analog transfer
-curves need hardware validation. Dual and Split operation and live
-cassette import remain outside its scope. The offline cassette inspector
+The engine models two parts on a common MIDI keyboard. Analog transfer
+curves need hardware validation. Live cassette import remains outside its scope. The offline cassette inspector
 supports one documented transfer format.
 See [research sources](docs/reference_library.md), [circuit analysis](docs/circuit_analysis.md)
 and [validation plan](docs/validation_plan.md).
