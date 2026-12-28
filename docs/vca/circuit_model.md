@@ -1,5 +1,8 @@
 # RF-8 0.9.0 amplifier circuit
 
+The [0.10.0 revision](hardware_evidence.md) supersedes the fixed bias,
+level time constant, LFO clamp and shared controller described here.
+
 [Calibration results](results.md) · [Voice amplifier](../../src/amplifier.rs) · [Filter boundary](../vcf/circuit_model.md)
 
 The [owner's manual, page 20](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=21)

@@ -7,7 +7,7 @@ been measured on an original instrument in this project.
 
 See the [oscillator experiments](vco/thermal_and_reset.md),
 [filter experiments](vcf/hardware_evidence.md) and
-[amplifier tests](vca/results.md) for simulation results.
+[amplifier tests](vca/hardware_evidence.md) for simulation results.
 
 ## Circuit targets in dependency order
 

@@ -4,7 +4,7 @@ const VOICE_SECONDS: f64 = 100e3 * 15e-12;
 const BUS_SECONDS: f64 = 47e3 * 22e-12;
 const SUMMING_GAIN: f64 = 47e3 / 68e3;
 const TP6_PEAK: f64 = 1.5;
-const TP6_LOAD: f64 = 68e3 / (68e3 + 2.2e3);
+pub(super) const TP6_OHMS: f64 = 100e3 * 68e3 / (68e3 + 2.2e3);
 
 #[derive(Clone, Copy)]
 pub(crate) struct OutputRates {
@@ -38,7 +38,7 @@ impl Output {
 
     pub fn advance(&mut self, amps: f64, rates: OutputRates) -> f64 {
         // Exact zero-order hold response of two unequal cascaded RC poles.
-        let target = 100e3 * TP6_LOAD * amps;
+        let target = TP6_OHMS * amps;
         let error = self.tp6_volts - target;
         self.tp6_volts = target + error * rates.voice_decay;
         self.bus_volts = self.bus_volts * rates.bus_decay

@@ -10,7 +10,7 @@ mod parameters;
 mod patch_state;
 mod performance;
 mod voice;
-pub use amplifier::AmplifierCalibration;
+pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
 pub use filter::FilterCalibration;
 pub use oscillator::OscillatorCalibration;
 use parameters::*;
@@ -37,6 +37,13 @@ impl Default for Rf8Processor {
     }
 }
 impl Rf8Processor {
+    /// Install separate LM-39 calibrations for the A–D and E–H controllers.
+    pub fn set_amplifier_controllers(&mut self, profiles: [AmplifierControllerCalibration; 2]) {
+        for (controller, profile) in self.performance.amplifier.iter_mut().zip(profiles) {
+            controller.calibration = profile;
+        }
+    }
+
     /// Set VR17, VR18 and IC28 matching for physical voices A through H.
     pub fn set_amplifier_calibration(&mut self, profiles: [AmplifierCalibration; 8]) {
         for (voice, profile) in self.performance.voices.iter_mut().zip(profiles) {

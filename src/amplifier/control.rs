@@ -1,5 +1,6 @@
 //! Later module controller, sheet 36. IC13 conditions the LFO before
 //! the four-position switch. IC12 then drives the shared LM-39 line.
+use super::AmplifierControllerCalibration;
 use crate::{
     bipolar::{THERMAL_PAIR_VOLTS, pair_current},
     parameters::*,
@@ -7,7 +8,7 @@ use crate::{
 
 include!(concat!(env!("OUT_DIR"), "/amplifier_bias.rs"));
 
-fn lookup(table: &[f64], address: f64) -> f64 {
+pub(super) fn lookup(table: &[f64], address: f64) -> f64 {
     let address = address.clamp(0., (table.len() - 1) as f64);
     let left = (address as usize).min(table.len() - 2);
     table[left] + (address - left as f64) * (table[left + 1] - table[left])
@@ -15,63 +16,93 @@ fn lookup(table: &[f64], address: f64) -> f64 {
 
 #[derive(Clone, Copy)]
 pub(crate) struct ControllerRates {
-    level_change: f64,
-    lfo_change: f64,
+    seconds: f64,
+    subdivisions: usize,
+    feedback_step: f64,
 }
 
 impl ControllerRates {
     pub fn new(seconds: f64) -> Self {
+        // Forward conduction shortens the 180 µs R118/C97 time constant.
+        let subdivisions = (seconds * 216000.).ceil().max(1.) as usize;
         Self {
-            level_change: -(-seconds / LEVEL_SECONDS).exp_m1(),
-            lfo_change: -(-seconds / (120e3 * 1.5e-9)).exp_m1(),
+            seconds,
+            subdivisions,
+            feedback_step: seconds / (subdivisions as f64 * 120e3 * 1.5e-9),
         }
     }
 }
 
-// An enabled branch passes through 47 kΩ. A grounded switch leaves
-// its downstream resistor in parallel with the IC12 input shunt.
-const fn divider(main: bool, auxiliary: u8) -> f64 {
-    let enabled = (if main { 1. / 227e3 } else { 0. }) + auxiliary as f64 / 517e3;
-    let grounded = (if main { 0. } else { 1. / 180e3 }) + (2 - auxiliary) as f64 / 470e3;
-    enabled / (enabled + grounded + 1. / 330.)
-}
-
-const LFO_DIVIDERS: [f64; 4] = [
-    divider(false, 0),
-    divider(false, 1),
-    divider(true, 0),
-    divider(true, 2),
-];
-// Estimated unpedalled IC12 differential voltage, before the VR18 adjustment.
-const REFERENCE_VOLTS: f64 = 0.031;
-
 #[derive(Default)]
 pub(crate) struct Controller {
-    level: Option<f64>,
-    lfo_volts: f64,
+    pub calibration: AmplifierControllerCalibration,
+    position: Option<f64>,
+    diode_volts: f64,
 }
 
 /// Common IC34 differential current fraction. TR25 supplies the per-voice bias.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Level(pub(super) f64);
 
+impl Level {
+    pub(super) fn from_lm39(volts: f64) -> Self {
+        Self(pair_current(volts * 470. / (100470. * THERMAL_PAIR_VOLTS)))
+    }
+}
+
 impl Controller {
-    pub fn advance(&mut self, parameters: &Parameters, rates: ControllerRates, lfo: f32) -> Level {
-        let target = f64::from(parameters[VCA_LEVEL]);
-        let level = self.level.get_or_insert(target);
-        *level += rates.level_change * (target - *level);
-        if (*level - target).abs() < 1e-12 {
-            *level = target;
+    pub fn reset_signal(&self) -> Self {
+        Self {
+            calibration: self.calibration,
+            ..Self::default()
         }
-        let bias = lookup(&LEVEL_AMPS, *level * 512.);
-        let inverting = -5. * f64::from(lfo) * 120. / 390.;
-        self.lfo_volts += rates.lfo_change * (inverting - self.lfo_volts);
-        self.lfo_volts = self.lfo_volts.max(-0.6); // D15
-        let modulation = self.lfo_volts * LFO_DIVIDERS[parameters[VCA_LFO_MODULATION] as usize];
-        let differential = (REFERENCE_VOLTS - modulation) / THERMAL_PAIR_VOLTS;
-        let lm39_volts = 100e3 * bias * pair_current(differential);
-        Level(pair_current(
-            lm39_volts * 470. / (100470. * THERMAL_PAIR_VOLTS),
+    }
+
+    // Solve C14 in equivalent steady command units. TR17 emitter resistance
+    // changes along the trajectory, especially near mute.
+    fn position(&mut self, target: f64, seconds: f64) -> f64 {
+        let position = self.position.get_or_insert(target);
+        let error = target - *position;
+        // Reach exact endpoints after settling, including a full mute.
+        if error.abs() < 1e-11 {
+            *position = target;
+        } else {
+            let rate = |value| lookup(&LEVEL_RATES, 512. * value);
+            let middle = *position + 0.5 * seconds * error * rate(*position);
+            *position += seconds * (target - middle) * rate(middle);
+        }
+        *position
+    }
+
+    // Integrate the D15 voltage (the negative of IC13 pin 1). The capacitor,
+    // conducting diode and R118 all share the same two terminals.
+    pub(super) fn condition_lfo(&mut self, rates: ControllerRates, lfo: f32) -> f64 {
+        let input = self.calibration.lfo_peak_volts * f64::from(lfo) * 120. / 390.;
+        let change = |v: f64| {
+            let feedback = lookup(&DIODE_FEEDBACK, 800. + 500. * v);
+            rates.feedback_step * (input - v - feedback)
+        };
+        let mut volts = self.diode_volts;
+        for _ in 0..rates.subdivisions {
+            let first = change(volts);
+            let second = change(volts + 0.5 * first);
+            let third = change(volts + 0.5 * second);
+            let fourth = change(volts + third);
+            volts += (first + 2. * second + 2. * third + fourth) / 6.;
+        }
+        self.diode_volts = volts;
+        -volts
+    }
+
+    pub fn advance(&mut self, parameters: &Parameters, rates: ControllerRates, lfo: f32) -> Level {
+        let position = self.position(f64::from(parameters[VCA_LEVEL]), rates.seconds);
+        let amps = lookup(&LEVEL_AMPS, position * 512.);
+        let volts = self.condition_lfo(rates, lfo);
+        Level::from_lm39(self.calibration.output_volts(
+            position,
+            amps,
+            volts,
+            parameters[VCA_LFO_MODULATION] as usize,
         ))
     }
 }

@@ -9,7 +9,7 @@ pub struct Performance {
     pub voices: [Voice; 8],
     thermal: crate::oscillator::thermal::ThermalBank,
     panel: crate::filter::Panel,
-    amplifier: crate::amplifier::Controller,
+    pub amplifier: [crate::amplifier::Controller; 2],
     arpeggiator: Arpeggiator,
     random_state: u32,
     noise_sources: [crate::controller_noise::ControllerNoise; 2],
@@ -37,6 +37,10 @@ impl Performance {
             .map(|voice| voice.oscillators.calibration);
         *self = Self {
             thermal: self.thermal,
+            amplifier: self
+                .amplifier
+                .each_ref()
+                .map(|controller| controller.reset_signal()),
             ..Self::default()
         };
         self.set_calibration(calibration);
@@ -192,9 +196,9 @@ impl Performance {
         let filter = self
             .panel
             .advance(parameters, &coefficients.filter, modulator);
-        let level = self
-            .amplifier
-            .advance(parameters, coefficients.amplifier_control, modulator);
+        let levels = self.amplifier.each_mut().map(|controller| {
+            controller.advance(parameters, coefficients.amplifier_control, modulator)
+        });
         let drift = self.thermal.advance(&coefficients.thermal);
         let mut sum = 0.;
         for (index, voice) in self.voices.iter_mut().enumerate() {
@@ -209,7 +213,7 @@ impl Performance {
                 parameters,
                 coefficients,
                 filter.for_voice(index, &voice.filter.calibration),
-                level,
+                levels[index / 4],
                 modulation,
             );
         }

@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.9.0 reads states v1 through v6 and writes v6.
+a new Rust implementation. Version 0.10.0 reads states v1 through v6 and writes v6.
 Compatibility with the earlier synth's saved programs is unknown.
 
 ## Play
@@ -72,8 +72,11 @@ PWM and filter modulation set to zero to isolate the tremolo.
 States v1–v5 load with full VCA level and tremolo off. The nonlinear
 gain curve, control timing and placement before the decimator can
 change the sound of older patches. The native calibration API supports
-independent level and balance trims on all eight voices.
+independent level and balance trims on all eight voices. Version 0.10.0
+models the two control boards independently. The updated pedal bias
+and LFO diode affect intermediate levels and tremolo depth.
 
+[Control board measurements and limits](docs/vca/hardware_evidence.md) ·
 [Amplifier circuit and assumptions](docs/vca/circuit_model.md) ·
 [TP6 calibration, distortion and verification](docs/vca/results.md)
 
@@ -93,7 +96,7 @@ cargo test --locked
 rackforge-core inspect package
 rackforge-core smoke package --preset ember
 rackforge-core stress package --preset ember --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.9.0.rfplugin
+rackforge-store pack package RF-8-0.10.0.rfplugin
 ```
 
 The build script compiles the Wasm library and places it at

@@ -1,4 +1,7 @@
-# Amplifier calibration and verification
+# RF-8 0.9.0 amplifier calibration and verification
+
+See [the 0.10.0 update](hardware_evidence.md) for the revised control
+network, service trim, measurements and calibration API.
 
 [Model](circuit_model.md) · [Service checks](../../src/amplifier/tests.rs) · [Response tests](../../src/amplifier/response_tests.rs)
 

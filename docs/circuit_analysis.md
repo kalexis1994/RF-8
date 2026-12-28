@@ -121,8 +121,8 @@ peak and a 1% residual convention for decay and release. These are engineering
 choices. Key-dependent timing remains open.
 
 The [voice amplifier](vca/circuit_model.md) models the two voice-board
-BA662 stages, the shared level controller, four tremolo positions and
-the linear summing buses. [Service checks](vca/results.md) cover level,
+BA662 stages, [two level controllers](vca/hardware_evidence.md),
+four tremolo positions and the linear summing buses. [Service checks](vca/results.md) cover level,
 balance, control currents and signal distortion.
 
 ## Performance, memory and interfaces
