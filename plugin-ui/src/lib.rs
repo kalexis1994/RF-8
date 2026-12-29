@@ -2,6 +2,8 @@
 mod faceplate;
 mod keyboard;
 mod layout;
+mod lighting;
+mod pages;
 mod rotary;
 mod routing;
 mod travel;

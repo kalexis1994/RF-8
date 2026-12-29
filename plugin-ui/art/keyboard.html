@@ -18,12 +18,11 @@
   <div class="modes" data-control="key-mode" data-action="choice"><h3>KEY MODE</h3>
     <div class="key-pair"><button value="1">DUAL</button><button value="2">SPLIT</button><button value="0">WHOLE</button></div>
   </div>
-  <div class="edit-part"><h3>PANEL MODE</h3>
-    <div class="key-pair"><button value="lower">LOWER</button><button value="upper">UPPER</button></div>
-  </div>
   <div class="patch" data-control="lower-program"><h3>LOWER PATCH</h3><select aria-label="Lower patch"></select></div>
   <div class="patch" data-control="upper-program"><h3>UPPER PATCH</h3><select aria-label="Upper patch"></select></div>
   <div class="division" data-control="split-point">
     <h3>SPLIT POINT <output></output></h3>
+    <button class="split-step" aria-label="Split point down one semitone" value="-1">−</button>
+    <button class="split-step" aria-label="Split point up one semitone" value="1">+</button>
     <svg viewBox="0 0 720 72" preserveAspectRatio="none" tabindex="0" role="slider"
          aria-label="First upper note" aria-valuemin="36" aria-valuemax="96">

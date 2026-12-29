@@ -1,0 +1,33 @@
+/* Project the Rust light vector by each control's relief. The colour seams,
+   machining marks and the luminous segments stay attached to their material. */
+main {
+  background: linear-gradient(var(--shade),#ffffff13,transparent 40%,#0003),linear-gradient(#292a2b,#343537 43%,#2a2b2d 88%,#262729);
+  box-shadow: calc(var(--cast-x)*9) calc(var(--cast-y)*9) 26px #0009, inset var(--cast-x) var(--cast-y) 1px #fff4;
+}
+[data-lighting="stage"] main { background: linear-gradient(var(--shade),#292b32,#171719) }
+footer button,.keybank button,[data-action="pad"] {
+  --depth: 5;
+  box-shadow: 0 0 0 2px #151515,
+    inset var(--cast-x) var(--cast-y) 1.5px #fffa,
+    inset calc(-2*var(--cast-x)) calc(-2*var(--cast-y)) 2px #422c1f50,
+    calc(var(--cast-x)*var(--depth)) calc(var(--cast-y)*var(--depth)) 5px #050507c9;
+}
+.keybank button:active,footer button:active,[data-action="pad"][aria-pressed=true],.navigation button[aria-selected=true] { --depth: 2 }
+.keybank button::before,footer button::before {
+  background: radial-gradient(at var(--glint),#ffa483,#5b2015 20%,#32110e 66%,#a45646);
+}
+.navigation button[aria-selected=true]::before {
+  background: radial-gradient(#fffaca,#ff3b14 40%,#d91202 75%);
+  box-shadow: 0 0 .46em .2em #ff3700be,0 0 1px 1px #601005;
+}
+select,#digits,.slot {
+  box-shadow: inset calc(3*var(--cast-x)) calc(3*var(--cast-y)) 6px #000c, var(--cast-x) var(--cast-y) 1px #fff3;
+}
+.slot i {
+  box-shadow: inset var(--cast-x) var(--cast-y) 2px #888, inset 0 -5px 4px #090909,
+    calc(8*var(--cast-x)) calc(8*var(--cast-y)) 7px #000c;
+}
+.lane .stem,.route .angled,.route .straight {
+  filter: drop-shadow(calc(4*var(--cast-x)) calc(4*var(--cast-y)) 2px #000c);
+}
+.lip i { background: linear-gradient(43deg,transparent 42%,#0c0c0d 42% 57%,transparent 57%),radial-gradient(at var(--glint),#888,#242424 64%) }

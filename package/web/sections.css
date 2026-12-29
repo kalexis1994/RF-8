@@ -1,0 +1,112 @@
+.visually-hidden { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%) }
+#voice { min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); user-select: none }
+.navigation {
+  display: grid; grid-template-columns: 8fr 2fr; gap: 2cqw;
+  padding: clamp(9px,1.7vh,17px) .6cqw; border-bottom: 1px solid var(--rule);
+}
+.navigation [role="tablist"] { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: .55cqw }
+.navigation .edit-part { position: relative; display: flex }
+.navigation .edit-part::before {
+  content: ""; position: absolute; width: 1px; left: -1cqw; height: 100%; background: var(--rule);
+}
+.edit-part .key-pair { flex: 1 }
+.navigation button {
+  height: clamp(46px,4.6cqw,76px); font-size: clamp(12px,1.19cqw,21px); letter-spacing: .025em;
+  white-space: nowrap; padding: 1em 0 0;
+}
+.navigation [role="tab"] { --plastic: #f69a4b }
+.navigation [role="tab"]:nth-child(n+3) { --plastic: #f9d459 }
+.navigation [role="tab"]:nth-child(n+5) { --plastic: #87c887 }
+.navigation [role="tab"]:nth-child(n+7) { --plastic: #72c6c6 }
+.navigation [role="tab"][aria-selected="true"] {
+  transform: translateY(2px); color: #171312; filter: brightness(1.12);
+}
+button { touch-action: manipulation }
+.workspace { container-type: size; position: relative; min-height: 0 }
+[role="tabpanel"] {
+  width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: #898a87 #222326; padding: 1.8cqh .3cqw;
+}
+.strip { min-height: 100%; display: flex; gap: .5cqw }
+.strip section { display: flex; flex-direction: column; justify-content: center }
+.strip section + section { border-left: 1px solid #e6e5dc52; padding-left: .5cqw }
+#voice #extended { align-items: start }
+#voice #extended section { container-type: normal }
+#voice #extended h2::before { display: none }
+#voice #extended { grid-template-rows: max-content; align-content: start; grid-template-columns: repeat(auto-fit, minmax(min(100%,310px),1fr)) }
+#voice #extended h2 { background: var(--orange); font-size: 16px; color: #181819 }
+#keyboard .strip { align-items: stretch }
+#keyboard .strip > section { border-right: 1px solid #e6e5dc52; padding-right: 1cqw }
+#write { font-size: clamp(11px,1.07cqw,18px) }
+@container instrument (max-width: 1050px) {
+  .navigation button { font-size: clamp(10px,1.2cqw,12px) }
+  footer { grid-template-columns: minmax(105px,1.2fr) 8fr 1fr }
+  footer .bezel { grid-row: 1 / 3; padding: 10px }
+  footer .write { grid-area: 1 / 3 / 3; padding: 5px }
+  footer :is(.memory,.address) { display: grid; grid-template-columns: 18% 1fr; align-items: center; gap: 6px; padding: 5px 10px }
+  footer h3 { margin: 0; line-height: 1.3 }
+  footer .write h3 { margin-bottom: 6px }
+  footer h3::before,footer h3::after { display: none }
+  .brand b { font-size: 18px }
+  .brand span { font-size: 10px }
+  .program { width: 38% }
+  .hand { padding-inline: 3cqw }
+}
+@container instrument (max-width: 710px) {
+  .navigation [role="tablist"] { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px }
+  .navigation button { font-size: clamp(10px,1.9cqw,14px) }
+  .edit-part .key-pair { flex-direction: column; gap: 6px }
+  .strip { flex-wrap: wrap; row-gap: 14px; align-content: start }
+  .strip section { flex-basis: calc(var(--units) * .94px) }
+  .strip section + section { border: none; padding-left: 0 }
+  .lanes { min-height: 240px }
+  .lane svg { max-width: calc(var(--width) * 1.07px) }
+  #modulation .lanes { width: min(100%,calc(var(--units) * 1.07px)) }
+  .strip [aria-label="Performance"] { flex-basis: 100% }
+  .hand { width: min(100%,320px); margin: auto; container-type: inline-size }
+  .hand h3 { font-size: 14px }
+  .hand .pad-row { margin-bottom: 16px }
+  #keyboard .strip > section { border: none }
+  #keyboard .strip .keyboard { flex-basis: 100% }
+  .keyboard .assignment { grid-column: 1/-1 }
+  .keyboard .key-pair button { font-size: 11px }
+  .strip section { max-width: 100% }
+  .strip { padding-inline: 1px }
+  .keyboard .hold { grid-column: span 1 }
+  .keyboard .modes { grid-column: span 2 }
+  .keyboard .division { grid-row: 4 }
+  footer :is(.memory,.address) { grid-template-columns: 1fr }
+  footer :is(.memory,.address) h3 { display: none }
+  #voice h2 { font-size: 16px }
+}
+@container instrument (max-width: 610px) {
+  .brand { display: none }
+  header .program { width: 61% }
+  .navigation { padding-block: 8px }
+  footer { grid-template-columns: 1fr 1fr }
+  footer .bezel { grid-area: 1/1; padding: 8px; grid-template-columns: 1fr 1fr }
+  footer .bezel strong { margin: 0; align-self: center; font-size: 10px }
+  footer .write { grid-area: 1/2; grid-template-columns: 1fr 1.2fr }
+  footer .write h3 { align-self: center }
+  footer :is(.memory,.address) { grid-column: 1/-1; padding-inline: 4px; border: 0 }
+  #keys,#slots { gap: 4px }
+  footer button { font-size: 12px }
+  .lip { padding: 5px }
+  .strip section[aria-label="ARPEGGIO"] .lanes { align-items: center }
+  .arp-keys { padding-block: 10px }
+  .arp-keys .row { display: grid; gap: 9px; grid-template-columns: 1fr }
+  .arp-keys .row + .row { grid-template-columns: 1fr 3fr }
+  .arp-keys [data-control="clock-division"] { grid-column: span 2 }
+  .arp-keys h3 { margin-bottom: 4px }
+  .arp-keys button { height: 44px; font-size: 11px }
+  .arp-keys .row > div > div { gap: 5px }
+  .performance [data-control="tempo-bpm"] { flex-basis: 18% }
+  .performance .arp-keys { flex-basis: 80% }
+  #voice .keyboard { gap: 8px; padding-bottom: 12px }
+  #voice .keyboard .hold,#voice .keyboard .modes { padding-bottom: 8px }
+  .keyboard button { font-size: 10px }
+  #extended { padding: 12px 5px }
+  footer .write { padding-inline: 3px }
+}
+@media (max-width: 750px) { main { height: max(670px,calc(100dvh - 1.3vw)) } }
+@media (max-width: 650px) { main { height: max(738px,calc(100dvh - 1.3vw)) } }

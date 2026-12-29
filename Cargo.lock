@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "rf8"
-version = "0.31.1"
+version = "0.32.0"
 dependencies = [
  "hound",
  "rackforge-midi-api",

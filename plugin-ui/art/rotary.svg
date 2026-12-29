@@ -5,15 +5,15 @@
     <stop offset=".43" stop-color="#414145"/><stop offset=".7" stop-color="#151518"/>
     <stop offset=".91" stop-color="#343539"/><stop offset="1" stop-color="#09090b"/>
   </linearGradient>
-  <linearGradient id="dial-face" x1="0" y1="0" x2=".92" y2=".72">
+  <linearGradient id="dial-face" data-flat-light="true">
     <stop stop-color="#565659"/><stop offset=".36" stop-color="#343538"/>
     <stop offset=".77" stop-color="#27282b"/><stop offset="1" stop-color="#191a1d"/>
   </linearGradient>
-  <radialGradient id="dial-lip" cx=".26" cy=".16" r=".84">
+  <radialGradient id="dial-lip" data-rim-light="true" r=".84">
     <stop stop-color="#aeada6"/><stop offset=".48" stop-color="#4c4e52"/>
     <stop offset=".82" stop-color="#0b0c0e"/><stop offset="1" stop-color="#232427"/>
   </radialGradient>
-  <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+  <linearGradient id="lacquer" data-bevel-light="true">
     <stop stop-color="#ff997e"/><stop offset=".22" stop-color="#ff5739"/><stop offset="1" stop-color="#db2917"/>
   </linearGradient>
   <g id="dial">

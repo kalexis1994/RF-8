@@ -1,0 +1,83 @@
+/* Short landscape panels keep the patch lamps below the instrument and the
+   eight user slots beside the selector, freeing a row for control travel. */
+@media (min-width: 751px) and (max-height: 565px) {
+  main {
+    height: max(466px,calc(100dvh - 1.3vw));
+    grid-template-columns: minmax(110px,1fr) minmax(92px,1fr) 4fr 68px;
+    grid-template-rows: 57px 1fr 56px 16px;
+  }
+  header,footer { display: contents }
+  header::after,footer::after,header .brand,header .vents { display: none }
+  header .program { grid-area: 1 / 1 / 2 / 3; width: auto; align-self: center; margin-inline: 5px }
+  header h1 { grid-area: 3 / 1; width: 100px; justify-self: center; align-self: center }
+  #voice { grid-area: 2 / 1 / 3 / -1; border-block: 1px solid var(--rule) }
+  footer .bezel { grid-area: 3 / 2; padding: 7px; border: none }
+  footer .address { grid-area: 3 / 3 / 4 / -1; grid-template-columns: 18% 1fr }
+  footer .memory { grid-area: 1 / 3; grid-template-columns: 1fr; padding-inline: 7px }
+  footer .write { grid-area: 1 / 4; padding: 5px }
+  footer :is(.memory,.write) h3,.bezel strong { display: none }
+  footer > div { border: none }
+  footer button { height: 44px; font-size: 13px }
+  .navigation { padding-block: 7px }
+  .navigation button { height: 44px }
+  .lip { grid-area: 4 / 1 / 5 / -1; padding: 2px 7px }
+  .keyboard { gap: 10px 1.4cqw; padding-inline: 1cqw }
+  .keyboard .assignment,.keyboard .modes,.keyboard .hold { padding-bottom: 18px }
+  .keyboard button,.keyboard select { height: 44px }
+  .keyboard .division svg { height: 50px }
+  .lanes { min-height: 0 }
+  .lane svg { max-width: calc(var(--width) * max(.73px, (100cqh - 48px) / 304)) }
+  #voice h2 { font-size: 14px }
+  .arp-keys button { height: clamp(44px,10cqw,65px) }
+}
+@container instrument (min-width: 711px) and (max-width: 910px) {
+  .navigation button { font-size: 10px; letter-spacing: 0 }
+  .keyboard { gap: 14px 1cqw; padding-inline: 1cqw }
+  .keyboard button:not(.split-step), .assign-keys { font-size: 10px }
+  .arp-keys { padding: 0 1cqw }
+  .arp-keys button { font-size: 10px; padding-inline: 0; min-width: 44px }
+  #arpeggio [aria-label="MASTER"] { flex-grow: 350 }
+  #arpeggio [data-control="playback-direction"] button:last-child { flex: 1.15 }
+  .arp-keys .row { gap: 1cqw }
+  .arp-keys .row > div > div { gap: 4px }
+  .computune button { width: max(44px,66%) }
+}
+@container instrument (max-width: 420px) {
+  header h1 { width: 105px }
+  .navigation button { letter-spacing: -.02em }
+  .keyboard .division { grid-template-columns: 44px minmax(0,1fr) 44px; gap: 5px }
+  .keyboard .hold { grid-column: 1/2 }
+  .keyboard .modes { grid-column: 2/4 }
+  .keyboard .assignment .assign-keys { font-size: 11px }
+  .keyboard .patch select { font-size: 11px }
+}
+@media (min-width: 751px) and (orientation: portrait) {
+  main { height: min(1100px, calc(100dvh - 1.3vw)) }
+  .navigation button { height: 54px }
+  .strip {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(2, minmax(0,1fr)); row-gap: 12px;
+  }
+  .strip section { grid-column: 1/-1 }
+  .strip section + section { padding: 0; border: 0 }
+  #filter .strip { grid-template-columns: repeat(3,1fr) }
+  #filter .strip section { grid-column: auto }
+  #filter .strip [aria-label="VCF"] { grid-row: 2; grid-column: 1/-1 }
+  .lane svg { max-width: calc(var(--width) * max(.8px, (46cqh - 65px) / 304)) }
+  #modulation .lanes { width: min(100%,calc(var(--units) * max(.8px, (46cqh - 65px) / 304))) }
+  #voice h2 { font-size: 17px }
+  .strip { height: 100% }
+  #performance .strip section:not(:last-child) { grid-column: span 1 }
+  #performance .hand { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5cqw }
+  #performance .hand h3 { grid-row: 1; font-size: 18px }
+  #performance .hand .pad-row { align-items: center; margin: 0 }
+  .hand .slot { height: 56px }
+  .hand [data-action="pad"] { height: 80px }
+  .hand .keybank { width: 84px }
+  .hand .keybank button { font-size: 16px; height: 80px }
+  #keyboard .keyboard { grid-column: 1/-1 }
+  #keyboard .strip > section { border: none }
+  .computune { grid-template-rows: 35px 80px 35px }
+  .computune button { width: 65px }
+  .arp-keys button { height: 60px }
+}

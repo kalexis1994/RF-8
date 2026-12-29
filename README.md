@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.31.1 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.32.0 reads states v1 through v18 and writes v18.
 
 ## Artwork
 
@@ -38,11 +38,28 @@ before tuning and play again once the lamps return to the patch. To hear
 a correction, set **Warm-up** above zero in **More**, let audio run for a
 few minutes and press **TUNE**. Factory settings start at thermal equilibrium.
 
-The [synthesis panel](docs/front_panel_study.md) opens in PLAY.
+The [PLAY panel](docs/front_panel_study.md) starts on **VCF / VCA**. Tap a colored
+key to change sections. With a tab focused, use Left or Right to step through
+sections, or Home and End to jump to the first or last one.
+
+| Tab | Controls |
+| --- | --- |
+| LFO / MOD | LFO, oscillator pitch modulation and PWM |
+| VCO | Both oscillators, sync and cross modulation |
+| VCF / VCA | Mixer, high-pass filter, low-pass filter and amplifier |
+| ENV | Both envelopes |
+| ARP / TUNE | Master volume, part balance, tuning and arpeggiator |
+| BENDER | Pitch lever, modulation pad and routing |
+| KEYS | Portamento, voice assignment, holds, key modes, part patches and split point |
+| MORE | Calibration, board variants, output settings and pulse bias |
+
+Program selection and both part buttons stay in reach while you edit.
+In Split, tap the keyboard to set the first Upper note. Tap **−** or **+**
+to fine-tune the boundary by one semitone. Switching pages releases a held
+lever or momentary pad. **Pad Hold** remains latched until you turn it off.
+
 Use the ivory keys for two-digit factory addresses, e.g. **3** then **5**.
 Escape cancels the first digit. The host program selector also supports search.
-**Synth** controls 39 synthesis parameters per part and 31 shared parameters. Choose **More**
-for the other 18 parameters and the full-range **Pulse bias** trim.
 
 **WRITE** opens RackForge's save dialog. Save a new snapshot of the panel
 or replace the selected user program. Slots 01–08 light the A–H keys.
@@ -381,12 +398,12 @@ cargo test --locked --examples
 cargo fmt --manifest-path plugin-ui/Cargo.toml --check
 cargo clippy --locked --manifest-path plugin-ui/Cargo.toml --target-dir target --all-targets -- -D warnings
 cargo test --locked --manifest-path plugin-ui/Cargo.toml --target-dir target
-node --test plugin-ui/tests/bridge.mjs plugin-ui/tests/banks.mjs
+node --test plugin-ui/tests/*.mjs
 ./tools/build.ps1
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.31.1.rfplugin
+rackforge-store pack package RF-8-0.32.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

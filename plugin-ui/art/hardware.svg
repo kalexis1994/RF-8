@@ -5,11 +5,11 @@
     <stop offset=".34" stop-color="#fffef5"/><stop offset=".44" stop-color="#bebeb8"/><stop offset=".59" stop-color="#838281"/>
     <stop offset=".73" stop-color="#424347"/><stop offset=".85" stop-color="#64656a"/><stop offset="1" stop-color="#222225"/>
   </linearGradient>
-  <linearGradient id="machined" x2=".8" y2=".6">
+  <linearGradient id="machined" data-flat-light="true">
     <stop stop-color="#696968"/><stop offset=".3" stop-color="#e6e3d9"/><stop offset=".54" stop-color="#faf9f2"/>
     <stop offset=".56" stop-color="#ccc9c0"/><stop offset="1" stop-color="#93928c"/>
   </linearGradient>
-  <linearGradient id="bevel" x2=".2" y2="1">
+  <linearGradient id="bevel" data-bevel-light="true">
     <stop stop-color="#696a68"/><stop offset=".1" stop-color="#434549"/><stop offset=".3" stop-color="#252629"/>
     <stop offset=".72" stop-color="#121315"/><stop offset=".92" stop-color="#090a0b"/><stop offset="1" stop-color="#383838"/>
   </linearGradient>
@@ -21,7 +21,7 @@
     <stop stop-color="#a09a83"/><stop offset=".12" stop-color="#fffde8"/><stop offset=".75" stop-color="#ebe7d8"/><stop offset="1" stop-color="#b7b3a2"/>
   </linearGradient>
   <filter id="cast" x="-65%" y="-70%" width="240%" height="270%" color-interpolation-filters="sRGB">
-    <feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#040508" flood-opacity=".85"/>
+    <feDropShadow data-cast="true" stdDeviation="3.5" flood-color="#040508" flood-opacity=".85"/>
   </filter>
   <g id="arrow" fill="currentColor"><path d="M0 0l-4 10 3-1v20h2V9l3 1Z"/></g>
   <g id="graduations" class="ink">
@@ -58,9 +58,11 @@
     <circle r="12" fill="url(#bevel)" stroke="#030405"/>
   </g>
   <g id="toggle">
-    <path d="M-8 1L-9 -24H9L8 1Q0 12 -8 1" fill="url(#steel)" stroke="#202123" stroke-width="1"/>
-    <ellipse cy="-24" rx="9.2" ry="6.5" fill="url(#machined)" stroke="#deded6" stroke-width=".9"/>
-    <ellipse cy="-24" rx="7.1" ry="4.7" fill="none" stroke="#a3a19a" opacity=".45"/>
+    <path style="transform:scaleY(var(--lever-sign,1))" d="M-8 1L-9 -24H9L8 1Q0 12 -8 1" fill="url(#steel)" stroke="#202123" stroke-width="1"/>
+    <g style="transform:translateY(var(--tip-offset,0px))">
+      <ellipse cy="-24" rx="9.2" ry="6.5" fill="url(#machined)" stroke="#deded6" stroke-width=".9"/>
+      <ellipse cy="-24" rx="7.1" ry="4.7" fill="none" stroke="#a3a19a" opacity=".45"/>
+    </g>
   </g>
 </defs>
 </svg>

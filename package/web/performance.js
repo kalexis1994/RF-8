@@ -12,6 +12,7 @@ function bindSpring(target, pad, channel) {
   }
   function release() {
     if (pointer === undefined && !key) return;
+    if (pointer !== undefined && target.hasPointerCapture(pointer)) target.releasePointerCapture(pointer);
     pointer = key = undefined;
     channel.immediate(0);
   }
@@ -38,6 +39,7 @@ function bindSpring(target, pad, channel) {
   };
   target.onkeyup = event => { if (event.key === key) release(); };
   target.onblur = release;
+  target.closest("#voice").addEventListener("sectionchange", release);
   window.addEventListener("blur", release);
   window.addEventListener("pagehide", release);
   document.addEventListener("visibilitychange", () => { if (document.hidden) release(); });

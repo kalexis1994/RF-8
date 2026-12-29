@@ -1,17 +1,23 @@
 .keyboard {
-  display: grid; padding: 1cqw .7cqw max(22px,1.8cqw); margin-top: .65cqw;
-  grid-template-columns: 19fr 10fr 14fr 10fr 13fr 13fr 21fr;
-  align-items: end; gap: 1.45cqw; border-top: 1px solid var(--rule);
+  flex: 700 1 0; display: grid; padding: 0 1.5cqw;
+  grid-template-columns: 4fr 2fr 3fr;
+  align-items: end; gap: clamp(14px, 3.5cqh, 30px) 2cqw;
 }
+.keyboard .assignment { padding-bottom: 22px }
+.keyboard .hold,.keyboard .modes { padding-bottom: 22px }
+.keyboard .division { grid-column: 1 / -1; grid-row: 3 }
+.keyboard .division svg { height: clamp(58px, 14cqh, 95px) }
+.keyboard .patch { grid-column: span 1 }
+.keyboard [data-control="upper-program"] { grid-column: 2 / 4 }
 .keyboard > div { min-width: 0 }
 .key-pair,.key-pair > div { display: flex; gap: max(4px,.4cqw) }
 .key-pair > div { flex: 1; min-width: 0 }
-.keyboard button,.keyboard select,.keyboard svg { height: clamp(38px,3.85cqw,72px) }
-.keyboard button { font-size: clamp(9px,.88cqw,16px) }
+.keyboard button,.keyboard select,.keyboard svg { height: clamp(46px,5cqw,76px) }
+.keyboard button { font-size: clamp(11px,1.1cqw,18px) }
 .keyboard .assignment { --plastic: #eae7d8 }
 .assign-keys {
   position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: max(4px,.4cqw); padding-top: 1.25em; font: 600 clamp(9px,.8cqw,16px)/1 Arial;
+  gap: max(4px,.4cqw); padding-top: 1.25em; font: 600 clamp(11px,1.05cqw,18px)/1 Arial;
 }
 .assign-keys button { font: inherit; color: inherit; padding: 0 }
 .assign-keys button::before { width: .9em; height: .9em; top: 10% }
@@ -30,14 +36,14 @@
 .assign-keys > span::after { border-right: 1px solid var(--rule) }
 .keyboard .hold { --plastic: #86c584 }
 .keyboard .modes { --plastic: #62d3d5 }
-.keyboard .edit-part { --plastic: #629cd4 }
-.keyboard button:disabled { cursor: default; filter: saturate(.55) brightness(.78) }
+.edit-part { --plastic: #629cd4 }
+.edit-part button:disabled { cursor: default; filter: saturate(.55) brightness(.78) }
 .keyboard select { font-size: clamp(11px,1.04cqw,19px); color: #ffe5bb; padding: 0 .42em }
 .keyboard h3 { white-space: nowrap }
 .division output { font: bold 1.08em monospace; color: #ff9855 }
 .division svg {
   display: block; width: 100%; touch-action: none; cursor: pointer;
-  box-shadow: 0 0 0 2px #101010, 0 3px 4px #111a; background: #272624;
+  box-shadow: 0 0 0 2px #101010, calc(3*var(--cast-x)) calc(3*var(--cast-y)) 4px #111a; background: #272624;
 }
 .division svg:focus-visible { outline: 2px solid #ffb860; outline-offset: 3px }
 .division .white { fill: #ece6d3; stroke: #282722; stroke-width: 1.4 }
@@ -54,55 +60,14 @@
 #digits { gap: .55cqw }
 #digits > div { display: flex; justify-content: center; min-width: 0; gap: .23cqw }
 .bezel { padding-inline: 1cqw; grid-template-columns: minmax(0,1fr) }
-#digits > div > svg { flex: 1; width: 100%; max-width: 2.15cqw }
+#digits > div > svg { flex: 1; width: 100%; max-width: max(18px,2.15cqw) }
 #digits:has(.lower-number:not([hidden])) { padding-inline: .25cqw }
-@container instrument (min-width: 1121px) {
-  footer:has(.lower-number:not([hidden])) { grid-template-columns: 20fr 12fr 24fr 24fr 7fr 13fr }
-  .performance .lane text:not(.number,.source) { font-size: 15px }
-  .performance [data-control="portamento-mode"] text:not(.number) { font-size: 12px }
-  .performance .lane .number { font-size: 11.5px }
-  .arp-keys button { font-size: max(8px,2.18cqw) }
+.division {
+  display: grid; align-items: center; grid-template-columns: 48px minmax(0,1fr) 48px;
+  column-gap: 10px;
 }
-@container instrument (max-width: 1120px) {
-  #digits > div > svg { max-width: 22px }
-}
-.bezel strong { white-space: pre; font-size: clamp(8px,.67cqw,13px) }
-#voice .generators[data-part="lower"] { margin-top: 0; border: none; padding-top: 0 }
-@container instrument (max-width: 1120px) {
-  .keyboard { padding-block: 12px; grid-template-columns: 20fr 11fr 15fr 11fr 14fr 14fr; gap: 14px }
-  .keyboard .division { margin-top: 12px }
-  .division { grid-column: 1 / -1; width: min(100%,620px); justify-self: center }
-  .division svg { height: 60px }
-  .performance section { flex-basis: calc(var(--units) * .07%) }
-  .performance section:nth-child(-n+2) { flex-basis: calc(var(--units) * .095%) }
-}
-@container instrument (max-width: 750px) {
-  .keyboard { grid-template-columns: repeat(9,minmax(0,1fr)); gap: 14px 10px }
-  .keyboard > div { grid-column: span 3 }
-  .keyboard .assignment { grid-column: span 4; margin-bottom: 16px }
-  .keyboard .hold { grid-column: span 2 }
-  .keyboard .hold,.keyboard .modes { margin-bottom: 16px }
-  .keyboard button { height: 48px }
-  .keyboard select { height: 48px }
-  .keyboard .division { grid-column: 1 / -1 }
-  .performance section { flex-basis: 100% }
-  .performance section[aria-label="MASTER"] { flex-basis: 80%; max-width: 80% }
-  .performance section[aria-label="PORTAMENTO"] { max-width: 46%; flex-basis: 46% }
-  .performance section[aria-label="Performance"] { max-width: 54%; flex-basis: 54% }
-  .performance section[aria-label="ARPEGGIO"] { flex-basis: 100% }
-}
-@container instrument (max-width: 600px) {
-  .keyboard { grid-template-columns: 1fr 1fr }
-  .keyboard > div,.keyboard .patch { grid-column: auto }
-  .keyboard .assignment,.keyboard .modes { grid-column: 1 / -1 }
-  .keyboard .assignment { width: min(100%,264px); justify-self: center }
-  .keyboard .hold { grid-column: 1; margin: 0 }
-  .keyboard .modes { margin: 0 }
-  .keyboard .edit-part { grid-area: 2 / 2 }
-  .division svg { height: 44px }
-  .keyboard button { font-size: 10px }
-  .performance section[aria-label="MASTER"] { flex-basis: 100%; max-width: 100% }
-  .performance section[aria-label="PORTAMENTO"],.performance section[aria-label="Performance"] {
-    flex-basis: 80%; max-width: 80%; margin: auto;
-  }
-}
+.division h3 { grid-column: 1 / -1 }
+.division svg { grid-area: 2 / 2 }
+.division .split-step { font-size: 22px; padding: 0; --plastic: #eae7d8 }
+.division .split-step::before { display: none }
+.division .split-step:disabled { opacity: .48 }

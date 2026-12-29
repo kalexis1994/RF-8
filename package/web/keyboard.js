@@ -7,9 +7,14 @@ export function bindSplitPoint(target, parameter, error) {
   target.dataset.rackforgeParameterIndex = parameter.index;
   const piano = target.querySelector("svg");
   const output = target.querySelector("output");
+  const steps = target.querySelectorAll(".split-step");
   let active, pointer;
   const channel = parameterChannel(parameter.index, key => {
     active = key;
+    for (const step of steps) {
+      const next = key + Number(step.value);
+      step.disabled = next < parameter.kind.minimum || next > parameter.kind.maximum;
+    }
     output.value = split_note(key);
     piano.setAttribute("aria-valuenow", key);
     piano.setAttribute("aria-valuetext", output.value + " · MIDI " + key);
@@ -19,6 +24,7 @@ export function bindSplitPoint(target, parameter, error) {
       note.classList.toggle("below", pitch < key);
     }
   }, error);
+  for (const step of steps) step.onclick = () => channel.edit(active + Number(step.value));
   const move = event => {
     if (pointer !== event.pointerId) return;
     const note = document.elementFromPoint(event.clientX, event.clientY);
@@ -34,7 +40,12 @@ export function bindSplitPoint(target, parameter, error) {
     move(event);
   };
   piano.onpointermove = move;
-  piano.onlostpointercapture = () => { pointer = undefined; };
+  function release() {
+    if (pointer !== undefined && piano.hasPointerCapture(pointer)) piano.releasePointerCapture(pointer);
+    pointer = undefined;
+  }
+  piano.onlostpointercapture = release;
+  target.closest("#voice").addEventListener("sectionchange", release);
   piano.onkeydown = event => {
     const step = event.shiftKey ? 12 : 1;
     const keys = { ArrowLeft: active - step, ArrowRight: active + step,
@@ -50,7 +61,7 @@ export function bindSplitPoint(target, parameter, error) {
 // live so hidden-panel automation is visible as soon as PANEL MODE changes.
 export function mountLower(voice, targets, schema, error) {
   const lanes = new Map();
-  for (const strip of voice.querySelectorAll(".generators,.processing")) {
+  for (const strip of voice.querySelectorAll(".voice-patch")) {
     const lower = strip.cloneNode(true);
     strip.dataset.part = "upper";
     lower.dataset.part = "lower";
@@ -78,7 +89,9 @@ export function partPanel(voice, error, refreshPatches) {
   let mode = 0, assignment = 2, active = "upper", changed = () => {}, sounds = [], banks = [];
   const address = part => patchAddress(addresses[part]);
   function switchPanel(part) {
-    active = mode === 0 ? "upper" : part;
+    const next = mode === 0 ? "upper" : part;
+    if (next !== active) voice.dispatchEvent(new Event("sectionchange"));
+    active = next;
     for (const strip of voice.querySelectorAll("[data-part]")) strip.hidden = strip.dataset.part !== active;
     for (const button of buttons) {
       button.disabled = !mode && button.value === "lower";

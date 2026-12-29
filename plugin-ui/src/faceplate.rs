@@ -1,61 +1,49 @@
-use super::layout::{Control, Hardware::*, MODULES};
+use crate::layout::{Control, Hardware::*, MODULES};
 use std::fmt::Write;
 
 pub fn render() -> String {
-    let mut html = include_str!("../art/hardware.svg").to_owned();
-    html.push_str(include_str!("../art/rotary.svg"));
-    html.push_str(r#"<div class="strip generators">"#);
-    for (module, controls) in MODULES {
-        if *module == "MIX" {
-            html.push_str(r#"</div><div class="strip processing">"#);
-        }
-        if *module == "MASTER" {
-            html.push_str(r#"</div><div class="strip performance">"#);
-        }
-        let extra = match *module {
-            "ARPEGGIO" => 560,
-            "MASTER" => 92,
-            _ => 0,
-        };
-        let units = extra
-            + controls
-                .iter()
-                .filter(|control| control.id != "pulse-width")
-                .map(Control::width)
-                .sum::<u16>();
-        let heading = match *module {
-            "MIX" => r#"<span>VCO-1</span><span>VCO-2</span>"#.to_owned(),
-            _ => format!("<span>{module}</span>"),
-        };
-        write!(html,r#"<section aria-label="{module}" style="--units:{units}"><h2>{heading}</h2><div class="lanes">"#).unwrap();
-        for control in *controls {
-            lane(
-                &mut html,
-                control,
-                !matches!(
-                    *module,
-                    "MASTER" | "ARPEGGIO" | "BENDER" | "LFO MOD" | "PORTAMENTO"
-                ),
-            );
-        }
-        if *module == "MASTER" {
-            html.push_str(
-                r#"<div class="computune keybank">
+    let mut html = crate::lighting::hardware();
+    crate::pages::render(&mut html);
+    html
+}
+
+pub(crate) fn section(html: &mut String, name: &str, signal_path: bool) {
+    let (module, controls) = MODULES
+        .iter()
+        .find(|(label, _)| *label == name)
+        .expect("Known panel module");
+    let extra = match *module {
+        "ARPEGGIO" => 560,
+        "MASTER" => 92,
+        _ => 0,
+    };
+    let units = extra
+        + controls
+            .iter()
+            .filter(|control| control.id != "pulse-width")
+            .map(Control::width)
+            .sum::<u16>();
+    let heading = match *module {
+        "MIX" => r#"<span>VCO-1</span><span>VCO-2</span>"#.to_owned(),
+        _ => format!("<span>{module}</span>"),
+    };
+    write!(html,r#"<section aria-label="{module}" style="--units:{units}"><h2>{heading}</h2><div class="lanes">"#).unwrap();
+    for control in *controls {
+        lane(html, control, signal_path);
+    }
+    if *module == "MASTER" {
+        html.push_str(
+            r#"<div class="computune keybank">
                 <span id="tune-legend">TUNE</span>
                 <button data-control="computune" aria-labelledby="tune-legend" disabled></button>
                 <span data-control="tuning-progress"></span>
             </div>"#,
-            );
-        }
-        if *module == "ARPEGGIO" {
-            html.push_str(include_str!("../art/arpeggio.html"));
-        }
-        html.push_str("</div></section>");
+        );
     }
-    html.push_str(include_str!("../art/lever.html"));
-    html.push_str("</div>");
-    html.push_str(&crate::keyboard::render());
-    html
+    if *module == "ARPEGGIO" {
+        html.push_str(include_str!("../art/arpeggio.html"));
+    }
+    html.push_str("</div></section>");
 }
 
 fn lane(html: &mut String, control: &Control, signal_path: bool) {

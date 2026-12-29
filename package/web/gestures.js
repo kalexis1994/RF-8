@@ -38,7 +38,7 @@ export function bindGesture(lane, input, parameter, edit) {
   }
 
   input.onpointerdown = event => {
-    if (gesture || !event.isPrimary || event.button !== 0) return;
+    if (gesture || event.button !== 0) return;
     event.preventDefault();
     input.focus({ preventScroll: true });
     input.setPointerCapture(event.pointerId);
@@ -58,11 +58,13 @@ export function bindGesture(lane, input, parameter, edit) {
     } else if (positions || (!dial && !onCap)) move(event);
   };
   input.onpointermove = move;
-  input.onlostpointercapture = () => {
+  function release() {
+    if (gesture && input.hasPointerCapture(gesture.pointer)) input.releasePointerCapture(gesture.pointer);
     gesture = undefined;
     lane.classList.remove("dragging");
-  };
-  input.onpointerup = event => {
-    if (event.pointerId === gesture?.pointer) input.releasePointerCapture(event.pointerId);
+  }
+  lane.closest("#voice").addEventListener("sectionchange", release);
+  input.onlostpointercapture = input.onpointercancel = input.onpointerup = event => {
+    if (gesture?.pointer === event.pointerId) release();
   };
 }

@@ -1,31 +1,29 @@
-#voice { padding: .65cqw 0 .8cqw; user-select: none }
-.strip { display: flex; flex-wrap: wrap; row-gap: 12px }
-.strip + .strip { margin-top: .8cqw; border-top: 1px solid #cccac4; padding-top: .7cqw }
 .strip section { flex: var(--units) 1 0 }
 #voice section { min-width: 0; position: relative; container-type: inline-size }
-#voice section[aria-label="VCA"]::after {
-  content: ""; position: absolute; inset: 0 0 0 auto; width: 1.5px; background: var(--rule); pointer-events: none;
-}
 #voice h2 {
   margin: 0 .23em; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(#ffffff0b,#0001),var(--orange);
+  background: linear-gradient(var(--shade),#ffffff0b,#0001),var(--orange);
   border-radius: .18em; height: 2em;
-  font-size: calc(2000cqw / var(--units)); position: relative;
+  font-size: clamp(15px, min(2000cqw / var(--units), 5cqh), 29px); position: relative;
 }
 #voice h2::before { position: absolute; content: ""; inset: 49% 0 auto; height: 1.2px; background: #4d342a }
 #voice h2 span { background: #28282a; position: relative; padding: .08em .48em; letter-spacing: -.02em }
-.lanes { display: flex }
+.lanes { display: flex; align-items: center; flex: 1 }
+.lane svg { max-width: calc(var(--width) * max(.80px, (96cqh - clamp(34px,10cqh,60px)) / 304)); margin: auto }
+#modulation .lanes {
+  width: min(100%, calc(var(--units) * max(.80px, (96cqh - clamp(34px,10cqh,60px)) / 304)));
+  margin-inline: auto;
+}
 .lane { flex: var(--width) 1 0 }
 #voice section[aria-label="MIX"] h2 { flex-direction: column; gap: .18em }
-#voice section[aria-label="MIX"] span { font-size: .70em }
+#voice section[aria-label="MIX"] span { font-size: .68em }
 #voice section[aria-label="HPF"] span { padding-inline: .24em }
 .wave { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round }
 .lane text.detent { font-size: 13px }
 [data-control="lfo-shape"] text.detent { font-size: 11.5px }
 .lane[data-control="oscillator-two-low-range"] text { font-size: 12px }
-.route .angled,.route .straight { filter: drop-shadow(3px 4px 2px #000b) }
 .route[data-slot="1"] .angled,.route:not([data-slot="1"]) .straight { display: none }
-.route[data-slot="0"] .angled { transform: scaleY(-1); filter: drop-shadow(3px -4px 2px #000b) }
+.route[data-slot="0"] .angled,.down .stem { --lever-sign: -1; --tip-offset: 48px }
 .route input { cursor: pointer }
 .lane.dial input { top: 25%; height: 53% }
 .lane.route input { top: 34%; height: 40%; cursor: pointer }
@@ -45,29 +43,12 @@
 .lane:has(:focus-visible)::after {
   content: ""; position: absolute; inset: 24% 1px 14%; border-radius: 4px; outline: 1.5px solid #ffb662; pointer-events: none;
 }
-.lane .stem { filter: drop-shadow(3px 4px 2px #000b) }
-.down .stem { transform: translateY(330px) scaleY(-1); filter: drop-shadow(3px -4px 2px #000b) }
 .lane output {
   position: absolute; z-index: 3; top: 2%; left: 50%; transform: translateX(-50%);
   padding: .28em .48em; white-space: nowrap; pointer-events: none; visibility: hidden;
-  color: #ffb46d; background: #161616; box-shadow: 0 2px 4px #000a;
+  color: #ffb46d; background: #161616; box-shadow: calc(2*var(--cast-x)) calc(2*var(--cast-y)) 4px #000a;
   font: bold clamp(11px,calc(1600cqw / var(--units)),20px) monospace; border-radius: 2px;
 }
 .lane.dragging output,.lane:has(:focus-visible) output { visibility: visible }
 @media (hover: hover) { .lane:has(:hover) output { visibility: visible } }
-[data-lighting="stage"] main { --orange: #e65a20; --ink: #d6d3c9; background: linear-gradient(125deg,#23242a,#1a1a1c) }
-@container instrument (max-width: 1120px) {
-  #voice { padding-block: 10px }
-  .generators section { flex-basis: calc(var(--units) * .1%) }
-  .processing section { flex-basis: calc(var(--units) * .1%) }
-  #voice section[aria-label="VCA"]::after { display: none }
-}
-@container instrument (max-width: 650px) {
-  .generators section:nth-child(-n+4) { flex-basis: 100% }
-  .processing section { flex-basis: calc(var(--units) * .15%) }
-  .generators { justify-content: center }
-  .processing { justify-content: center }
-  .processing section[aria-label="MIX"] { max-width: 39% }
-  .processing section[aria-label="HPF"] { max-width: 32% }
-  #voice .strip + .strip { margin-top: 12px; padding-top: 12px }
-}
+[data-lighting="stage"] main { --orange: #e65a20; --ink: #d6d3c9 }

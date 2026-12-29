@@ -154,7 +154,7 @@ fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
     let schema: Value =
         serde_json::from_str(include_str!("../../package/metadata/parameters.json")).unwrap();
     let html = faceplate();
-    let strip = html.split("strip performance").nth(1).unwrap();
+    let strip = html.split_once("strip performance").unwrap().1;
     let mut count = 0;
     for parameter in schema["parameters"].as_array().unwrap() {
         let id = parameter["id"].as_str().unwrap();
@@ -187,4 +187,35 @@ fn performance_controls_have_unique_host_bindings_and_centered_tuning() {
     assert_eq!(rotary::dial_degrees("master-tune-hz", 0.5), 0.);
     assert_eq!(readout("tempo-bpm", 112.), "112 BPM");
     assert_eq!(readout("bend-vco-depth", 2.), "±2.00 st");
+}
+
+#[test]
+fn tabs_cover_the_signal_path_and_keep_part_selection_available() {
+    let panel = faceplate();
+    let shell = include_str!("../../package/web/play.html");
+    assert!(shell.contains(">RACKFORGE INSTRUMENTS</text>"));
+    assert_eq!(panel.matches("role=\"tab\"").count(), 8);
+    assert_eq!(panel.matches("role=\"tabpanel\"").count(), 8);
+    assert_eq!(panel.matches("aria-selected=\"true\"").count(), 1);
+    assert!(panel.contains(r#"aria-controls="filter" aria-selected="true""#));
+    let (navigation, workspace) = panel.split_once(r#"<div class="workspace">"#).unwrap();
+    assert!(navigation.contains(r#"class="edit-part""#));
+    for (section, _) in layout::MODULES {
+        assert_eq!(
+            workspace
+                .matches(&format!(r#"section aria-label="{section}""#))
+                .count(),
+            1
+        );
+    }
+    for tab in navigation.split(r#"aria-controls=""#).skip(1) {
+        let target = tab.split('"').next().unwrap();
+        let id = format!(r#"role="tabpanel" id="{target}" aria-labelledby="tab-{target}""#);
+        assert_eq!(workspace.matches(&id).count(), 1);
+        assert_eq!(
+            workspace.contains(&format!("{id} hidden")),
+            target != "filter"
+        );
+    }
+    assert_eq!(panel.matches("class=\"split-step\"").count(), 2);
 }

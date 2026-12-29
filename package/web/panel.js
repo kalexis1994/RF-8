@@ -1,4 +1,5 @@
-import init, { faceplate } from "./app.js";
+import { bindSections } from "./sections.js";
+import init, { faceplate, panel_lighting } from "./app.js";
 import { connect, request } from "./bridge.js";
 import { bindControl, numericKind, remainingControls } from "./controls.js";
 import { bindPerformance } from "./performance.js";
@@ -73,7 +74,7 @@ async function load() {
   loading = true;
   changes.clear();
   for (const channel of channels.values()) channel.retire();
-  voice.inert = document.querySelector("#extended").inert = true;
+  voice.inert = true;
   try {
     const { schema, values } = await request("plugin.parameters");
     if (token !== revision) return;
@@ -85,7 +86,7 @@ async function load() {
     }
     status.textContent = parts.voiceCount;
     status.classList.remove("error");
-    voice.inert = document.querySelector("#extended").inert = false;
+    voice.inert = false;
   } catch (failure) {
     if (token === revision) {
       activeSound = undefined;
@@ -98,18 +99,11 @@ async function load() {
 
 async function start() {
   await init();
+  voice.closest("main").style.cssText = panel_lighting();
   voice.innerHTML = faceplate();
+  bindSections(voice);
   parts = partPanel(voice, error, refreshPatches);
   const programs = programBar(error, load, parts);
-  const views = document.querySelectorAll(".views button");
-  for (const button of views) {
-    button.onclick = () => {
-      for (const view of views) {
-        view.setAttribute("aria-pressed", String(view === button));
-        document.getElementById(view.getAttribute("aria-controls")).hidden = view !== button;
-      }
-    };
-  }
   connect(({ instance = {}, host }) => {
     document.documentElement.dataset.lighting = host?.lighting ?? "day";
     programs(instance);

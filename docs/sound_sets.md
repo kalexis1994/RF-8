@@ -84,7 +84,7 @@ The build checks bank membership, IDs, order, parameter names, integer steps and
 Indices 64–87 extend both part selectors. The first 64 indices and state v18 retain their layout.
 
 After building the Wasm package, run `node tools/render_sound_sets.mjs` from the repository root.
-Open `local/verification/panel/RF-8-0.31.1-sounds.html` in a browser. Every button plays one
+Open `local/verification/panel/RF-8-0.32.0-sounds.html` in a browser. Every button plays one
 MIDI 60 note at velocity 96 in mono at 32 kHz. The note releases after 1.248 seconds.
 The last 50 ms fade to silence at two seconds. The renderer preserves relative levels.
 Use the plugin to judge full release times, stereo routing and polyphony.

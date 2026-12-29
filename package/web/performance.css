@@ -11,21 +11,20 @@
 [data-control="playback-direction"] { --plastic: #f9d459 }
 [data-control="arp-clock"] { --plastic: #75c3bf }
 .arp-keys h3 { font-size: max(9px,2.45cqw) }
-.arp-keys button { font-size: max(8px,1.95cqw); height: max(32px,12cqw); letter-spacing: -.04em }
+.arp-keys button { font-size: clamp(10px,2.24cqw,18px); height: clamp(45px,12cqw,96px); letter-spacing: -.04em }
 [data-control="playback-direction"] button:last-child { flex: 1.26 }
 .inactive { color: #b1b0ac }
-.hand { padding: 4cqw 6cqw; border-left: 1px solid var(--rule) }
-.hand h3 { font-size: 5.1cqw; margin-bottom: 4cqw }
-.pad-row { margin: 0 0 10cqw; gap: 5cqw }
-[data-control="pad-hold"] { display: flex; width: 21cqw }
-.pad-row .keybank button { font-size: 5cqw; height: 20cqw; --plastic: #8fb976 }
+.hand { padding: 2cqw 6cqw }
+.hand h3 { font-size: min(5.1cqw,6cqh); margin-bottom: 4cqw }
+.pad-row { margin: 0 0 6cqw; gap: 5cqw }
+[data-control="pad-hold"] { display: flex; width: max(44px,21cqw) }
+.pad-row .keybank button { font-size: max(10px,5cqw); height: clamp(44px,20cqw,26cqh); --plastic: #8fb976 }
 [data-action="pad"] {
   flex: 1; border: 1px solid #16140d; padding: 0; touch-action: none; border-radius: 4px;
   background: linear-gradient(#fff5bf,#edd58a 65%,#dbc580 87%,#968058);
-  box-shadow: 0 0 0 3px #151515, inset 1px 1px 2px #fff9,0 5px 4px #000b;
 }
 [data-action="pad"][aria-pressed=true] {
-  transform: translateY(2px); background: #ebd995; box-shadow: 0 0 0 3px #151515,inset 1px 3px 6px #68492788;
+  transform: translateY(2px); background: #ebd995; --depth: 1;
 }
 [data-action="spring"] {
   cursor: ew-resize; position: relative; touch-action: none; border-radius: 4px; padding: 8cqw 0 9cqw;
@@ -33,8 +32,7 @@
 }
 [data-action="spring"]:focus-visible { outline: 2px solid #ffb662 }
 .slot {
-  height: 16cqw; position: relative; border-radius: 20% / 50%;
-  box-shadow: inset 1px 4px 4px #000,0 1px 1px #fff6,0 -1px 2px #121212;
+  height: min(16cqw,19cqh); position: relative; border-radius: 20% / 50%;
   background: linear-gradient(#090908,#171716 58%,#0e0e0d);
 }
 .slot i {
@@ -42,7 +40,6 @@
   transform: perspective(90px) rotateZ(calc(var(--bend,0) * 14deg)) rotateX(-12deg);
   border: 1px solid #0b0b0c; border-radius: 28% / 13%;
   background: linear-gradient(90deg,#0b0b0c,#464545 13%,#252424 25%,#161616 75%,#343333 87%,#050505);
-  box-shadow: inset 0 2px 1px #888, inset 0 -5px 4px #090909, 3px 6px 6px #000b;
 }
 .slot i::before {
   content: ""; position: absolute; inset: 6% 11% 10%; border-radius: 20% / 8%;
@@ -54,38 +51,10 @@
 footer button:disabled { cursor: default; filter: saturate(.72) brightness(.88) }
 #write { --plastic: #ef644f }
 .write { grid-template-columns: minmax(0,1fr) }
-.views button,#write { font-size: clamp(10px,.86cqw,16px) }
-.views button:first-child { --plastic: #78bfc9 }
-.views button:last-child { --plastic: #72a6c9 }
-@container instrument (max-width: 1120px) {
-  .performance section { flex-basis: calc(var(--units) * .08%) }
-  .performance section:nth-child(-n+2) { flex-basis: calc(var(--units) * .105%) }
-}
-@container instrument (max-width: 750px) {
-  .performance section { flex-basis: 100%; max-width: 100% }
-  .performance section[aria-label="MASTER"],.performance section[aria-label="Performance"] { flex-basis: 60%; max-width: 60%; margin: auto }
-  .performance section[aria-label="ARPEGGIO"] { flex-basis: 100% }
-  .performance .hand { border-left: none }
-  .arp-keys button { height: max(36px,12cqw) }
-}
-@container instrument (max-width: 470px) {
-  .performance section[aria-label="ARPEGGIO"] .lanes { flex-wrap: wrap; align-items: center }
-  .arp-keys { gap: 14px; padding: 12px 1cqw }
-  .arp-keys .row { display: grid; gap: 12px; grid-template-columns: 1fr }
-  .arp-keys .row + .row { grid-template-columns: 1fr 3fr; gap: 9px }
-  .arp-keys [data-control="clock-division"] { grid-column: span 2 }
-  .arp-keys button { font-size: clamp(9px,2.6cqw,11px); height: 39px }
-  .arp-keys .row > div > div { gap: 3px }
-  .arp-keys .row:first-child button { font-size: 10px }
-  .performance [data-control="tempo-bpm"] { flex-basis: 20% }
-  .performance .arp-keys { flex-basis: 79% }
-  .performance section[aria-label="MASTER"],.performance section[aria-label="Performance"] { flex-basis: 78%; max-width: 78% }
-}
-
 /* Red pushbutton to the right of Master Tune, with an integral lens. */
 .computune {
   flex: 92 1 0; min-width: 0; display: grid; justify-items: center;
-  align-content: center; grid-template-rows: 10cqw 22cqw 10cqw;
+  align-content: center; grid-template-rows: 10cqw min(22cqw,32cqh) 10cqw;
   font: 700 max(9px,3.8cqw)/1 Arial; letter-spacing: .025em;
 }
 .computune button {

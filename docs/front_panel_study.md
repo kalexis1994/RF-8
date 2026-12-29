@@ -1,8 +1,8 @@
 # RF-8 front panel study
 
-Design references gathered on 0.22.1. The [0.31.1 PLAY surface](../package/web/play.html)
-adds master controls, arpeggio, performance and user memory to the
-synthesis panel. The [schema](../package/metadata/parameters.json)
+Design references gathered on 0.22.1. The [0.32.0 PLAY surface](../package/web/play.html)
+keeps program selection, part switching and memory available across eight tabs.
+The [schema](../package/metadata/parameters.json)
 supplies 127 saved parameters and two transient Computune bindings. The [catalog](../package/metadata/presets.json)
 defines the factory and user banks. State v18 stores both parts and the assignment mode.
 
@@ -101,11 +101,24 @@ without rebuilding the panel or losing focus.
 
 ## Implemented synthesis controls
 
-The [Rust layout](../plugin-ui/src/layout.rs) places the generators above
-the mixer, HPF, VCF, VCA and envelopes. This folds the long hardware panel
-at the divider after VCO-2 so the controls fit common RackForge widths.
-Narrow views wrap between modules. The master section and performance
-controls remain in More.
+The [page map](../plugin-ui/src/pages.rs) groups the [hardware controls](../plugin-ui/src/layout.rs)
+by function. Each of the first four pages keeps independent Upper and Lower controls
+mounted. Hidden controls continue to receive RackForge parameter changes.
+Only the selected page and part participate in hit testing. The next four pages
+share the performance and hardware settings. More follows the active part for pulse bias.
+
+Landscape layouts display one strip at a time. At 800 × 480, A–H and WRITE
+sit next to the selector and the number lamps stay below the controls. At
+768 × 1024 the instrument uses two rows per page. Narrower displays wrap
+modules and allow the active page to scroll. The adjustment list in More
+can also scroll independently of the memory keys.
+
+The [panel light](../plugin-ui/src/lighting.rs) uses the RF-5 convention.
+A distant source at (−1, −1, 1.2) relative to the panel center illuminates
+the controls from the upper left. SVG paint gradients, metal highlights,
+cast shadows and CSS relief share that direction. Toggle shafts reverse
+independently of the light on their metal tips. Program lamps and the
+seven-segment display emit their own light.
 
 The SN 242801 photograph anchors the switch order, wave symbols, range
 markings, printed signal paths and mixer position. VCO-1 uses four
@@ -128,9 +141,9 @@ against the packaged schema and exercise transfer curves and switch order.
 
 The Soundgas overhead and SynthMania close-ups above guide the master
 knobs, orange range keys, yellow mode keys, five toggle stems, four depth
-faders and the textured lever. A third strip places the controls from the
-left of the keyboard alongside the arpeggiator. This keeps the panel usable
-without a virtual keyboard. DIN, CC119, local clock, division and pad hold
+faders and the textured lever. The Bender page keeps these controls next to
+the modulation pad. Master controls share the arpeggiator page.
+DIN, CC119, local clock, division and pad hold
 are RF-8 adaptations. A double-click centers master tuning. The red [TUNE key](vco/computune.md) follows the Master Tune knob as shown on the
 [front panel, printed p. 2](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=3).
 Tape transport remains outside this panel. The [Assign Mode drawing, printed p. 12](https://cdn.roland.com/assets/media/pdf/JP-8_OM.pdf#page=13)
@@ -138,8 +151,9 @@ places four white caps before Hold, with the numbers above and a shared
 Poly bracket below. RF-8 uses the same legends and a red lamp on each
 cap. The status line reports Solo's single voice or pair of voices.
 The keyboard strip adds green Hold keys,
-turquoise Key Mode and blue Panel Mode selectors. The five-octave key
-strip sets the Split boundary directly.
+turquoise Key Mode and patch selectors. The blue part buttons remain
+beside the tabs. The five-octave strip sets the Split boundary directly,
+with semitone buttons on either side.
 
 The lever and incoming MIDI bend sum before limiting. Full travel feeds
 up to one octave of pitch modulation. Full filter bend is an estimated
