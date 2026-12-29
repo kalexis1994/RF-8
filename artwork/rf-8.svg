@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+  xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+  width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>RF-8 · RackForge instrument artwork</title>
+  <desc>Three Inkscape pages. The RF-8 mark comes from play.html. Control symbols and scales come from the PLAY panel. Key colors and lens finishes follow the PLAY stylesheets.</desc>
+  <sodipodi:namedview id="workspace" pageopacity="0" inkscape:deskcolor="#55575b" showborder="true">
+    <inkscape:page x="0" y="0" width="1920" height="1080" inkscape:label="Splash" id="splash"/>
+    <inkscape:page x="0" y="1200" width="512" height="512" inkscape:label="Icon" id="icon"/>
+    <inkscape:page x="0" y="1800" width="1600" height="400" inkscape:label="Banner" id="banner"/>
+  </sodipodi:namedview>
+  <defs>
+  <style>
+    text { font-family:Arial,sans-serif; font-weight:bold; text-anchor:middle; fill:#eee9da; }
+    .lane text { font-size:13px; }
+    .lane text.number { font-size:10.5px; }
+    .lane text.source { font-size:12px;fill:#252529; }
+    .ink { stroke:#e3e1d8;stroke-width:1.45;fill:none; }
+    .wave { stroke:#e3e1d8;stroke-width:2.2;stroke-linejoin:round;fill:none; }
+    .tag { fill:#f16524; }
+  </style>
+  <clipPath id="stage"><rect width="1920" height="1080"/></clipPath>
+  <clipPath id="tile"><rect width="512" height="512"/></clipPath>
+  <clipPath id="strip"><rect width="1600" height="400"/></clipPath>
+  <!-- Shared symbols imported from PLAY. -->
+
+  <linearGradient id="steel">
+    <stop stop-color="#16181b"/><stop offset=".09" stop-color="#838486"/><stop offset=".23" stop-color="#e1e0d7"/>
+    <stop offset=".34" stop-color="#fffef5"/><stop offset=".44" stop-color="#bebeb8"/><stop offset=".59" stop-color="#838281"/>
+    <stop offset=".73" stop-color="#424347"/><stop offset=".85" stop-color="#64656a"/><stop offset="1" stop-color="#222225"/>
+  </linearGradient>
+  <linearGradient id="machined" x2=".8" y2=".6">
+    <stop stop-color="#696968"/><stop offset=".3" stop-color="#e6e3d9"/><stop offset=".54" stop-color="#faf9f2"/>
+    <stop offset=".56" stop-color="#ccc9c0"/><stop offset="1" stop-color="#93928c"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2=".2" y2="1">
+    <stop stop-color="#696a68"/><stop offset=".1" stop-color="#434549"/><stop offset=".3" stop-color="#252629"/>
+    <stop offset=".72" stop-color="#121315"/><stop offset=".92" stop-color="#090a0b"/><stop offset="1" stop-color="#383838"/>
+  </linearGradient>
+  <linearGradient id="track">
+    <stop stop-color="#010203"/><stop offset=".65" stop-color="#08090a"/><stop offset=".8" stop-color="#292b30"/>
+    <stop offset=".94" stop-color="#121317"/><stop offset="1" stop-color="#050607"/>
+  </linearGradient>
+  <linearGradient id="stripe">
+    <stop stop-color="#a09a83"/><stop offset=".12" stop-color="#fffde8"/><stop offset=".75" stop-color="#ebe7d8"/><stop offset="1" stop-color="#b7b3a2"/>
+  </linearGradient>
+  <filter id="cast" x="-65%" y="-70%" width="240%" height="270%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/>
+    <feOffset in="blur" dx="2" dy="5" result="shadow"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <g id="arrow" fill="#e3e1d8"><path d="M0 0l-4 10 3-1v20h2V9l3 1Z"/></g>
+  <g id="graduations" class="ink">
+    <path d="M19 90H73 M19 165H73 M19 240H73" stroke-width="2"/>
+    <path d="M23 105H68 M23 120H68 M23 135H68 M23 150H68 M23 180H68 M23 195H68 M23 210H68 M23 225H68"/>
+  </g>
+  <g id="slot">
+    <rect x="34" y="82" width="13" height="167" rx="6" fill="#797875"/>
+    <rect x="33.5" y="81" width="13" height="167" rx="6" fill="url(#track)" stroke="#121317"/>
+    <path d="M36 89v149" stroke="#131415" stroke-width="1.5"/>
+  </g>
+  <g id="cap" transform="scale(.76 .86)" filter="url(#cast)">
+    <path d="M-26 -8Q-25 -13 -21 -13H21Q25 -13 26 -8L29 10Q29 17 24 17H-24Q-29 17 -29 10Z" fill="#090a0c" stroke="#07080a"/>
+    <path d="M-24 -10L-27 10  -22 15  -19 -8Z" fill="#3c3d3d"/>
+    <path d="M-23 -11Q-22 -15 -17 -15H17Q22 -15 23 -11L25 6Q25 11 21 11H-21Q-25 11 -25 6Z" fill="url(#bevel)" stroke="#141414"/>
+    <path d="M-22 -10Q-22 -14 -17 -14H17Q21 -14 22 -10" stroke="#898985" fill="none"/>
+    <path d="M-24 -1H24L27 6V10L24 2H-24L-27 10V6Z" fill="url(#stripe)"/>
+    <path d="M-23 -2H23" stroke="#fffde9" stroke-width="1.4"/>
+    <path d="M-21 11H21" stroke="#08090b" stroke-width="2"/>
+  </g>
+  <g id="socket">
+    <rect x="-14" y="-30" width="29" height="62" rx="14" fill="#767773"/>
+    <rect x="-15" y="-31" width="29" height="62" rx="14" fill="url(#track)" stroke="#141516"/>
+    <circle r="12" fill="url(#bevel)" stroke="#030405"/>
+  </g>
+  <g id="toggle">
+    <path d="M-8 1L-9 -24H9L8 1Q0 12 -8 1" fill="url(#steel)" stroke="#202123" stroke-width="1"/>
+    <ellipse cy="-24" rx="9.2" ry="6.5" fill="url(#machined)" stroke="#deded6" stroke-width=".9"/>
+    <ellipse cy="-24" rx="7.1" ry="4.7" fill="none" stroke="#a3a19a" opacity=".45"/>
+  </g>
+
+
+  <linearGradient id="knurl">
+    <stop stop-color="#101113"/><stop offset=".08" stop-color="#535459"/><stop offset=".24" stop-color="#888886"/>
+    <stop offset=".43" stop-color="#414145"/><stop offset=".7" stop-color="#151518"/>
+    <stop offset=".91" stop-color="#343539"/><stop offset="1" stop-color="#09090b"/>
+  </linearGradient>
+  <linearGradient id="dial-face" x1="0" y1="0" x2=".92" y2=".72">
+    <stop stop-color="#565659"/><stop offset=".36" stop-color="#343538"/>
+    <stop offset=".77" stop-color="#27282b"/><stop offset="1" stop-color="#191a1d"/>
+  </linearGradient>
+  <radialGradient id="dial-lip" cx=".26" cy=".16" r=".84">
+    <stop stop-color="#aeada6"/><stop offset=".48" stop-color="#4c4e52"/>
+    <stop offset=".82" stop-color="#0b0c0e"/><stop offset="1" stop-color="#232427"/>
+  </radialGradient>
+  <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ff997e"/><stop offset=".22" stop-color="#ff5739"/><stop offset="1" stop-color="#db2917"/>
+  </linearGradient>
+  <g id="dial">
+    <g filter="url(#cast)">
+      <circle cy="5" r="38" fill="#0c0d10" stroke="#171719"/>
+      <circle cy="2" r="37" fill="url(#dial-lip)" stroke="#08090a"/>
+      <path d="M-33 -6v8a33 32 0 1 0 66 0v-8" fill="url(#knurl)" stroke="#121315"/>
+      <circle cy="-4" r="33" fill="url(#knurl)" stroke="#141518"/>
+      <circle cy="-4" r="30" stroke-width="6" stroke-dasharray="1.5 2.43" stroke="#050507" opacity=".95" fill="none"/>
+      <path d="M-32 0a32 32 0 0 0 64 0" stroke-width="3" stroke-dasharray="1.4 2.79" stroke="#060609" fill="none"/>
+      <circle cy="-5" r="28.8" fill="url(#dial-lip)" stroke="#111214" stroke-width="1.5"/>
+      <circle cy="-5" r="26.6" fill="url(#dial-face)" stroke="#242528"/>
+      <path d="M-26 -7a26 26 0 0 1 36-22" stroke="#77787a" opacity=".72" fill="none"/>
+    </g>
+  </g>
+  <g id="pointer">
+    <path d="M-3 -34h6L2 -13h-4Z" fill="#120c0c" stroke="#151415"/>
+    <path d="M-2 -33h4L1.6 -14h-3.2Z" fill="url(#lacquer)"/>
+    <path d="M-1 -31v15" stroke="#ffb49a" opacity=".5"/>
+  </g>
+  <path class="wave" id="sine" d="M-11 0C-6 -21 6 21 11 0"/>
+  <path class="wave" id="triangle" d="M-11 6L-5 -6 5 6 11 -6"/>
+  <path class="wave" id="saw" d="M-10 6V-6L7 6V-6"/>
+  <path class="wave" id="square" d="M-11 6V-6H0V6H11V-6"/>
+  <path class="wave" id="pulse" d="M-11 6V-6H-6V6H5V-6H10V6"/>
+
+  <g id="wordmark"><path fill-rule="evenodd" d="M0 43V1H35Q43 1 43 9V17Q43 23 36 24Q43 25 43 31V43H28V30Q28 27 24 27H15V43ZM15 9V19H25Q28 19 28 16V12Q28 9 25 9Z M48 43V1H88V10H63V18H85V27H63V43Z M91 18H115V26H91Z M120 10Q120 1 130 1H155Q165 1 165 10V14Q165 21 159 22Q165 23 165 29V34Q165 43 155 43H130Q120 43 120 34V29Q120 23 126 22Q120 21 120 14ZM135 11V16Q135 18 137 18H148Q150 18 150 16V11Q150 9 148 9H137Q135 9 135 11ZM135 28V33Q135 35 137 35H148Q150 35 150 33V28Q150 26 148 26H137Q135 26 135 28Z"/></g>
+  <linearGradient id="metal" x1="0" y1="0" x2=".93" y2=".81">
+    <stop stop-color="#515254"/><stop offset=".26" stop-color="#323335"/>
+    <stop offset=".71" stop-color="#242528"/><stop offset="1" stop-color="#16181b"/>
+  </linearGradient>
+  <linearGradient id="screen-ink" x1="0" y1="0" x2=".86" y2="1">
+    <stop stop-color="#fff7e7"/><stop offset="1" stop-color="#dedcd4"/>
+  </linearGradient>
+  <linearGradient id="enamel" x2="0" y2="1">
+    <stop stop-color="#ff7935"/><stop offset=".48" stop-color="#f16524"/>
+    <stop offset=".49" stop-color="#502412"/><stop offset=".53" stop-color="#512718"/>
+    <stop offset=".54" stop-color="#f46d27"/><stop offset="1" stop-color="#dd531b"/>
+  </linearGradient>
+  <linearGradient id="falloff" x2="0" y2="1">
+    <stop stop-color="#0e1013" stop-opacity=".05"/><stop offset=".6" stop-color="#0e1013" stop-opacity="0"/>
+    <stop offset="1" stop-color="#06080a" stop-opacity=".64"/>
+  </linearGradient>
+  <linearGradient id="key-dressing" x2="0" y2="1">
+    <stop stop-color="white" stop-opacity=".36"/><stop offset=".33" stop-color="white" stop-opacity=".08"/>
+    <stop offset=".35" stop-color="black" stop-opacity=".09"/><stop offset=".385" stop-color="white" stop-opacity=".2"/>
+    <stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset=".9" stop-color="black" stop-opacity=".07"/>
+    <stop offset="1" stop-color="black" stop-opacity=".32"/>
+  </linearGradient>
+  <radialGradient id="lens" cx=".36" cy=".22" r=".8">
+    <stop stop-color="#ffa483"/><stop offset=".2" stop-color="#5b2015"/><stop offset=".66" stop-color="#32110e"/><stop offset="1" stop-color="#a45646"/>
+  </radialGradient>
+  <radialGradient id="diode">
+    <stop stop-color="#fffaca"/><stop offset=".4" stop-color="#ff471a"/><stop offset="1" stop-color="#d91202"/>
+  </radialGradient>
+  <radialGradient id="halo">
+    <stop stop-color="#ff3a08"/><stop offset=".38" stop-color="#ff3700" stop-opacity=".79"/><stop offset="1" stop-color="#ff3712" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence baseFrequency=".81" numOctaves="3" stitchTiles="stitch" type="fractalNoise"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <pattern id="grille" width="15" height="80" patternUnits="userSpaceOnUse">
+    <rect x="1.5" y="2" width="7" height="78" rx="2.5" fill="#86888a" opacity=".61"/>
+    <rect width="7.5" height="78" rx="2.5" fill="url(#track)"/>
+  </pattern>
+  <g id="key" filter="url(#cast)">
+    <rect x="-2" y="-2" width="55" height="71" rx="7" fill="#111114" stroke="#070708" stroke-width="2"/>
+    <rect width="51" height="66" rx="5"/>
+    <rect width="51" height="66" rx="5" fill="url(#key-dressing)"/>
+    <path d="M1 52V6Q1 1 6 1H46" fill="none" stroke="white" stroke-opacity=".42" stroke-width="1.8"/>
+    <circle cx="25.5" cy="13" r="6.5" fill="url(#lens)" stroke="#3a1f15" stroke-width="1.4"/>
+  </g>
+  <g id="lit-key">
+    <use xlink:href="#key"/>
+    <circle cx="25.5" cy="13" r="21" fill="url(#halo)"/>
+    <circle cx="25.5" cy="13" r="7" fill="url(#diode)"/>
+    <circle cx="25.5" cy="13" r="2.2" fill="#fff8c9"/>
+  </g>
+  <g id="memory-colors">
+    <use xlink:href="#lit-key" fill="#e34f38"/>
+    <use xlink:href="#key" x="60" fill="#f89b3b"/>
+    <use xlink:href="#key" x="120" fill="#f9d459"/>
+    <use xlink:href="#key" x="180" fill="#eae7d8"/>
+    <use xlink:href="#key" x="240" fill="#86c584"/>
+    <use xlink:href="#key" x="300" fill="#62d3d5"/>
+    <use xlink:href="#key" x="360" fill="#75bcd8"/>
+    <use xlink:href="#key" x="420" fill="#629cd4"/>
+  </g>
+  <filter id="soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="12"/></filter>
+  <linearGradient id="studio-light" x1="0" y1=".8" x2="1" y2=".2">
+    <stop stop-color="#06090e" stop-opacity=".36"/>
+    <stop offset=".20" stop-color="#090a0c" stop-opacity="0"/>
+    <stop offset=".63" stop-color="#fa804e" stop-opacity=".043"/>
+    <stop offset=".86" stop-color="#090a0c" stop-opacity="0"/>
+    <stop offset="1" stop-color="#08182a" stop-opacity=".78"/>
+  </linearGradient>
+  </defs>
+  <g inkscape:groupmode="layer" inkscape:label="Splash" clip-path="url(#stage)">
+    <g inkscape:groupmode="layer" inkscape:label="Graphite and grille">
+      <rect width="1920" height="1080" fill="url(#metal)"/>
+      <rect width="1920" height="1080" fill="url(#falloff)"/>
+      <rect x="0" y="161" width="1140" height="78" fill="url(#grille)"/>
+      <rect x="0" y="304" width="1090" height="35" fill="url(#enamel)"/>
+      <path d="M0 950H1200" stroke="#e3e1d8" stroke-width="2" opacity=".5"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Wordmark and instrument legend">
+      <use xlink:href="#wordmark" transform="translate(201 432) scale(4.07)" fill="#171819"/>
+      <use xlink:href="#wordmark" transform="translate(201 428) scale(4.07)" fill="url(#screen-ink)"/>
+      <text x="539" y="677" font-size="35" letter-spacing="6.85">POLYPHONIC SYNTHESIZER</text>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Color keys">
+      <use xlink:href="#memory-colors" transform="translate(204 766) scale(1.412)"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="PLAY panel detail" transform="translate(940 108) rotate(-12) scale(2.38)">
+      <g inkscape:groupmode="layer" inkscape:label="Brushed edge and faceplate">
+        <rect x="-36" y="-175" width="800" height="975" fill="#040405" opacity=".76" filter="url(#soft)"/>
+        <rect x="-20" y="-175" width="800" height="975" fill="url(#metal)"/>
+        <rect x="-24" y="-175" width="13" height="975" fill="url(#steel)"/>
+        <path d="M-8 -175V800" stroke="#111214" stroke-width="1.2"/>
+        <rect x="0" y="-78" width="650" height="93" fill="url(#grille)" transform="scale(.82 1)"/>
+        <path class="ink" d="M0 30H730M0 399H730"/>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Oscillator section">
+        <rect y="44" width="360" height="40" rx="3" fill="url(#enamel)"/>
+        <rect x="366" y="44" width="480" height="40" rx="3" fill="url(#enamel)"/>
+        <rect x="140" y="51" width="80" height="26" fill="#28282a"/>
+        <text x="180" y="71" font-size="19">VCO-1</text>
+        <g class="lane" inkscape:label="cross-modulation" transform="translate(0 84)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">MOD</text>
+          <text x="40" y="50">CROSS</text>
+          <use xlink:href="#arrow" x="40" y="255"/>
+          <g transform="translate(40 294)">
+          <rect x="-25" y="-13" width="50" height="17" rx="1" class="tag"/>
+          <text class="source">VCO-2</text>
+          </g>
+          <use xlink:href="#graduations"/>
+          <text class="number" x="9" y="94">10</text>
+          <text class="number" x="9" y="169">5</text>
+          <text class="number" x="9" y="244">0</text>
+          <use xlink:href="#slot"/>
+          <g transform="translate(0 150)">
+          <use xlink:href="#cap" x="40"/>
+          </g>
+        </g>
+        <g class="lane" inkscape:label="oscillator-one-octave" transform="translate(104 84)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">RANGE</text>
+          <path class="ink" transform="translate(40 165) rotate(-60.00)" d="M0 -41V-49"/>
+          <text class="detent" x="-12.83" y="139.50">16′</text>
+          <path class="ink" transform="translate(40 165) rotate(-20.00)" d="M0 -41V-49"/>
+          <text class="detent" x="19.14" y="112.68">8′</text>
+          <path class="ink" transform="translate(40 165) rotate(20.00)" d="M0 -41V-49"/>
+          <text class="detent" x="60.86" y="112.68">4′</text>
+          <path class="ink" transform="translate(40 165) rotate(60.00)" d="M0 -41V-49"/>
+          <text class="detent" x="92.83" y="139.50">2′</text>
+          <use xlink:href="#dial" x="40" y="165"/>
+          <g transform="translate(40 160)">
+          <use xlink:href="#pointer" transform="rotate(-20)"/>
+          </g>
+        </g>
+        <g class="lane" inkscape:label="oscillator-one-waveform" transform="translate(244 84)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">WAVEFORM</text>
+          <path class="ink" transform="translate(40 165) rotate(-60.00)" d="M0 -41V-49"/>
+          <use xlink:href="#triangle" x="-12.83" y="134.50"/>
+          <path class="ink" transform="translate(40 165) rotate(-20.00)" d="M0 -41V-49"/>
+          <use xlink:href="#saw" x="19.14" y="107.68"/>
+          <path class="ink" transform="translate(40 165) rotate(20.00)" d="M0 -41V-49"/>
+          <use xlink:href="#pulse" x="60.86" y="107.68"/>
+          <path class="ink" transform="translate(40 165) rotate(60.00)" d="M0 -41V-49"/>
+          <use xlink:href="#square" x="92.83" y="134.50"/>
+          <use xlink:href="#dial" x="40" y="165"/>
+          <g transform="translate(40 160)">
+          <use xlink:href="#pointer" transform="rotate(20)"/>
+          </g>
+        </g>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Filter section">
+        <rect y="414" width="486" height="40" rx="3" fill="url(#enamel)"/>
+        <rect x="208" y="421" width="70" height="26" fill="#28282a"/>
+        <text x="243" y="441" font-size="19">VCF</text>
+        <g class="lane" inkscape:label="filter-cutoff" transform="translate(0 454)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">FREQ</text>
+          <text x="40" y="50">CUT OFF</text>
+          <use xlink:href="#graduations"/>
+          <text class="number" x="9" y="94">10</text>
+          <text class="number" x="9" y="169">5</text>
+          <text class="number" x="9" y="244">0</text>
+          <use xlink:href="#slot"/>
+          <g transform="translate(0 107)">
+          <use xlink:href="#cap" x="40"/>
+          </g>
+        </g>
+        <g class="lane" inkscape:label="resonance" transform="translate(80 454)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">RES</text>
+          <use xlink:href="#graduations"/>
+          <text class="number" x="9" y="94">10</text>
+          <text class="number" x="9" y="169">5</text>
+          <text class="number" x="9" y="244">0</text>
+          <use xlink:href="#slot"/>
+          <g transform="translate(0 189)">
+          <use xlink:href="#cap" x="40"/>
+          </g>
+        </g>
+        <g class="lane" inkscape:label="filter-slope" transform="translate(160 454)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">SLOPE</text>
+          <text x="40" y="115">−12dB/OCT</text>
+          <text x="40" y="225">−24dB/OCT</text>
+          <use xlink:href="#socket" x="40" y="165"/>
+          <use filter="url(#cast)" xlink:href="#toggle" x="40" y="165"/>
+        </g>
+        <g class="lane" inkscape:label="filter-envelope-depth" transform="translate(240 454)">
+          <use xlink:href="#arrow" x="40" y="3"/>
+          <text x="40" y="65">MOD</text>
+          <text x="40" y="50">ENV</text>
+          <use xlink:href="#graduations"/>
+          <text class="number" x="9" y="94">10</text>
+          <text class="number" x="9" y="169">0</text>
+          <text class="number" x="9" y="244">−10</text>
+          <use xlink:href="#slot"/>
+          <g transform="translate(0 122)">
+          <use xlink:href="#cap" x="40"/>
+          </g>
+        </g>
+      </g>
+      <rect x="-23" y="-175" width="800" height="975" fill="url(#falloff)" opacity=".83" sodipodi:insensitive="true"/>
+    </g>
+    <rect width="1920" height="1080" fill="url(#studio-light)" inkscape:label="Grazing light" sodipodi:insensitive="true"/>
+    <rect width="1920" height="1080" filter="url(#grain)" opacity=".115" inkscape:label="Panel grain" sodipodi:insensitive="true"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Icon" transform="translate(0 1200)" clip-path="url(#tile)">
+    <g inkscape:groupmode="layer" inkscape:label="Faceplate and cooling slots">
+      <rect width="512" height="512" fill="url(#metal)"/>
+      <rect width="512" height="512" fill="url(#falloff)"/>
+      <rect x="20" width="470" height="60" fill="url(#grille)" transform="translate(4 -9)"/>
+      <rect y="92" width="512" height="42" fill="url(#enamel)"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Panel wordmark">
+      <use xlink:href="#wordmark" transform="translate(52 197) scale(2.47)" fill="#101012"/>
+      <use xlink:href="#wordmark" transform="translate(52 194) scale(2.47)" fill="url(#screen-ink)"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Eight voices">
+      <use xlink:href="#memory-colors" transform="translate(55 353) scale(.854)"/>
+    </g>
+    <rect inkscape:label="Panel grain" sodipodi:insensitive="true" width="512" height="512" filter="url(#grain)" opacity=".125"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Banner" transform="translate(0 1800)" clip-path="url(#strip)">
+    <g inkscape:groupmode="layer" inkscape:label="Chassis">
+      <rect width="1600" height="400" fill="url(#metal)"/>
+      <rect width="1600" height="400" fill="url(#falloff)"/>
+      <rect x="35" y="80" width="326" height="237" fill="url(#grille)" transform="translate(0 9)" opacity=".67"/>
+      <rect x="0" y="31" width="1600" height="27" fill="url(#enamel)"/>
+      <path d="M0 358H1600" stroke="#e3e1d8" opacity=".65" stroke-width="2"/>
+      <rect width="19" height="400" fill="url(#steel)"/>
+      <rect width="19" height="400" fill="url(#steel)" transform="translate(1600 0) scale(-1 1)"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Panel wordmark and legend">
+      <use xlink:href="#wordmark" transform="translate(427 114) scale(3.17)" fill="#141416"/>
+      <use xlink:href="#wordmark" transform="translate(427 111) scale(3.17)" fill="url(#screen-ink)"/>
+      <text x="690" y="301" font-size="26" letter-spacing="6.62">POLYPHONIC SYNTHESIZER</text>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="VCO waveform selector">
+      <g transform="translate(1136 223) scale(2.06)">
+        <use xlink:href="#triangle" x="-52.83" y="-30.5"/>
+        <use xlink:href="#saw" x="-20.86" y="-57.32"/>
+        <use xlink:href="#pulse" x="20.86" y="-57.32"/>
+        <use xlink:href="#square" x="52.83" y="-30.5"/>
+        <path class="ink" d="M0 -41V-49" transform="rotate(-60)"/>
+        <path class="ink" d="M0 -41V-49" transform="rotate(-20)"/>
+        <path class="ink" d="M0 -41V-49" transform="rotate(20)"/>
+        <path class="ink" d="M0 -41V-49" transform="rotate(60)"/>
+        <use xlink:href="#dial"/>
+        <use xlink:href="#pointer" transform="translate(0 -5) rotate(-20)"/>
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Fader bank" transform="translate(1289 -6) scale(1.31)">
+      <use xlink:href="#graduations"/><use xlink:href="#slot"/><use xlink:href="#cap" x="40" y="159"/>
+      <use xlink:href="#graduations" x="70.5"/><use xlink:href="#slot" x="70.5"/><use xlink:href="#cap" x="110.5" y="109"/>
+      <use xlink:href="#graduations" x="141"/><use xlink:href="#slot" x="141"/><use xlink:href="#cap" x="181" y="198"/>
+    </g>
+    <rect inkscape:label="Panel grain" sodipodi:insensitive="true" width="1600" height="400" filter="url(#grain)" opacity=".12"/>
+  </g>
+</svg>

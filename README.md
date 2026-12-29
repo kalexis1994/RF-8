@@ -1,7 +1,15 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.31.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.31.1 reads states v1 through v18 and writes v18.
+
+## Artwork
+
+Open the [editable three-page artwork](artwork/rf-8.svg) in Inkscape 1.4 or later.
+The splash, icon and banner share the PLAY wordmark, hardware symbols and key colors.
+Use the Pages tool to select the artwork and export the page at 96 dpi as an
+8-bit RGB PNG into [package/branding](package/branding). Keep the default page
+dimensions and use Arial for the panel legends. The PNG files ship with the plugin.
 
 ## Hardware controls
 
@@ -378,7 +386,7 @@ node --test plugin-ui/tests/bridge.mjs plugin-ui/tests/banks.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.31.0.rfplugin
+rackforge-store pack package RF-8-0.31.1.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`
