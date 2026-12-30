@@ -211,7 +211,7 @@ impl Processor for Rf8Processor {
         }
         if self.parameters[parameter_index] != setting {
             self.parameters[parameter_index] = setting;
-            if parameter_index == STEREO_WIDTH {
+            if matches!(parameter_index, STEREO_WIDTH | STEREO_ECHO) {
                 return true;
             }
             let enable_arp = parameter_index == ARPEGGIATOR_ENABLED && setting == 1.;

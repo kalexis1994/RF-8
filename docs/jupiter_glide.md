@@ -174,6 +174,120 @@ near the previous level. These changes favor the first 30 ms. The first
 The onset still has less energy at 2–6 kHz. ENV-1, the filter, stereo
 width and all common signal processing retain their 0.35 settings.
 
+## 0.37 attack brightness
+
+The main change comes from the VCF. D1 uses the 12 dB/octave tap, 76%
+cutoff, 58% resonance and half keyboard tracking. This brings the resonant
+region closer to the upper partials while retaining the fourth-stage
+feedback path. No filter envelope is required. These are RF-8 voicing
+choices using the original instrument's controls. They depart from the
+earlier reading of the software panel.
+
+ENV-1 still sweeps the 4′ saw. It also narrows the 16′ pulse at the
+start of a note, in place of the previous LFO modulation. In Direct mode
+the nominal duty is 17.3% minus 14 percentage points times the envelope.
+At peak it reaches 3.3%, then widens as pitch rises. Source Mix moves
+from 58% to 55% and ENV-2 attack from 14% to 9%. The other 95 presets,
+shared circuit model, pitch contour and optional stereo stage are unchanged.
+
+The table gives power in each band relative to total power in the same
+window. Use the matched WAV method above, a 0–100 ms attack and 600–1400 ms
+sustain. Keep the same reference and gate as in 0.36.
+
+| Source | Attack 2–6 kHz | Attack 6–18 kHz | Sustain 2–6 kHz | Sustain 35–80 Hz |
+| --- | ---: | ---: | ---: | ---: |
+| Video | −5.0 dB | −12.4 dB | −6.4 dB | −15.9 dB |
+| RF-8 0.36 stereo | −12.3 dB | −15.9 dB | −9.7 dB | −16.2 dB |
+| RF-8 0.37 stereo | −5.9 dB | −12.5 dB | −5.6 dB | −15.8 dB |
+| RF-8 0.37 dry | −6.2 dB | −12.4 dB | −5.6 dB | −15.0 dB |
+
+Changing the four VCF settings alone on 0.36 brings the 2–6 kHz attack
+share to −6.5 dB but leaves the sustained 35–80 Hz band at −17.9 dB.
+The pulse and balance changes recover that bass. Adjusting only ENV-2
+leaves the attack share at −12.3 dB. In the complete patch it brings the
+5–15 ms level relative to sustain from −6.0 to −3.7 dB before edge fades.
+
+Across the four gate positions above, the 2–6 kHz attack share ranges
+from −6.3 to −5.9 dB. The sustain is still 0.8 dB above the video in that
+band on the reference chord. The 100 ms attack averages 1 dB higher
+relative to sustain. Band totals cannot identify individual harmonics,
+effects or the earlier notes in the recording.
+
+## 0.38 sustained tone
+
+The 0.37 attack came close to the video in two broad bands. Listening
+suggested a rougher sound. Splitting the sustained treble into two bands
+reveals a peak around the filter resonance and less power above 10 kHz.
+The table uses the same stereo WAVs, gate and Hann windows as above.
+Contrast is the difference between the two sustain columns.
+
+| Source | Attack 2–6 kHz | Sustain 4.8–6.5 kHz | Sustain 10–17 kHz | Contrast |
+| --- | ---: | ---: | ---: | ---: |
+| Video | −5.0 dB | −13.9 dB | −20.0 dB | 6.1 dB |
+| RF-8 0.36 | −12.3 dB | −17.3 dB | −18.1 dB | 0.8 dB |
+| RF-8 0.37 | −5.9 dB | −9.8 dB | −26.3 dB | 16.6 dB |
+| RF-8 0.38 | −9.2 dB | −13.8 dB | −20.6 dB | 6.8 dB |
+
+D1 keeps the 12 dB/octave tap with 82% cutoff, 39% resonance and 60%
+keyboard tracking. Source Mix moves to 39% to reduce the contribution
+of the sweeping saw. The 16′ pulse returns to slow LFO modulation with
+10% width and 9% depth. ENV-2 attack returns to 14%. The pitch sweep,
+stereo stage and shared circuit model remain unchanged.
+
+On this chord, the 35–80 Hz sustain share rounds to −15.9 dB in both
+the video and 0.38. The 2–6 kHz attack is 4.2 dB below the video and
+3.1 dB above 0.36. This compromise favors smoother sustained notes.
+Across the four gate positions used in 0.36, the sustained contrast
+ranges from 6.45 to 6.81 dB before fades. The software recording cannot
+establish the response of a hardware unit.
+
+Run `cargo test --locked --test jupiter_glide` to check the dry mono
+attack, bass and sustained treble balance without any external recording.
+
+## 0.39 moving partials
+
+The 0.38 sustain had a similar treble balance to the reference but a few
+stationary harmonics dominated. The table reports the percentage of each
+band's power in its strongest 1% of FFT bins, rounded to the nearest bin.
+Use the 600–1400 ms Hann window, 20 Hz measurement filter and sum the
+channel powers before ranking. Concentration measures how energy spreads
+within a band. It cannot distinguish modulation from preceding notes,
+ambience or compression.
+
+| Source | 1.6–3.2 kHz | 3.2–6.5 kHz | 6.5–16.3 kHz | Sustain side/mid |
+| --- | ---: | ---: | ---: | ---: |
+| Video | 17% | 12% | 12% | −4.7 dB |
+| RF-8 0.38 stereo | 36% | 33% | 51% | −4.8 dB |
+| RF-8 0.39 dry | 17% | 15% | 24% | Mono |
+| RF-8 0.39 width only | 13% | 12% | 21% | −5.6 dB |
+| RF-8 0.39 width and echo | 14% | 14% | 23% | −4.6 dB |
+
+Source Mix moves from 39% to 55% to bring back the sweeping saw. The
+pulse uses 17% width, 26% modulation and a 2.35 Hz LFO. ENV-1 decay and
+release move together to 84%. These are listening adjustments using the
+existing panel controls. The VCF and VCA settings retain their 0.38 values.
+In stereo, 35–80 Hz sustain is 0.9 dB above the video. The 2–6 kHz attack
+share is still 4.9 dB lower. The uppermost band also remains more concentrated.
+The extra motion in the dry render comes from the patch itself.
+
+## Optional Stereo echo
+
+A second rising trace appears around half a second behind the first.
+For a timing check, zero-pad each reference channel to 144000 samples,
+divide its power spectrum by a centered 211-bin moving average with a
+small floor, then take the inverse FFT. The strongest absolute peak
+between 4400 and 38000 samples occurs at 24291 samples on the left and
+24290 on the right. This suggests a repeat near 506 ms. It does not
+identify the original effects chain or prove a hardware property.
+
+**Stereo echo** adds a 506.05 ms repeat with 30% feedback and eight
+pairs of early reflections to the difference signal. The taps and gains
+are design choices. Increasing echo reduces the two short taps to reserve
+headroom. Echo at zero restores the previous width algorithm. All returns
+cancel in mono. Setting Stereo width to Original bypasses both stages.
+The 0.39 D1 program starts at 85% width and 36% echo. Echo defaults to
+zero for all other programs and for states through v19.
+
 ## Optional Mix width
 
 The original mono Mix signal stays in the center. The [monitor stage](../src/stereo_width.rs)
@@ -181,10 +295,10 @@ adds a filtered difference of two slowly modulated taps to one channel
 and subtracts it from the other. The paths center on 13 and 22 ms.
 The excursion rate is 0.37 Hz. Bass filtering and side-only peak control
 keep the center intact. This is an RF-8 listening option, separate from
-the Jupiter-8 circuits. There is no extra voice, feedback echo or reverb.
+the Jupiter-8 circuits. The short taps have no feedback.
 
 Select **More → Audio Output → Stereo width** or the SMALL output page.
-Zero reads **Original** in PLAY. Full recalls D1–D8 start at 90%, 55%, 39%,
+Zero reads **Original** in PLAY. Full recalls D1–D8 start at 85%, 55%, 39%,
 32%, 46%, 35%, 22% and 43%. Lower settings and separate jacks have no
 independent widening. Mono renders bypass the stage. The two-channel
 average matches the dry signal within floating-point precision.

@@ -39,7 +39,8 @@ These are [RF-8 settings](../programs/modern.json) estimated from the screen.
 Small rotary markers, PWM detents, fine tuning and nonlinear time scales
 are uncertain. The two oscillator levels become one relative mix. Output
 levels are balanced against the other RF-8 banks. Unsupported waveforms
-use the nearest available shape. The software effects, tone control and
+use the nearest available shape. The optional RF-8 stereo monitor adds width and a separate
+echo control for D1. The exact software effects, tone control and
 tempo-synced LFO are outside this translation. No factory data, audio or
 frames are included. See the [D1 chord comparison](jupiter_glide.md) for
 the measured differences from Roland Cloud and the limits of that comparison.

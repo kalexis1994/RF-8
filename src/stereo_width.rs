@@ -1,10 +1,13 @@
 //! Optional stereo monitoring for the Mix jack, downstream of the hardware model.
 //! A band-limited difference signal moves between two short delays. The dry Mix
 //! sample remains the mid channel at every width, including during automation.
+mod echo;
 use crate::parameters::*;
+use echo::StereoEcho;
 use std::f32::consts::TAU;
 
 pub(crate) struct StereoWidth {
+    echo: StereoEcho,
     history: Box<[f32]>,
     cursor: usize,
     valid: usize,
@@ -22,6 +25,7 @@ impl StereoWidth {
     pub fn new(rate: f32) -> Self {
         let step = |hz: f32| 1. - (-TAU * hz / rate).exp();
         Self {
+            echo: StereoEcho::new(rate),
             history: vec![0.; (0.026 * rate).ceil() as usize + 2].into_boxed_slice(),
             cursor: 0,
             valid: 0,
@@ -38,6 +42,7 @@ impl StereoWidth {
 
     // Invalidate the ring in constant time, including on All Sound Off.
     pub fn reset(&mut self) {
+        self.echo.reset();
         self.cursor = 0;
         self.valid = 0;
         self.phase = 0.;
@@ -71,10 +76,10 @@ impl StereoWidth {
             }
             return dry;
         }
-        self.process(dry[0], settings[STEREO_WIDTH])
+        self.process(dry[0], settings[STEREO_WIDTH], settings[STEREO_ECHO])
     }
 
-    fn process(&mut self, mid: f32, target: f32) -> [f32; 2] {
+    fn process(&mut self, mid: f32, target: f32, echo: f32) -> [f32; 2] {
         if target == 0. && self.width < 1e-5 {
             if self.valid != 0 {
                 self.reset();
@@ -103,7 +108,10 @@ impl StereoWidth {
 
         // Limit only the side component, preserving both the center and polarity.
         let available = 1. - mid.abs();
-        let requested = 0.54 * self.width * difference;
+        let short_side = 0.54 * self.width * difference;
+        let requested = self
+            .echo
+            .blend(mid, short_side, self.width, echo, self.width_step);
         let side =
             requested * available / (available * available + requested * requested + 1e-12).sqrt();
         [mid + side, mid - side]

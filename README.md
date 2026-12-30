@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.36.0 reads states v1 through v19 and writes v19.
+a new Rust implementation. Version 0.39.0 reads states v1 through v20 and writes v20.
 
 ## Artwork
 
@@ -374,7 +374,8 @@ changes intermediate levels. Match playback levels when comparing
 versions. Whole mode is mono with Stereo width at Original.
 
 [D1 Jupiter Glide](docs/jupiter_glide.md) retains the long ENV-1 pitch sweep.
-Version 0.36 brings in ENV-2 faster and slightly widens the 16′ pulse. All voices start with the filter coupling capacitors
+Version 0.39 brings up the sweeping saw and increases the pulse width
+modulation rate and depth. All voices start with the filter coupling capacitors
 charged to an estimate of the free-running mixer bias. Recall D1 to hear
 the revised settings in an existing session.
 
@@ -387,6 +388,12 @@ by default. A part-only recall keeps the full program's width.
 signal path. State v19 adds Stereo width at index 129. The two reserved
 words at 127 and 128 remain zero for the live Computune controls.
 Loading v1–v18 restores the saved voices with zero width.
+
+State v20 adds **Stereo echo** at index 130 in the same output controls
+in PLAY and SMALL. Only D1 starts with echo enabled. This optional
+506 ms repeat and its early reflections feed the stereo difference
+channel. Set echo to **Off** to keep just the short taps. Width at
+**Original** bypasses both. Earlier states load with echo off.
 
 State v14 adds **Output Noise** at index 67. **Lynx ref** approximates
 one owner's recording-chain noise on Mix and XLR. Use 12 kΩ and 0 dB
@@ -420,7 +427,7 @@ node --test plugin-ui/tests/*.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.36.0.rfplugin
+rackforge-store pack package RF-8-0.39.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

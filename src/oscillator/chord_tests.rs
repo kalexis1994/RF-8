@@ -128,6 +128,10 @@ fn first_chord_does_not_charge_the_filter_through_an_open_amplifier() {
         (RESONANCE, 0.),
         (OSCILLATOR_MIX, 0.44),
         (FILTER_CUTOFF, 0.82),
+        (FILTER_SLOPE, 1.),
+        (KEYBOARD_TRACKING, 0.),
+        (PWM_SOURCE, 0.),
+        (LFO_RATE_HZ, 0.58),
         (VCA_LEVEL, 0.52),
         (ENVELOPE_TWO_ATTACK, 0.23),
         (ENVELOPE_TWO_SUSTAIN, 0.61),
@@ -181,7 +185,7 @@ fn glide_chord_speaks_in_the_first_fifteen_milliseconds() {
         }
         let mut chord = [0.; 3840];
         synth.process(&[], &mut chord, &notes, &[], 3840, 0, 1);
-        // Compare 5–15 ms with 40–80 ms. A 100 ms average masks a slow onset.
+        // Compare 5â€“15 ms with 40â€“80 ms. A 100 ms average masks a slow onset.
         let early = power(&chord[240..720]);
         let body = power(&chord[1920..]);
         let relative_db = 10. * (early / body).log10();

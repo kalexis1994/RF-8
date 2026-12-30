@@ -39,6 +39,13 @@ pub fn travel_fraction(y: f64, stepped: bool) -> f64 {
 
 #[wasm_bindgen]
 pub fn readout(id: &str, value: f64) -> String {
+    if id == "stereo-echo" {
+        return if value == 0. {
+            "Off".into()
+        } else {
+            format!("{:.0}%", value * 100.)
+        };
+    }
     if id == "stereo-width" {
         return if value == 0. {
             "Original".into()

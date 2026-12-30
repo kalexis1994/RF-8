@@ -547,7 +547,8 @@
         {"parameter": "xlr-load-ohms", "label": "XLR Load"},
         {"parameter": "phones-load-ohms", "label": "Phones Load"},
         {"parameter": "output-noise", "label": "Output Noise"},
-        {"parameter": "stereo-width", "label": "Stereo width"}
+        {"parameter": "stereo-width", "label": "Stereo width"},
+        {"parameter": "stereo-echo", "label": "Stereo echo", "format": "percent"}
       ]
     },
     {

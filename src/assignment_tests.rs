@@ -209,7 +209,7 @@ fn state_seventeen_preserves_both_parts_and_derives_assignment() {
         synth.set_parameter(ARPEGGIATOR_ENABLED as u32, arp);
         let mut bytes = [0; 4 + 4 * PARAMETER_COUNT];
         synth.save_state(&mut bytes).unwrap();
-        assert_eq!(&bytes[..4], b"RF8\x13");
+        assert_eq!(&bytes[..4], b"RF8\x14");
         bytes[3] = 17;
         let restored = patch_state::decode(&bytes[..508]).unwrap();
         assert_eq!(restored[..126], synth.parameters[..126]);
