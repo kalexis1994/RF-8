@@ -40,7 +40,7 @@ fn all_synthesis_controls_match_the_schema_once() {
     }
     let html = html.split("strip performance").next().unwrap();
     assert_eq!(html.matches("data-control=").count(), 39);
-    assert_eq!(html.matches("role=\"switch\"").count(), 7);
+    assert_eq!(html.matches("role=\"switch\"").count(), 6);
 }
 #[test]
 fn travel_and_hit_testing_agree() {
@@ -61,7 +61,10 @@ fn legends_preserve_special_ranges() {
     assert_eq!(readout("envelope-one-polarity", 0.), "Normal");
     assert_eq!(display_segments(8), 127);
     assert_eq!(display_segments(10), 64);
-    assert_eq!([11, 12, 13].map(display_segments), [0x77, 0x7c, 0x39]);
+    assert_eq!(
+        [11, 12, 13, 14].map(display_segments),
+        [0x77, 0x7c, 0x39, 0x5e]
+    );
 }
 
 #[test]
@@ -107,6 +110,7 @@ fn switch_positions_and_rotary_detents_follow_the_printed_panel() {
     for (id, labels) in [
         ("pitch-modulation-target", ["VCO-1", "BOTH", "VCO-2"]),
         ("pwm-source", ["LFO", "MANUAL", "ENV-1"]),
+        ("filter-slope", ["−12dB/OCT", "−18dB/OCT", "−24dB/OCT"]),
     ] {
         let Hardware::ThreeWay(choice) = lookup(id).unwrap().hardware else {
             panic!()

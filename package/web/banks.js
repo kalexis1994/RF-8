@@ -1,5 +1,5 @@
 // Map stable IDs, regardless of the host's display order or installed user slots.
-const expansions = ["radio", "screen", "workshop"];
+const expansions = ["radio", "screen", "workshop", "modern"];
 
 export function patchIndex(id) {
   const sheet = /^jp-([1-8])([1-8])$/.exec(id);
@@ -11,9 +11,9 @@ export function patchIndex(id) {
 }
 
 export function patchAddress(index) {
-  if (index < 0) return "--";
+  if (!Number.isInteger(index) || index < 0 || index >= 64 + expansions.length * 8) return "--";
   const row = Math.floor(index / 8);
-  const bank = row < 8 ? String(row + 1) : "ABC"[row - 8];
+  const bank = row < 8 ? String(row + 1) : String.fromCharCode(65 + row - 8);
   return bank + String(index % 8 + 1);
 }
 

@@ -232,9 +232,12 @@
       "slot": "switch-1.6",
       "parameter_id": "filter-slope",
       "mode": {
-        "kind": "toggle",
-        "first": 1,
-        "second": 0
+        "kind": "cycle",
+        "values": [
+          0,
+          2,
+          1
+        ]
       }
     },
     {

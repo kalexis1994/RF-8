@@ -27,13 +27,13 @@ fn v15_defaults_and_new_programs_never_recall_live_gestures() {
 fn sound_sets_are_distinct_and_copy_into_user_memory() {
     let mut instrument = Rf8Processor::default();
     let mut buffer = vec![0; 65536];
-    assert_eq!(SOUND_SET_PROGRAMS.len(), 24);
+    assert_eq!(SOUND_SET_PROGRAMS.len(), 32);
     for (index, &(id, voice)) in SOUND_SET_PROGRAMS.iter().enumerate() {
         let address = FACTORY_PROGRAMS.len() + index;
         assert_eq!(voice[UPPER_PROGRAM], address as f32);
         assert_eq!(voice[LOWER_PROGRAM], address as f32);
         assert_eq!(voice[CONTROL_PATH], 1.);
-        assert_eq!(voice[ARPEGGIATOR_ENABLED], 0.);
+        assert_eq!(voice[ARPEGGIATOR_ENABLED], f32::from(id == "modern-04"));
         for (_, previous) in built_in_programs().take(address) {
             assert!(
                 PART_BINDINGS
@@ -51,8 +51,44 @@ fn sound_sets_are_distinct_and_copy_into_user_memory() {
         assert!(instrument.load_preset(&draft.preview_sound_id));
         assert_eq!(instrument.parameters, voice);
     }
-    for id in ["radio-00", "screen-09", "workshop-11", "user-01"] {
+    for id in [
+        "radio-00",
+        "screen-09",
+        "workshop-11",
+        "modern-09",
+        "user-01",
+    ] {
         assert!(!instrument.load_preset(id));
+    }
+}
+
+#[test]
+fn jp_pwm_brass_uses_the_envelope_for_both_pulse_width_and_the_third_filter_stage() {
+    let render = |disable: Option<usize>| {
+        let mut synth = Rf8Processor::default();
+        assert!(synth.load_preset("modern-03"));
+        assert_eq!(synth.parameters[UPPER_PROGRAM], 90.);
+        assert_eq!(synth.parameters[FILTER_SLOPE], 2.);
+        assert_eq!(synth.parameters[FILTER_ENVELOPE_SOURCE], 0.);
+        assert_eq!(synth.parameters[PWM_SOURCE], 2.);
+        if let Some(parameter) = disable {
+            assert!(synth.set_parameter(parameter as u32, 0.));
+        }
+        let note = MidiEvent::new(0, [144, 60, 96], 3).unwrap();
+        let mut output = [0.; 4096];
+        synth.process(&[], &mut output, &[note], &[], 4096, 0, 1);
+        output
+    };
+    let original = render(None);
+    assert!(original.iter().all(|v| v.is_finite() && v.abs() < 1.));
+    for parameter in [PULSE_WIDTH_MODULATION, FILTER_ENVELOPE_DEPTH, FILTER_SLOPE] {
+        let changed = render(Some(parameter));
+        assert!(
+            original
+                .iter()
+                .zip(changed)
+                .any(|(a, b)| (a - b).abs() > 0.001)
+        );
     }
 }
 

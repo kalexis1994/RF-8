@@ -155,6 +155,7 @@ fn program_addresses_and_page_hints_cover_the_entire_catalog() {
             "radio" => format!("A{}", &number[1..]),
             "screen" => format!("B{}", &number[1..]),
             "workshop" => format!("C{}", &number[1..]),
+            "modern" => format!("D{}", &number[1..]),
             _ => panic!("Unexpected program bank"),
         };
         assert!(preset["name"].as_str().unwrap().starts_with(&address));

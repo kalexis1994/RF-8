@@ -69,7 +69,7 @@ Advanced in PLAY. Keep patch-dependent settings available while editing.
 | VCO-1 | Cross-mod fader and stepped selectors | `cross-modulation`, `oscillator-one-octave`, `oscillator-one-waveform` |
 | VCO-2 | Sync and low switches, tuning knobs, waveform selector, low-range detail | `oscillator-sync`, `oscillator-two-low-range`, `oscillator-two-semitones`, `oscillator-two-cents`, `oscillator-two-waveform`, `low-base-hz` |
 | Mix and HPF | Source mix knob and HPF fader | `oscillator-mix`, `highpass-cutoff` |
-| VCF | Five faders, slope and envelope toggles | `filter-cutoff`, `resonance`, `filter-slope`, `filter-envelope-depth`, `filter-envelope-source`, `filter-lfo-depth`, `keyboard-tracking` |
+| VCF | Five faders, three-position slope switch and envelope toggle | `filter-cutoff`, `resonance`, `filter-slope`, `filter-envelope-depth`, `filter-envelope-source`, `filter-lfo-depth`, `keyboard-tracking` |
 | VCA | Level fader and four-position switch | `vca-level`, `vca-lfo-modulation` |
 | ENV-1 | ADSR, key follow and polarity | `envelope-one-attack`, `envelope-one-decay`, `envelope-one-sustain`, `envelope-one-release`, `envelope-one-key-follow`, `envelope-one-polarity` |
 | ENV-2 | ADSR and key follow | `envelope-two-attack`, `envelope-two-decay`, `envelope-two-sustain`, `envelope-two-release`, `envelope-two-key-follow` |

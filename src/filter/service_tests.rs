@@ -195,7 +195,7 @@ fn switching_rates_and_extreme_drive_remain_bounded() {
         let mut frame = setup(1., 0., 0.);
         frame.highpass_hz = 3000.;
         for index in 0..8000 {
-            frame.four_pole = index % 3 == 0;
+            frame.tap_index = index % 3;
             let hz = [0.001, 0.15999 * rate, 0.16001 * rate, 1e7][(index / 7) % 4];
             let input = if index % 17 < 8 { 2. } else { -2. };
             for output in filter.process([input; 4], circuit, frame, hz) {

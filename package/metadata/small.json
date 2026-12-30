@@ -61,8 +61,11 @@
       "label": "VCF Slope",
       "parameter": "filter-slope",
       "color": "amber",
-      "choice": 1,
-      "alternate": 0
+      "cycle": [
+        {"choice": 0, "color": "blue"},
+        {"choice": 2, "color": "green"},
+        {"choice": 1, "color": "amber"}
+      ]
     },
     {
       "id": "filter-envelope-source",
@@ -212,7 +215,7 @@
         "title": "VCF / VCA",
         "diagram": "analog",
         "controls": [
-          {"parameter": "filter-slope", "label": "DB", "choice_labels": ["12", "24"]},
+          {"parameter": "filter-slope", "label": "DB", "choice_labels": ["12", "24", "18"]},
           {"parameter": "filter-envelope-source", "label": "ENV", "choice_labels": ["E1", "E2"]},
           {"parameter": "vca-level", "label": "VCA"},
           {"parameter": "vca-lfo-modulation", "label": "MOD"},
@@ -384,7 +387,15 @@
       {"program": "workshop-05", "illustration": "@strings"},
       {"program": "workshop-06", "illustration": "@brass"},
       {"program": "workshop-07", "illustration": "@pulse"},
-      {"program": "workshop-08", "illustration": "@noise"}
+      {"program": "workshop-08", "illustration": "@noise"},
+      {"program": "modern-01", "illustration": "@contour"},
+      {"program": "modern-02", "illustration": "@strings"},
+      {"program": "modern-03", "illustration": "@brass"},
+      {"program": "modern-04", "illustration": "@pulse"},
+      {"program": "modern-05", "illustration": "@keys"},
+      {"program": "modern-06", "illustration": "@stars"},
+      {"program": "modern-07", "illustration": "@filter"},
+      {"program": "modern-08", "illustration": "@wind"}
     ]
   },
   "pages": [

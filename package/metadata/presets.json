@@ -22,9 +22,14 @@
       "order": 3
     },
     {
+      "id": "modern",
+      "name": "Modern Jupiter · Recreated",
+      "order": 4
+    },
+    {
       "id": "user",
       "name": "User memory",
-      "order": 4
+      "order": 5
     }
   ],
   "presets": [
@@ -804,6 +809,94 @@
       "tags": [
         "random",
         "workshop"
+      ]
+    },
+    {
+      "id": "modern-01",
+      "name": "D1 Jupiter Glide",
+      "category": "Pad",
+      "bank": "modern",
+      "order": 88,
+      "tags": [
+        "pitch",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-02",
+      "name": "D2 Jupiter Str",
+      "category": "Strings",
+      "bank": "modern",
+      "order": 89,
+      "tags": [
+        "ensemble",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-03",
+      "name": "D3 JP PWM Brass",
+      "category": "Brass",
+      "bank": "modern",
+      "order": 90,
+      "tags": [
+        "pwm",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-04",
+      "name": "D4 JP Arpeggio",
+      "category": "Sequence",
+      "bank": "modern",
+      "order": 91,
+      "tags": [
+        "pluck",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-05",
+      "name": "D5 Poly Stack",
+      "category": "Pluck",
+      "bank": "modern",
+      "order": 92,
+      "tags": [
+        "octaves",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-06",
+      "name": "D6 1964 SciWiFi",
+      "category": "Effects",
+      "bank": "modern",
+      "order": 93,
+      "tags": [
+        "sweep",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-07",
+      "name": "D7 Ba-Bass",
+      "category": "Bass",
+      "bank": "modern",
+      "order": 94,
+      "tags": [
+        "bass",
+        "modern"
+      ]
+    },
+    {
+      "id": "modern-08",
+      "name": "D8 Siren's Chant",
+      "category": "Lead",
+      "bank": "modern",
+      "order": 95,
+      "tags": [
+        "sweep",
+        "modern"
       ]
     }
   ]

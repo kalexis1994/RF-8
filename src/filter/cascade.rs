@@ -96,7 +96,7 @@ impl Cascade {
         resonance: f64,
         coupling: Coupling,
         pairs: &[DifferentialPair; 4],
-    ) -> [f64; 2] {
+    ) -> [f64; 3] {
         let network = Loop {
             pairs,
             direct: SOURCE_GAIN * input,
@@ -126,6 +126,7 @@ impl Cascade {
             *memory = 2. * volts - *memory;
         }
         coupling.highpass(&mut self.return_memory, outputs[3]);
-        [outputs[1], outputs[3]]
+        // Keep the original 12 and 24 dB taps in host order.
+        [outputs[1], outputs[3], outputs[2]]
     }
 }

@@ -5,7 +5,7 @@ pub fn programs(catalog: &[Value]) -> Value {
     let (sheets, additions) = catalog.split_at(64);
     let mut voices = crate::factory::programs(sheets);
     let mut remaining = additions.iter();
-    for bank in ["radio", "screen", "workshop"] {
+    for bank in ["radio", "screen", "workshop", "modern"] {
         let file = crate::read_json(&format!("programs/{bank}.json"));
         let patches = file.as_object().expect("Expected a bank of patches");
         assert_eq!(patches.len(), 8);

@@ -75,9 +75,9 @@ pub fn readout(id: &str, value: f64) -> String {
 // Seven segments in clockwise order starting at the top, followed by the center bar.
 #[wasm_bindgen]
 pub fn display_segments(digit: u8) -> u8 {
-    // Decimal digits, dash, then the bank letters A, b and C.
+    // Decimal digits, dash, then the bank letters A, b, C and d.
     [
-        0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f, 0x40, 0x77, 0x7c, 0x39,
+        0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f, 0x40, 0x77, 0x7c, 0x39, 0x5e,
     ]
     .get(digit as usize)
     .copied()

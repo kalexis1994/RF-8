@@ -1,6 +1,6 @@
 # RF-8 sound sets
 
-RF-8 0.31.0 adds 24 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
+RF-8 0.33.0 adds 32 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
 The references describe a timbre to aim for. Several productions used other synthesizers,
 layering and studio effects. These dry RF-8 interpretations have not been matched against
 isolated studio tracks. The plugin contains parameter settings only. It ships no recordings,
@@ -9,7 +9,7 @@ melodies, programmed sequences or third-party bank files.
 ## Choosing sounds
 
 Search by title or bank in PLAY. SMALL shows the code at the start of the name.
-The segmented PLAY display uses a lowercase **b** for bank B. The ivory number
+The segmented PLAY display uses lowercase **b** and **d** for banks B and D. The ivory number
 keys still recall factory addresses 11–88. A–H still recall the first eight user slots.
 
 A full program sets both buffers to the same sound and starts in Whole mode.
@@ -70,6 +70,12 @@ B3 and C2–C4 adapt ideas from [Reverb Machine's Eight Fifteen walkthrough](htt
 C5 and C6 follow the oscillator and envelope routing in [Roland's poly preset guide](https://articles.roland.com/sound-design-jupiter-8-model-expansion-poly-presets/).
 C7 and C8 are RF-8 experiments.
 
+## D · Modern Jupiter
+
+The [first eight Roland Cloud recreations](modern_jupiter.md) occupy D1–D8.
+Choose **D3 JP PWM Brass** in PLAY or SMALL. **D4 JP Arpeggio** starts the
+local arpeggiator on key press when loaded as a full program.
+
 ## Community banks and format
 
 [Bjoern Bojahr's TAL-J-8 bank](https://www.kvraudio.com/product/50-free-sounds-for-tal-j-8-by-bjoern-bojahr)
@@ -79,12 +85,12 @@ Neither format loads directly in RF-8. Redistribution rights for the original fi
 were not established.
 
 The sources are [radio.json](../programs/radio.json), [screen.json](../programs/screen.json)
-and [workshop.json](../programs/workshop.json). Values use the host parameter units.
+[workshop.json](../programs/workshop.json) and [modern.json](../programs/modern.json). Values use the host parameter units.
 The build checks bank membership, IDs, order, parameter names, integer steps and bounds.
-Indices 64–87 extend both part selectors. The first 64 indices and state v18 retain their layout.
+Indices 64–95 extend both part selectors. All previous indices and the v18 state layout are unchanged.
 
 After building the Wasm package, run `node tools/render_sound_sets.mjs` from the repository root.
-Open `local/verification/panel/RF-8-0.32.0-sounds.html` in a browser. Every button plays one
+Open `local/verification/panel/RF-8-0.33.0-sounds.html` in a browser. Every button plays one
 MIDI 60 note at velocity 96 in mono at 32 kHz. The note releases after 1.248 seconds.
 The last 50 ms fade to silence at two seconds. The renderer preserves relative levels.
 Use the plugin to judge full release times, stereo routing and polyphony.

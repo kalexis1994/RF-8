@@ -60,12 +60,12 @@ fn compare(rate: f32, subdivisions: usize) -> (f64, f64) {
     for index in 0..200 {
         let source = if index % 37 < 17 { 5. } else { -5. };
         let cutoff = if index < 120 { 1250. } else { 2500. };
-        frame.four_pole = index >= 80;
+        frame.tap_index = usize::from(index >= 80);
         let output = filter.process([source / 5.; 4], circuit, frame, cutoff);
         for sample in output {
             for part in 0..subdivisions {
                 if part == subdivisions / 2 {
-                    let tap = if frame.four_pole {
+                    let tap = if frame.tap_index == 1 {
                         reference[6] - reference[8]
                     } else {
                         reference[4] - reference[7]

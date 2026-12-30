@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.32.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.33.0 reads states v1 through v18 and writes v18.
 
 ## Artwork
 
@@ -27,9 +27,10 @@ panel addresses 11–88. Select a program by name or patch number. Start with
 127 saved parameters across ten schema pages, a momentary **TUNE** key
 and a read-only [Computune](docs/vco/computune.md) indicator.
 
-The [24 additional programs](docs/sound_sets.md) bring the total to **88**.
-Search **Radio Icons**, **Screen Icons** or **Patch Workshop** by bank or
-title. Use A1–C8 from either part selector to layer or split sounds.
+The [32 additional programs](docs/sound_sets.md) bring the total to **96**.
+Search **Radio Icons**, **Screen Icons**, **Patch Workshop** or **Modern Jupiter**
+by bank or title. Select **D3 JP PWM Brass** for the [Roland Cloud A3 recreation](docs/modern_jupiter.md).
+Use A1–D8 from either part selector to layer or split sounds.
 
 A fresh instance scans all 16 oscillators twice. An early MIDI note completes
 startup immediately. Press **TUNE** beside **Master Tune** for a single
@@ -262,7 +263,8 @@ changed, so older sounds can differ even with spread at zero.
 
 The high-pass slider opens fully at zero. The
 resonance loop always listens to pole four. Changing slope switches the
-listening point between poles two and four without clearing the filter.
+listening point without clearing the filter. The hardware settings use poles
+two and four. The software extension at 18 dB/octave taps pole three.
 
 For a comparison, load **36 Hi Brass**, set filter envelope depth, LFO depth and key follow to zero,
 raise resonance and sweep cutoff slowly on a sustained note. Switch between
@@ -403,7 +405,7 @@ node --test plugin-ui/tests/*.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.32.0.rfplugin
+rackforge-store pack package RF-8-0.33.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

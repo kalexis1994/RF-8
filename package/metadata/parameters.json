@@ -404,7 +404,7 @@
     {
       "index": 15,
       "id": "filter-slope",
-      "name": "24 dB",
+      "name": "Filter slope",
       "page": "filter",
       "order": 15,
       "kind": {
@@ -418,6 +418,10 @@
           {
             "value": 1,
             "name": "24 dB"
+          },
+          {
+            "value": 2,
+            "name": "18 dB"
           }
         ]
       },
@@ -2054,7 +2058,7 @@
       "kind": {
         "type": "integer",
         "minimum": -1,
-        "maximum": 87,
+        "maximum": 95,
         "default": -1,
         "step": 1
       },
@@ -2075,7 +2079,7 @@
       "kind": {
         "type": "integer",
         "minimum": -1,
-        "maximum": 87,
+        "maximum": 95,
         "default": -1,
         "step": 1
       },
@@ -2473,7 +2477,7 @@
     {
       "index": 102,
       "id": "lower-filter-slope",
-      "name": "Lower 24 dB",
+      "name": "Lower filter slope",
       "page": "lower",
       "order": 102,
       "kind": {
@@ -2487,6 +2491,10 @@
           {
             "value": 1,
             "name": "24 dB"
+          },
+          {
+            "value": 2,
+            "name": "18 dB"
           }
         ]
       },

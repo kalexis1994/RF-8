@@ -9,13 +9,13 @@ const INTERNAL_HZ: f64 = RATE_HZ * crate::oscillator::SUBSTEPS as f64;
 
 // Measure the transfer before decimation, at the input of the modeled VCA.
 // Sub-millivolt excitation keeps the OTA pairs in their small-signal range.
-fn impulse_response(early: bool, four_pole: bool, resonance: f32) -> (f64, Vec<f64>) {
+fn impulse_response(early: bool, slope: f32, resonance: f32) -> (f64, Vec<f64>) {
     let coefficients = FilterCoefficients::new(RATE_HZ as f32);
     let mut parameters = PANEL_DEFAULTS;
     parameters[VCF_CALIBRATION] = f32::from(early);
     parameters[FILTER_CUTOFF] = 1.;
     parameters[HIGHPASS_CUTOFF] = 0.;
-    parameters[FILTER_SLOPE] = f32::from(four_pole);
+    parameters[FILTER_SLOPE] = slope;
     parameters[RESONANCE] = resonance;
     let frame = Panel::default().advance(&parameters, &coefficients, 0.);
     let pole = frame.cutoff_hz(60, 0.);
@@ -72,12 +72,11 @@ fn peak_hz(response: &[f64], pole: f64) -> f64 {
 #[test]
 fn unmodulated_endpoints_distinguish_corner_from_resonant_peak() {
     for early in [true, false] {
-        for four_pole in [false, true] {
-            let (pole, flat) = impulse_response(early, four_pole, 0.);
-            let (_, resonant) = impulse_response(early, four_pole, 1.);
+        for (slope, count) in [(0., 2), (2., 3), (1., 4)] {
+            let (pole, flat) = impulse_response(early, slope, 0.);
+            let (_, resonant) = impulse_response(early, slope, 1.);
             let corner = half_power_hz(&flat, pole);
             let peak = peak_hz(&resonant, pole);
-            let count = if four_pole { 4 } else { 2 };
             println!(
                 "Early {early}, {count} poles, requested {pole:.2} Hz, half power {corner:.2} Hz, peak {peak:.2} Hz"
             );

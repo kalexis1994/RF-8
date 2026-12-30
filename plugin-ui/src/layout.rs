@@ -45,7 +45,7 @@ impl Control {
             Dial(Coarse) => 148,
             Dial(Fine) => 112,
             Dial(Volume | Tuning | Rise | Balance | GlideTime) => 120,
-            ThreeWay(Choice::Portamento) => 138,
+            ThreeWay(Choice::Portamento | Choice::Slope) => 138,
             ThreeWay(_) => 108,
             HighPass => 104,
             _ => 80,
@@ -116,12 +116,7 @@ pub const MODULES: &[(&str, &[Control])] = &[
         &[
             control("filter-cutoff", "CUT OFF|FREQ", Fader, ""),
             control("resonance", "RES", Fader, ""),
-            control(
-                "filter-slope",
-                "SLOPE",
-                Toggle("−12dB/OCT", "−24dB/OCT"),
-                "",
-            ),
+            control("filter-slope", "SLOPE", ThreeWay(Choice::Slope), ""),
             control("filter-envelope-depth", "ENV|MOD", Bipolar, ""),
             control("filter-envelope-source", "", Toggle("ENV-1", "ENV-2"), ""),
             control("filter-lfo-depth", "LFO|MOD", Fader, "LFO"),

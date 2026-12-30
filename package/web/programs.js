@@ -38,14 +38,14 @@ export function programBar(error, reload, parts) {
     for (const [i, part] of ["lower", "upper"].entries()) {
       const value = number(part);
       pixels[i].forEach((svg, position) => {
-        const mask = display_segments("0123456789-ABC".indexOf(value[position]));
+        const mask = display_segments("0123456789-ABCD".indexOf(value[position]));
         [...svg.children].forEach((bar, index) => bar.classList.toggle("lit", !!(mask & (1 << index))));
       });
     }
     display.setAttribute("aria-label", parts.layered ? "Lower " + number("lower") + " Upper " + number("upper") :
       (user ? "User memory " : "Patch number ") + address);
     for (const key of keys.children) {
-      key.classList.toggle("active", !user && !/^[ABC]/.test(address) && key.value === (first ?? address[1]));
+      key.classList.toggle("active", !user && /^[1-8]/.test(address) && key.value === (first ?? address[1]));
     }
     for (const key of slots.children) {
       const program = catalog.find(sound => sound.id === key.value);

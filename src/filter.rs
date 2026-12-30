@@ -22,7 +22,7 @@ pub(crate) struct VoiceFilter {
     highpass_memory: f64,
     feed_memory: f64,
     cascade: cascade::Cascade,
-    output_memory: [f64; 2],
+    output_memory: [f64; 3],
 }
 
 impl VoiceFilter {
@@ -67,10 +67,12 @@ impl VoiceFilter {
             let taps =
                 self.cascade
                     .advance(volts, feed, steps, resonance, circuit.feedback, &pairs);
-            let shallow = circuit.output.highpass(&mut self.output_memory[0], taps[0]);
-            let steep = circuit.output.highpass(&mut self.output_memory[1], taps[1]);
-            let selected = if frame.four_pole { steep } else { shallow };
-            selected / OUTPUT_VOLTS_PER_UNIT
+            // Track all coupling capacitors through live slope changes.
+            let mut outputs = taps;
+            for (volts, memory) in outputs.iter_mut().zip(&mut self.output_memory) {
+                *volts = circuit.output.highpass(memory, *volts);
+            }
+            outputs[frame.tap_index] / OUTPUT_VOLTS_PER_UNIT
         };
         input.map(|sample| {
             let first = step(sample);

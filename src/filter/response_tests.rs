@@ -11,7 +11,7 @@ use linear_response::{Phasor, analog_response};
 fn measured_response(hz: f64, highpass: f64, feedback: f64, steep: bool) -> Phasor {
     let coefficients = FilterCoefficients::new(48000.);
     let mut frame = Panel::default().advance(&PANEL_DEFAULTS, &coefficients, 0.);
-    frame.four_pole = steep;
+    frame.tap_index = usize::from(steep);
     frame.highpass_hz = highpass;
     frame.resonance = feedback / MAXIMUM_RESONANCE;
     let mut filter = VoiceFilter::default();
@@ -94,9 +94,15 @@ fn slope_switch_preserves_the_fourth_stage_and_feedback_memory() {
     let mut continuous = VoiceFilter::default();
     for sample in 0..512 {
         let input = if sample < 10 { [1.; 4] } else { [0.; 4] };
-        frame.four_pole = sample >= 32;
+        frame.tap_index = if sample < 16 {
+            0
+        } else if sample < 32 {
+            2
+        } else {
+            1
+        };
         let actual = switched.process(input, coefficients.circuit, frame, 1200.);
-        frame.four_pole = true;
+        frame.tap_index = 1;
         let reference = continuous.process(input, coefficients.circuit, frame, 1200.);
         if sample >= 32 {
             assert_eq!(actual, reference);
