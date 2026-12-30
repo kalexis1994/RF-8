@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.40.0 reads states v1 through v20 and writes v20.
+a new Rust implementation. Version 0.41.0 reads states v1 through v20 and writes v20.
 
 ## Artwork
 
@@ -24,7 +24,7 @@ parameter schema 3.
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-128 saved parameters across ten schema pages, a momentary **TUNE** key
+131 parameters across ten schema pages, including a momentary **TUNE** key
 and a read-only [Computune](docs/vco/computune.md) indicator.
 
 The [32 additional programs](docs/sound_sets.md) bring the total to **96**.
@@ -383,6 +383,10 @@ the revised settings in an existing session.
 a 19-cent offset, slow ENV-2 attack and PWM near 5 Hz in 0.40. Recall D2
 to hear the revised preset in an existing session.
 
+[D3 JP PWM Brass](docs/jp_pwm_brass.md) uses a longer ENV-1 decay in 0.41
+to keep the pulse and filter sweep moving after the initial attack.
+Recall D3 to hear the revised settings in an existing session.
+
 **More → Audio Output → Stereo width** controls an optional stage after
 the Mix jack. Set it to **Original** (zero) to hear the dry instrument.
 The eight [Modern Jupiter](docs/modern_jupiter.md) programs recall individual
@@ -431,7 +435,7 @@ node --test plugin-ui/tests/*.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.40.0.rfplugin
+rackforge-store pack package RF-8-0.41.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

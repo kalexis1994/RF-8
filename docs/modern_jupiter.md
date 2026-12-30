@@ -10,7 +10,7 @@ Only this first row of the modern bank has been reconstructed.
 | --- | --- | --- | --- |
 | D1 | [0:18](https://youtu.be/2ACvI70f2Wk?t=18) | Jupiter Glide | VCO-2 rises toward 4′ against a 16′ pulse. [Glide and chord checks](jupiter_glide.md). |
 | D2 | [0:48](https://youtu.be/2ACvI70f2Wk?t=48) | Jupiter Str | Two 8-foot oscillators, 12 dB slope, slow ENV-2 attack. [Chord measurements](jupiter_strings.md). |
-| D3 | [1:18](https://youtu.be/2ACvI70f2Wk?t=78) | JP PWM Brass | ENV-1 shapes both pulse width and filter cutoff. |
+| D3 | [1:18](https://youtu.be/2ACvI70f2Wk?t=78) | JP PWM Brass | ENV-1 shapes both pulse width and filter cutoff. [Chord measurements](jp_pwm_brass.md). |
 | D4 | [1:53](https://youtu.be/2ACvI70f2Wk?t=113) | JP Arpeggio | One octave up pattern, resonant filter under ENV-2. Local tempo and division are estimates. |
 | D5 | [2:23](https://youtu.be/2ACvI70f2Wk?t=143) | Poly Stack | Octave pulses, fast ENV-1, low ENV-2 sustain. |
 | D6 | [2:58](https://youtu.be/2ACvI70f2Wk?t=178) | 1964 SciWiFi | Mono, sync, strong tracking and resonance, no release. The display spells the name differently from the index. |
@@ -28,6 +28,9 @@ Cutoff is about one third, resonance and HPF are down, and filter ENV modulation
 is about 79% above neutral. The 18 dB position selects the third integrator
 of the RF-8 cascade. Feedback still comes from stage four. Host codes 0 and 1
 keep the 12 and 24 dB responses. Code 2 adds the software-only 18 dB choice.
+
+The [0.41 calibration](jp_pwm_brass.md) uses the screen as a starting point.
+The longer ENV-1 decay keeps the upper harmonics audible after the attack.
 
 For a listening check, hold a middle C, then reduce PWM amount to zero and
 retrigger. Restore D3 and try the same with filter ENV modulation.

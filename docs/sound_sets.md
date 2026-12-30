@@ -1,6 +1,6 @@
 # RF-8 sound sets
 
-RF-8 0.40.0 offers 32 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
+RF-8 0.41.0 offers 32 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
 The references describe a timbre to aim for. Several productions used other synthesizers,
 layering and studio effects. These RF-8 interpretations have not been matched against
 isolated studio tracks. The plugin contains parameter settings only. It ships no recordings,
@@ -92,7 +92,7 @@ The eight Modern Jupiter programs use it by default. States through v18 load dry
 State v20 adds optional Stereo echo for D1. All earlier states load with echo off.
 
 After building the Wasm package, run `node tools/render_sound_sets.mjs` from the repository root.
-Open `local/verification/panel/RF-8-0.40.0-sounds.html` in a browser. Every button plays one
+Open `local/verification/panel/RF-8-0.41.0-sounds.html` in a browser. Every button plays one
 MIDI 60 note at velocity 96 in mono at 32 kHz. The note releases after 1.248 seconds.
 The last 50 ms fade to silence at two seconds. The renderer preserves relative levels.
 Use the plugin to judge full release times, stereo routing and polyphony.
