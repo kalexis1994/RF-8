@@ -17,7 +17,7 @@ fn v14_migrates_to_direct_and_current_state_keeps_unquantized_host_values() {
             assert!(synth.set_parameter(FILTER_CUTOFF as u32, 0.4321));
             let mut state = [0; 4 + PARAMETER_COUNT * 4];
             assert_eq!(synth.save_state(&mut state), Some(state.len()));
-            assert_eq!(&state[..4], b"RF8\x12");
+            assert_eq!(&state[..4], b"RF8\x13");
             assert!(synth.load_state(&state));
             assert_eq!(synth.parameters[FILTER_CUTOFF], 0.4321);
             assert_ne!(synth.controllers[0].settings[FILTER_CUTOFF], 0.4321);

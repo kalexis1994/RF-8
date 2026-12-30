@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.33.0 reads states v1 through v18 and writes v18.
+a new Rust implementation. Version 0.34.0 reads states v1 through v19 and writes v19.
 
 ## Artwork
 
@@ -24,7 +24,7 @@ parameter schema 3.
 The [64 reconstructed programs](docs/factory_programs.md) follow the Jupiter-8
 panel addresses 11–88. Select a program by name or patch number. Start with
 **11 Neg Sync**, **31 Lo Strings** or **35 Lo Brass**. The panel exposes
-127 saved parameters across ten schema pages, a momentary **TUNE** key
+128 saved parameters across ten schema pages, a momentary **TUNE** key
 and a read-only [Computune](docs/vco/computune.md) indicator.
 
 The [32 additional programs](docs/sound_sets.md) bring the total to **96**.
@@ -371,7 +371,17 @@ also applies Volume to the digital phones monitor so zero always mutes.
 State v13 appends indices 61–66. Older programs start with Mix, 0 dB,
 Medium, 10 kΩ line, 600 Ω XLR and 8 Ω phones. The loaded volume law
 changes intermediate levels. Match playback levels when comparing
-versions. Whole mode sends the same signal to both stereo channels.
+versions. Whole mode is mono with Stereo width at Original.
+
+**More → Audio Output → Stereo width** controls an optional stage after
+the Mix jack. Set it to **Original** (zero) to hear the dry instrument.
+The eight [Modern Jupiter](docs/modern_jupiter.md) programs recall individual
+widths. The other 88 programs, mono output, Line, XLR and Phones stay dry
+by default. A part-only recall keeps the full program's width.
+[Glide measurements and stereo routing](docs/jupiter_glide.md) describe the
+signal path. State v19 adds Stereo width at index 129. The two reserved
+words at 127 and 128 remain zero for the live Computune controls.
+Loading v1–v18 restores the saved voices with zero width.
 
 State v14 adds **Output Noise** at index 67. **Lynx ref** approximates
 one owner's recording-chain noise on Mix and XLR. Use 12 kΩ and 0 dB
@@ -405,7 +415,7 @@ node --test plugin-ui/tests/*.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.33.0.rfplugin
+rackforge-store pack package RF-8-0.34.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`

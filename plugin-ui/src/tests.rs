@@ -57,6 +57,8 @@ fn travel_and_hit_testing_agree() {
 fn legends_preserve_special_ranges() {
     assert_eq!(readout("filter-envelope-depth", -0.5), "-5.0");
     assert_eq!(readout("keyboard-tracking", 1.2), "120%");
+    assert_eq!(readout("stereo-width", 0.), "Original");
+    assert_eq!(readout("stereo-width", 0.62), "62%");
     assert_eq!(readout("filter-slope", 1.), "−24dB/OCT");
     assert_eq!(readout("envelope-one-polarity", 0.), "Normal");
     assert_eq!(display_segments(8), 127);

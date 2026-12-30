@@ -162,6 +162,25 @@ impl Controls {
 }
 
 impl OscillatorPair {
+    // The free-running module capacitors have independent charge at power-on.
+    // Fixed, irregular fractions keep renders repeatable without the comb nulls
+    // that eight equally spaced copies of a unison note would produce.
+    pub(crate) fn power_on(&mut self, module: usize) {
+        const CHARGE_FRACTIONS: [[f64; 2]; 8] = [
+            [0.07, 0.42],
+            [0.67, 0.14],
+            [0.29, 0.86],
+            [0.91, 0.53],
+            [0.22, 0.33],
+            [0.48, 0.79],
+            [0.81, 0.17],
+            [0.11, 0.64],
+        ];
+        let [first, second] = CHARGE_FRACTIONS[module];
+        self.master.set_initial_charge(first);
+        self.slave.set_initial_charge(second);
+    }
+
     pub(crate) fn initialize_glide(&mut self) {
         self.glide = Default::default();
     }
@@ -194,6 +213,8 @@ impl OscillatorPair {
     }
 }
 
+#[cfg(test)]
+mod chord_tests;
 #[cfg(test)]
 mod controller_checks;
 #[cfg(test)]

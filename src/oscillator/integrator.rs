@@ -70,6 +70,11 @@ pub struct Sweep {
 }
 
 impl Integrator {
+    pub(super) fn set_initial_charge(&mut self, fraction: f64) {
+        self.charge_coulombs = fraction * RESET_COULOMBS;
+        self.returning = false;
+    }
+
     #[cfg(test)]
     pub fn advance(&mut self, current_amperes: f64, seconds: f64) -> Sweep {
         self.advance_with_flyback(current_amperes, seconds, 0.)

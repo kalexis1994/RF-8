@@ -197,7 +197,10 @@ fn extreme_controls_remain_finite_at_low_sample_rates() {
     let mut processor = Rf8Processor::default();
     assert!(processor.prepare(8000., 4096, 0, 1));
     for (index, value) in MAXIMUM.iter().enumerate() {
-        assert!(processor.set_parameter(index as u32, *value as f64));
+        assert_eq!(
+            processor.set_parameter(index as u32, *value as f64),
+            index != TUNING_PROGRESS
+        );
     }
     processor.set_parameter(ARPEGGIATOR_ENABLED as u32, 0.);
     let chord: Vec<_> = (120..128)
@@ -295,7 +298,7 @@ fn thermal_and_flyback_controls_survive_recall_and_block_splits() {
     }
     let mut bytes = [0; 4 + PARAMETER_COUNT * 4];
     assert_eq!(first.save_state(&mut bytes), Some(bytes.len()));
-    assert_eq!(&bytes[..4], b"RF8\x12");
+    assert_eq!(&bytes[..4], b"RF8\x13");
     let mut second = Rf8Processor::default();
     assert!(second.load_state(&bytes));
     assert_eq!(second.parameters, first.parameters);

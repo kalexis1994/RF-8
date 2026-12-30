@@ -8,7 +8,7 @@ Only this first row of the modern bank has been reconstructed.
 
 | RF-8 | Video | Program | Interpretation |
 | --- | --- | --- | --- |
-| D1 | [0:18](https://youtu.be/2ACvI70f2Wk?t=18) | Jupiter Glide | Negative pitch sweep on VCO-2, open filter, immediate VCA attack. |
+| D1 | [0:18](https://youtu.be/2ACvI70f2Wk?t=18) | Jupiter Glide | VCO-2 rises toward 4′ against a 16′ pulse. [Glide and chord checks](jupiter_glide.md). |
 | D2 | [0:48](https://youtu.be/2ACvI70f2Wk?t=48) | Jupiter Str | Two low oscillators, 12 dB slope, slow ENV-2 attack. |
 | D3 | [1:18](https://youtu.be/2ACvI70f2Wk?t=78) | JP PWM Brass | ENV-1 shapes both pulse width and filter cutoff. |
 | D4 | [1:53](https://youtu.be/2ACvI70f2Wk?t=113) | JP Arpeggio | One octave up pattern, resonant filter under ENV-2. Local tempo and division are estimates. |

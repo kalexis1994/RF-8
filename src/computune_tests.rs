@@ -82,8 +82,8 @@ fn first_note_is_preserved_and_manual_tune_clears_held_notes_without_editing_pro
     assert!(synth.prepare(8000., 4096, 0, 1));
     let start = MidiEvent::new(0, [0x90, 60, 110], 3).unwrap();
     let mut audio = [0.; 4096];
-    let mut state = [0; 512];
-    assert_eq!(synth.save_state(&mut state), Some(512));
+    let mut state = [0; 4 + 4 * PARAMETER_COUNT];
+    assert_eq!(synth.save_state(&mut state), Some(state.len()));
     let progress = TUNING_PROGRESS as u32;
     let button = COMPUTUNE as u32;
     assert!(!synth.set_parameter(progress, 1.));
@@ -97,8 +97,8 @@ fn first_note_is_preserved_and_manual_tune_clears_held_notes_without_editing_pro
     assert_eq!(synth.get_parameter(progress), Some(33.));
     synth.process(&[], &mut audio, &[], &[], 4096, 0, 1);
     assert!(audio[32..].iter().all(|&v| v == 0.));
-    let mut after = [0; 512];
-    assert_eq!(synth.save_state(&mut after), Some(512));
+    let mut after = [0; 4 + 4 * PARAMETER_COUNT];
+    assert_eq!(synth.save_state(&mut after), Some(state.len()));
     assert_eq!(after, state);
     let step = synth.get_parameter(progress);
     assert!(synth.load_state(&state));

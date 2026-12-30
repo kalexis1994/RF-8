@@ -3,8 +3,8 @@
 Design references gathered on 0.22.1. The [0.32.0 PLAY surface](../package/web/play.html)
 keeps program selection, part switching and memory available across eight tabs.
 The [schema](../package/metadata/parameters.json)
-supplies 127 saved parameters and two transient Computune bindings. The [catalog](../package/metadata/presets.json)
-defines the factory and user banks. State v18 stores both parts and the assignment mode.
+supplies 128 saved parameters and two transient Computune bindings. The [catalog](../package/metadata/presets.json)
+defines the factory and user banks. State v19 also stores Stereo width for Mix in Audio Output.
 
 ## Twelve photographs of original instruments
 

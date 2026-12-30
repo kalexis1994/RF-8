@@ -21,6 +21,7 @@ mod performance;
 mod program_editor;
 mod program_memory;
 mod rc_feedback;
+mod stereo_width;
 mod voice;
 mod white_noise;
 pub use amplifier::{AmplifierCalibration, AmplifierControllerCalibration};
@@ -45,6 +46,7 @@ pub struct Rf8Processor {
     envelope_timing: [EnvelopeTiming; 2],
     controllers: [Board; 2],
     performance: Performance,
+    stereo: stereo_width::StereoWidth,
     programs: program_memory::Library,
 }
 impl Default for Rf8Processor {
@@ -64,7 +66,8 @@ impl Default for Rf8Processor {
                     ScanCalibration::module(),
                 )
             }),
-            performance: Performance::default(),
+            performance: Performance::power_on(),
+            stereo: stereo_width::StereoWidth::new(48000.),
             programs: Default::default(),
         }
     }
@@ -161,12 +164,16 @@ impl Processor for Rf8Processor {
         {
             return false;
         }
-        self.sample_rate_hz = sample_rate_hz as f32;
+        if self.sample_rate_hz != sample_rate_hz as f32 {
+            self.sample_rate_hz = sample_rate_hz as f32;
+            self.stereo = stereo_width::StereoWidth::new(self.sample_rate_hz);
+        }
         self.reset();
         true
     }
     fn reset(&mut self) {
         self.performance.reset();
+        self.stereo.reset();
         self.lower = lower_settings(&self.parameters);
         for (board, settings) in self
             .controllers
@@ -184,7 +191,10 @@ impl Processor for Rf8Processor {
             }
             return true;
         }
-        if parameter_index >= PARAMETER_COUNT || !value.is_finite() {
+        if parameter_index >= PARAMETER_COUNT
+            || matches!(parameter_index, COMPUTUNE | TUNING_PROGRESS)
+            || !value.is_finite()
+        {
             return false;
         }
         let mut setting = (value as f32).clamp(MINIMUM[parameter_index], MAXIMUM[parameter_index]);
@@ -201,6 +211,9 @@ impl Processor for Rf8Processor {
         }
         if self.parameters[parameter_index] != setting {
             self.parameters[parameter_index] = setting;
+            if parameter_index == STEREO_WIDTH {
+                return true;
+            }
             let enable_arp = parameter_index == ARPEGGIATOR_ENABLED && setting == 1.;
             if enable_arp {
                 self.parameters[ASSIGN_MODE] = 3.;
@@ -317,6 +330,9 @@ impl Processor for Rf8Processor {
         if channels == 0 {
             return;
         }
+        if channels != 2 {
+            self.stereo.reset();
+        }
         let mut midi = events.iter().peekable();
         let mut edits = automation.iter().peekable();
         for (frame_index, frame) in output
@@ -328,6 +344,12 @@ impl Processor for Rf8Processor {
                 self.set_parameter(event.index, event.value);
             }
             while let Some(event) = midi.next_if(|event| event.frame <= frame_index as u32) {
+                if let [status, 120, 0..=127] = event.data
+                    && status & 0xf0 == 0xb0
+                    && event.length == 3
+                {
+                    self.stereo.reset();
+                }
                 self.performance
                     .handle_midi(event.data, event.length, &self.parameters);
             }
@@ -344,7 +366,12 @@ impl Processor for Rf8Processor {
                 .performance
                 .sample(&self.controllers, self.sample_rate_hz);
             if frame.len() == 2 {
-                frame.copy_from_slice(&[left, right]);
+                let output = self.stereo.route(
+                    [left, right],
+                    &self.parameters,
+                    self.performance.computune.manual(),
+                );
+                frame.copy_from_slice(&output);
             } else {
                 frame.fill((left + right) * 0.5);
             }

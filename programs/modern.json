@@ -4,32 +4,34 @@
     "oscillator-two-waveform": 1,
     "oscillator-one-octave": -1,
     "oscillator-two-semitones": 12,
-    "oscillator-two-cents": 7,
-    "oscillator-mix": 0.48,
-    "filter-cutoff": 0.96,
+    "oscillator-two-cents": 6,
+    "oscillator-mix": 0.44,
+    "filter-cutoff": 0.82,
     "resonance": 0,
     "filter-envelope-depth": 0,
     "keyboard-tracking": 0,
     "highpass-cutoff": 0,
     "filter-slope": 1,
     "filter-lfo-depth": 0,
-    "lfo-rate-hz": 1.4,
+    "lfo-rate-hz": 0.58,
     "vibrato-depth": 0,
     "pwm-source": 0,
     "pulse-width": 0.5,
-    "pulse-width-modulation": 1,
-    "vca-level": 0.56,
+    "pulse-width-modulation": 0.82,
+    "vca-level": 0.52,
     "envelope-one-attack": 0,
-    "envelope-one-decay": 0.53,
+    "envelope-one-decay": 0.58,
     "envelope-one-sustain": 0,
-    "envelope-one-release": 0,
-    "envelope-two-attack": 0,
+    "envelope-one-release": 0.58,
+    "envelope-two-attack": 0.23,
     "envelope-two-decay": 0.8,
-    "envelope-two-sustain": 0.36,
-    "envelope-two-release": 0.32,
+    "envelope-two-sustain": 0.61,
+    "envelope-two-release": 0.53,
     "pitch-modulation-target": 2,
     "pitch-envelope-depth": -0.67,
-    "filter-envelope-source": 1
+    "filter-envelope-source": 1,
+    "tuning-spread-cents": 2.1,
+    "stereo-width": 0.62
   },
   "modern-02": {
     "oscillator-one-waveform": 1,
@@ -59,7 +61,8 @@
     "envelope-two-decay": 0.74,
     "envelope-two-sustain": 0.59,
     "envelope-two-release": 0.48,
-    "pitch-modulation-target": 1
+    "pitch-modulation-target": 1,
+    "stereo-width": 0.55
   },
   "modern-03": {
     "oscillator-one-waveform": 2,
@@ -89,7 +92,8 @@
     "envelope-two-decay": 0.73,
     "envelope-two-sustain": 0.58,
     "envelope-two-release": 0.39,
-    "filter-envelope-source": 0
+    "filter-envelope-source": 0,
+    "stereo-width": 0.39
   },
   "modern-04": {
     "oscillator-one-waveform": 0,
@@ -125,7 +129,8 @@
     "tempo-bpm": 116,
     "octave-span": 1,
     "playback-direction": 0,
-    "clock-division": 2
+    "clock-division": 2,
+    "stereo-width": 0.32
   },
   "modern-05": {
     "oscillator-one-waveform": 2,
@@ -156,7 +161,8 @@
     "envelope-two-sustain": 0.15,
     "envelope-two-release": 0.47,
     "pitch-modulation-target": 1,
-    "playback-direction": 2
+    "playback-direction": 2,
+    "stereo-width": 0.46
   },
   "modern-06": {
     "oscillator-one-waveform": 0,
@@ -187,7 +193,8 @@
     "envelope-two-sustain": 0.65,
     "envelope-two-release": 0,
     "oscillator-sync": 1,
-    "assign-mode": 0
+    "assign-mode": 0,
+    "stereo-width": 0.35
   },
   "modern-07": {
     "oscillator-one-waveform": 2,
@@ -220,7 +227,8 @@
     "assign-mode": 0,
     "oscillator-sync": 1,
     "filter-envelope-source": 1,
-    "lfo-delay-seconds": 0.4
+    "lfo-delay-seconds": 0.4,
+    "stereo-width": 0.22
   },
   "modern-08": {
     "oscillator-one-waveform": 1,
@@ -252,6 +260,7 @@
     "envelope-two-release": 0.36,
     "assign-mode": 0,
     "lfo-delay-seconds": 0.4,
-    "oscillator-two-low-range": 1
+    "oscillator-two-low-range": 1,
+    "stereo-width": 0.43
   }
 }

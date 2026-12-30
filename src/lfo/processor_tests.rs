@@ -20,7 +20,7 @@ fn states_before_delay_keep_their_original_controls() {
         assert_eq!(processor.parameters[LFO_DELAY_SECONDS], 0.);
         let mut latest = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(processor.save_state(&mut latest), Some(latest.len()));
-        assert_eq!(&latest[..4], b"RF8\x12");
+        assert_eq!(&latest[..4], b"RF8\x13");
         assert_eq!(&latest[4..212], &state[4..]);
         for invalid in [f32::NAN, -0.01, 4.01] {
             latest[212..216].copy_from_slice(&invalid.to_le_bytes());

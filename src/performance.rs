@@ -28,6 +28,14 @@ pub struct Performance {
     modulation_wheel: f32,
 }
 impl Performance {
+    pub(crate) fn power_on() -> Self {
+        let mut engine = Self::default();
+        for (module, voice) in engine.voices.iter_mut().enumerate() {
+            voice.oscillators.power_on(module);
+        }
+        engine
+    }
+
     pub fn set_pitch_scan(&mut self, profile: crate::ScanCalibration) {
         self.pitch = PitchScanner::new(profile);
         for voice in &mut self.voices {
@@ -65,7 +73,7 @@ impl Performance {
                 .amplifier
                 .each_ref()
                 .map(|controller| controller.reset_signal()),
-            ..Self::default()
+            ..Self::power_on()
         };
         self.lfo.calibration = lfo_calibration;
         self.lower_lfo.calibration = lfo_calibration;

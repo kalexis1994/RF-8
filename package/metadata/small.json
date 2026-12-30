@@ -546,7 +546,8 @@
         {"parameter": "line-load-kohms", "label": "Line Load"},
         {"parameter": "xlr-load-ohms", "label": "XLR Load"},
         {"parameter": "phones-load-ohms", "label": "Phones Load"},
-        {"parameter": "output-noise", "label": "Output Noise"}
+        {"parameter": "output-noise", "label": "Output Noise"},
+        {"parameter": "stereo-width", "label": "Stereo width"}
       ]
     },
     {

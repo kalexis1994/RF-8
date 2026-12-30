@@ -17,7 +17,7 @@ fn previous_patches_keep_balance_and_recall_the_revised_mixer() {
         assert!(instrument.set_parameter(MIXER_BOARD as u32, 2.));
         let mut state = [0; 4 + 4 * PARAMETER_COUNT];
         assert_eq!(instrument.save_state(&mut state), Some(state.len()));
-        assert_eq!(&state[..4], b"RF8\x12");
+        assert_eq!(&state[..4], b"RF8\x13");
         assert_eq!(&state[4..244], &previous[4..]);
         let mut other = Rf8Processor::default();
         assert!(other.load_state(&state));

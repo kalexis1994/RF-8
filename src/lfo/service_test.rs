@@ -38,7 +38,10 @@ fn scanned_vibrato_reaches_the_service_ratio_at_the_audio_output() {
             panel[index] = value;
         }
         for (i, value) in panel.into_iter().enumerate() {
-            assert!(synth.set_parameter(i as u32, value.into()));
+            assert_eq!(
+                synth.set_parameter(i as u32, value.into()),
+                i != TUNING_PROGRESS
+            );
         }
         synth.reset();
         let mut audio = vec![0.; RATE / 3];

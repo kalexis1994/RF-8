@@ -3128,6 +3128,27 @@
         "advanced": false
       },
       "suggested_control": "meter"
+    },
+    {
+      "index": 129,
+      "id": "stereo-width",
+      "name": "Stereo width",
+      "page": "output",
+      "order": 129,
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "step": 0.01
+      },
+      "flags": {
+        "automatable": true,
+        "modulatable": true,
+        "read_only": false,
+        "advanced": true
+      },
+      "suggested_control": "knob"
     }
   ],
   "semantic_controls": [

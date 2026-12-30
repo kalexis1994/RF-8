@@ -36,6 +36,7 @@ fn read_json(path: &str) -> Value {
 // Reject an enum with holes instead of admitting a value the host cannot display.
 fn numeric_domain(kind: &Value) -> Value {
     match kind["type"].as_str().unwrap() {
+        "trigger" | "meter" => serde_json::json!({"minimum":0, "maximum":0, "default":0, "step":1}),
         "enum" => {
             let choices = kind["choices"].as_array().unwrap();
             for (index, choice) in choices.iter().enumerate() {
@@ -54,9 +55,10 @@ fn numeric_domain(kind: &Value) -> Value {
 fn main() {
     let schema = read_json("package/metadata/parameters.json");
     let catalog = read_json("package/metadata/presets.json");
-    let descriptors = schema["parameters"].as_array().unwrap();
-    // Momentary commands and panel telemetry never enter a patch or a saved state.
-    let (parameters, panel) = descriptors.split_at(descriptors.len() - 2);
+    let parameters = schema["parameters"].as_array().unwrap();
+    // Reserve host slots 127 and 128 as zero words. Patch offsets stay aligned
+    // with parameter indices even as new controls follow the panel telemetry.
+    let panel = &parameters[127..129];
     assert_eq!(panel[0]["id"], "computune");
     assert_eq!(panel[1]["id"], "tuning-progress");
     assert_eq!(panel[1]["flags"]["read_only"], true);
@@ -68,14 +70,12 @@ fn main() {
     let overrides = sound_sets::programs(programs);
     let mut source = format!("pub const PARAMETER_COUNT: usize = {};\n", parameters.len());
     let mut ids = Vec::new();
-    for (index, parameter) in descriptors.iter().enumerate() {
+    for (index, parameter) in parameters.iter().enumerate() {
         assert_eq!(parameter["index"], index, "Preserve parameter order");
         let id = parameter["id"].as_str().unwrap();
         let symbol = id.to_ascii_uppercase().replace('-', "_");
         writeln!(source, "pub const {symbol}: usize = {index};").unwrap();
-        if index < parameters.len() {
-            ids.push(id);
-        }
+        ids.push(id);
     }
     source.push_str("pub const PART_BINDINGS: &[(usize,usize)] = &[\n");
     for parameter in parameters.iter().filter(|p| p["page"] == "lower") {

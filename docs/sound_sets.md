@@ -1,8 +1,8 @@
 # RF-8 sound sets
 
-RF-8 0.33.0 adds 32 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
+RF-8 0.34.0 offers 32 playable sounds to the [64 Jupiter-8 patch sheets](factory_programs.md).
 The references describe a timbre to aim for. Several productions used other synthesizers,
-layering and studio effects. These dry RF-8 interpretations have not been matched against
+layering and studio effects. These RF-8 interpretations have not been matched against
 isolated studio tracks. The plugin contains parameter settings only. It ships no recordings,
 melodies, programmed sequences or third-party bank files.
 
@@ -84,13 +84,14 @@ targets the JP-08 PRM format. Both are useful listening and programming leads.
 Neither format loads directly in RF-8. Redistribution rights for the original files
 were not established.
 
-The sources are [radio.json](../programs/radio.json), [screen.json](../programs/screen.json)
+The sources are [radio.json](../programs/radio.json), [screen.json](../programs/screen.json),
 [workshop.json](../programs/workshop.json) and [modern.json](../programs/modern.json). Values use the host parameter units.
 The build checks bank membership, IDs, order, parameter names, integer steps and bounds.
-Indices 64–95 extend both part selectors. All previous indices and the v18 state layout are unchanged.
+Indices 64–95 extend both part selectors. All previous indices are unchanged. State v19 adds optional Mix width.
+The eight Modern Jupiter programs use it by default. Older states load dry.
 
 After building the Wasm package, run `node tools/render_sound_sets.mjs` from the repository root.
-Open `local/verification/panel/RF-8-0.33.0-sounds.html` in a browser. Every button plays one
+Open `local/verification/panel/RF-8-0.34.0-sounds.html` in a browser. Every button plays one
 MIDI 60 note at velocity 96 in mono at 32 kHz. The note releases after 1.248 seconds.
 The last 50 ms fade to silence at two seconds. The renderer preserves relative levels.
 Use the plugin to judge full release times, stereo routing and polyphony.
