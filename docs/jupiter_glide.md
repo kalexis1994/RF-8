@@ -298,7 +298,7 @@ keep the center intact. This is an RF-8 listening option, separate from
 the Jupiter-8 circuits. The short taps have no feedback.
 
 Select **More → Audio Output → Stereo width** or the SMALL output page.
-Zero reads **Original** in PLAY. Full recalls D1–D8 start at 85%, 55%, 39%,
+Zero reads **Original** in PLAY. Full recalls D1–D8 start at 85%, 100%, 39%,
 32%, 46%, 35%, 22% and 43%. Lower settings and separate jacks have no
 independent widening. Mono renders bypass the stage. The two-channel
 average matches the dry signal within floating-point precision.

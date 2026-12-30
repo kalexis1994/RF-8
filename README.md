@@ -1,7 +1,7 @@
 # RF-8
 
 An eight-voice RackForge instrument inspired by the Roland Jupiter-8. This is
-a new Rust implementation. Version 0.39.0 reads states v1 through v20 and writes v20.
+a new Rust implementation. Version 0.40.0 reads states v1 through v20 and writes v20.
 
 ## Artwork
 
@@ -379,6 +379,10 @@ modulation rate and depth. All voices start with the filter coupling capacitors
 charged to an estimate of the free-running mixer bias. Recall D1 to hear
 the revised settings in an existing session.
 
+[D2 Jupiter Str](docs/jupiter_strings.md) uses two 8-foot oscillators with
+a 19-cent offset, slow ENV-2 attack and PWM near 5 Hz in 0.40. Recall D2
+to hear the revised preset in an existing session.
+
 **More → Audio Output → Stereo width** controls an optional stage after
 the Mix jack. Set it to **Original** (zero) to hear the dry instrument.
 The eight [Modern Jupiter](docs/modern_jupiter.md) programs recall individual
@@ -427,7 +431,7 @@ node --test plugin-ui/tests/*.mjs
 rackforge-core inspect package
 rackforge-core smoke package --preset jp-35
 rackforge-core stress package --preset jp-35 --voices 8 --frames 128 --blocks 1000
-rackforge-store pack package RF-8-0.39.0.rfplugin
+rackforge-store pack package RF-8-0.40.0.rfplugin
 ```
 
 The build script produces the audio component in `package/component.wasm`
