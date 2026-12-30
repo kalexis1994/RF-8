@@ -82,6 +82,24 @@ pub(super) enum Transfer {
 }
 
 impl Transfer {
+    // Mean current over one unsynchronized cycle at the initial control voltages.
+    // Ramp and triangle both spend equal time in equal voltage intervals.
+    pub(super) fn cycle_mean(self, channel: usize, duty: f64) -> f64 {
+        let uniform = |slope: f64, bias: f64| {
+            let span = 10. * slope;
+            ((bias + span).cosh().ln() - bias.cosh().ln()) / span
+        };
+        match self {
+            Self::Pulse { low, delta } => low + delta * 10. * duty,
+            Self::Ramp { slope, bias } => uniform(slope, bias),
+            Self::Continuous { divider, offset } if channel == 0 => {
+                uniform(divider / THERMAL_PAIR_VOLTS, offset / THERMAL_PAIR_VOLTS)
+            }
+            // Approximate the sine shaper and noise bus as centered.
+            Self::Continuous { offset, .. } => pair_current(offset / THERMAL_PAIR_VOLTS),
+        }
+    }
+
     pub(super) fn current_fraction(&self, sample: &SelectorSample, channel: usize) -> f64 {
         let volts = sample.volts[channel];
         match *self {

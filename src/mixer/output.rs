@@ -3,7 +3,7 @@ use super::FEEDBACK_OHMS;
 use crate::rc_feedback::RcFeedback;
 
 const TIME_CONSTANT: f64 = FEEDBACK_OHMS * 10e-12;
-const SWING: f64 = 13.5;
+pub(super) const SWING: f64 = 13.5;
 const MAX_SLOPE: f64 = 13e6; // TL082-N typical, V/s at ±15 V
 const LINEAR_ERROR: f64 = MAX_SLOPE * TIME_CONSTANT;
 

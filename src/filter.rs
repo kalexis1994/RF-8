@@ -26,6 +26,34 @@ pub(crate) struct VoiceFilter {
 }
 
 impl VoiceFilter {
+    fn feedback(&self, frame: FilterFrame) -> f64 {
+        frame.resonance
+            * self
+                .calibration
+                .feedback_gain
+                .unwrap_or(frame.resonance_limit)
+    }
+
+    // Before the first gate, the free-running VCOs have already charged the
+    // module capacitors. At DC an active HPF absorbs TP4 bias. At bypass the
+    // bias reaches IC27 and charges all three tap capacitors equally.
+    pub fn initialize_bias(&mut self, tp4_volts: f64, frame: FilterFrame) {
+        let input = if frame.highpass_hz > 0. {
+            self.highpass_memory = tp4_volts + self.calibration.highpass_offset_volts;
+            -self.calibration.highpass_offset_volts
+        } else {
+            tp4_volts
+        };
+        self.feed_memory = input;
+        let offset = self.calibration.resonance_offset_volts;
+        let bias = SOURCE_GAIN * input
+            + self.feedback(frame)
+                * RESONANCE_SCALE
+                * crate::bipolar::pair_current(offset / RESONANCE_SCALE);
+        self.cascade.initialize_bias(bias);
+        self.output_memory = [bias; 3];
+    }
+
     pub fn process(
         &mut self,
         input: [f64; crate::oscillator::SUBSTEPS],
@@ -50,11 +78,7 @@ impl VoiceFilter {
         } else {
             circuit.prewarp(frame.highpass_hz) * self.calibration.highpass_rate
         };
-        let resonance = frame.resonance
-            * self
-                .calibration
-                .feedback_gain
-                .unwrap_or(frame.resonance_limit);
+        let resonance = self.feedback(frame);
         let mut step = |sample| {
             let volts = transconductance::highpass(
                 &mut self.highpass_memory,

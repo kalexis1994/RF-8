@@ -112,3 +112,39 @@ fn slope_switch_preserves_the_fourth_stage_and_feedback_memory() {
         }
     }
 }
+
+#[test]
+fn charged_filter_rejects_a_steady_mixer_bias_on_every_tap() {
+    for rate in [8000., 44100., 48000., 96000.] {
+        let coefficients = FilterCoefficients::new(rate);
+        for corner in [0., 75.] {
+            let mut filter = VoiceFilter::default();
+            filter.calibration = filter
+                .calibration
+                .with_ba662_offsets_uv(120., -180.)
+                .unwrap();
+            let mut frame = Panel::default().advance(&PANEL_DEFAULTS, &coefficients, 0.);
+            frame.highpass_hz = corner;
+            frame.resonance = 0.6;
+            filter.initialize_bias(4., frame);
+            for step in 0..60 {
+                frame.tap_index = step % 3;
+                let output = filter.process(
+                    [0.8; crate::oscillator::SUBSTEPS],
+                    coefficients.circuit,
+                    frame,
+                    11000.,
+                );
+                assert!(output.iter().all(|v| v.abs() < 1e-10));
+            }
+            // A subsequent input change must still pass through the charged network.
+            let changed = filter.process(
+                [1.; crate::oscillator::SUBSTEPS],
+                coefficients.circuit,
+                frame,
+                11000.,
+            );
+            assert!(changed.iter().any(|v| v.abs() > 1e-6));
+        }
+    }
+}

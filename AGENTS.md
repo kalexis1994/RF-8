@@ -21,6 +21,7 @@ These rules apply throughout the repository, including generated source, tests, 
 
 - Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --locked`.
 - Rebuild the Wasm package and check it with RackForge after changes affecting the plugin. Test the behaviors changed, including invalid inputs and cross-block MIDI timing where applicable.
+- Deliver listening comparisons as WAV files. Play the reference excerpt first (A), leave a silent gap, then play the corresponding RF-8 render (B).
 - Keep the original host regression in `integration/rackforge-core` as a reference fixture. Keep generated build products and private files out of commits.
 
 ## Repository housekeeping

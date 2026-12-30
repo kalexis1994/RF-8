@@ -41,4 +41,5 @@ are uncertain. The two oscillator levels become one relative mix. Output
 levels are balanced against the other RF-8 banks. Unsupported waveforms
 use the nearest available shape. The software effects, tone control and
 tempo-synced LFO are outside this translation. No factory data, audio or
-frames are included. Audio equivalence has not been measured.
+frames are included. See the [D1 chord comparison](jupiter_glide.md) for
+the measured differences from Roland Cloud and the limits of that comparison.

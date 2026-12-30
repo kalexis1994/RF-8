@@ -55,6 +55,25 @@ pub struct Modulation {
     pub noise_volts: [f32; SUBSTEPS],
 }
 
+pub(crate) fn pulse_duty(parameters: &Parameters, envelope: f32, lfo: f32) -> f64 {
+    let movement = match parameters[PWM_SOURCE] as u8 {
+        1 => 0.,
+        2 if parameters[CONTROL_PATH] != 0. => {
+            -2. * PWM_SPAN as f32 * envelope * parameters[PULSE_WIDTH_MODULATION]
+        }
+        2 => -envelope * parameters[PULSE_WIDTH_MODULATION],
+        _ => lfo,
+    };
+    // Keep the original Direct-mode limits for existing host automation.
+    let minimum = if parameters[CONTROL_PATH] == 0. {
+        MINIMUM_DUTY / 4.
+    } else {
+        MINIMUM_DUTY
+    };
+
+    (parameters[PULSE_WIDTH] as f64 + movement as f64 * 0.5).clamp(minimum, 1. - minimum)
+}
+
 struct Controls {
     targets: [f64; 2],
     first_tap: Tap,
@@ -108,22 +127,7 @@ impl Controls {
         modulation: Modulation,
         [first, second]: [f64; 2],
     ) -> Self {
-        let movement = match parameters[PWM_SOURCE] as u8 {
-            1 => 0.,
-            2 if parameters[CONTROL_PATH] != 0. => {
-                -2. * PWM_SPAN as f32 * envelope * parameters[PULSE_WIDTH_MODULATION]
-            }
-            2 => -envelope * parameters[PULSE_WIDTH_MODULATION],
-            _ => modulation.pulse_width_lfo,
-        };
-        // Keep the original Direct-mode limits for existing host automation.
-        let minimum = if parameters[CONTROL_PATH] == 0. {
-            MINIMUM_DUTY / 4.
-        } else {
-            MINIMUM_DUTY
-        };
-        let duty =
-            (parameters[PULSE_WIDTH] as f64 + movement as f64 * 0.5).clamp(minimum, 1. - minimum);
+        let duty = pulse_duty(parameters, envelope, modulation.pulse_width_lfo);
         let first_tap = match parameters[OSCILLATOR_ONE_WAVEFORM] as u8 {
             0 => Tap::Triangle,
             1 => Tap::Ramp,

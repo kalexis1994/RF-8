@@ -91,3 +91,26 @@ fn input_offsets_change_dc_and_pulse_swing_at_the_service_trim() {
         assert!((low.abs() - offset.abs() * 0.000275).abs() < 0.001);
     }
 }
+
+#[test]
+fn initial_bias_matches_integrated_ota_current_instead_of_current_at_mean_voltage() {
+    for (channel, waveform) in [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 3)] {
+        for offset in [-0.002, 0., 0.001] {
+            let transfer = Port::select(channel, waveform).transfer(offset);
+            let duty = if waveform == 3 { 0.5 } else { 0.25 };
+            let mut mean = 0.;
+            for index in 0..1024 {
+                let phase = (index as f64 + 0.5) / 1024.;
+                let volts = match waveform {
+                    0 => (phase - 0.5).abs() * 20.,
+                    1 => 10. * phase,
+                    _ if phase < duty => 10.,
+                    _ => 0.,
+                };
+                let sample = SelectorSample::held([volts; 2]);
+                mean += transfer.current_fraction(&sample, channel) / 1024.;
+            }
+            assert!((mean - transfer.cycle_mean(channel, duty)).abs() < 1e-6);
+        }
+    }
+}

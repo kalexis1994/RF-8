@@ -117,3 +117,77 @@ fn repeated_eight_note_chords_are_independent_of_host_block_size() {
         assert!(passage.iter().any(|x| x.abs() > 0.1));
     }
 }
+
+#[test]
+fn first_chord_does_not_charge_the_filter_through_an_open_amplifier() {
+    let mut synth = glide();
+    // Recreate the fast attack and bypassed HPF that exposed the startup step.
+    for (index, value) in [
+        (ENVELOPE_ONE_RELEASE, 0.58),
+        (HIGHPASS_CUTOFF, 0.),
+        (RESONANCE, 0.),
+        (OSCILLATOR_MIX, 0.44),
+        (FILTER_CUTOFF, 0.82),
+        (VCA_LEVEL, 0.52),
+        (ENVELOPE_TWO_ATTACK, 0.23),
+        (ENVELOPE_TWO_SUSTAIN, 0.61),
+        (PITCH_ENVELOPE_DEPTH, -0.67),
+        (ENVELOPE_ONE_DECAY, 0.58),
+        (PULSE_WIDTH, 0.5),
+        (PULSE_WIDTH_MODULATION, 0.82),
+    ] {
+        assert!(synth.set_parameter(index as u32, value));
+    }
+    let notes = [46, 70, 74, 79].map(|key| edge(0, key, true));
+    synth.process(&[], &mut [0.; 512], &[], &[], 512, 0, 1);
+    let mut attack = [0.; 4800];
+    synth.process(&[], &mut attack[..2400], &notes, &[], 2400, 0, 1);
+    synth.process(&[], &mut attack[2400..], &[], &[], 2400, 0, 1);
+    let mean = attack.iter().sum::<f32>() / attack.len() as f32;
+    let rms = (attack.iter().map(|x| x * x).sum::<f32>() / attack.len() as f32).sqrt();
+    assert!(rms > 0.08 && mean.abs() < 0.04, "RMS {rms}, mean {mean}");
+}
+
+#[test]
+fn glide_keeps_rising_through_the_first_second() {
+    let mut synth = glide();
+    let mut buffer = [0.; 2400];
+    let notes = [edge(0, 79, true)];
+    let mut pitch_hz = Vec::new();
+    for block in 0..24 {
+        let events = if block == 0 { &notes[..] } else { &[] };
+        synth.process(&[], &mut buffer, events, &[], 2400, 0, 1);
+        let voice = synth.performance.voices.iter().find(|v| v.gate).unwrap();
+        let volts = voice.oscillators.pitch[1].volts;
+        pitch_hz.push(frequency_hz(volts, 440.));
+    }
+    println!("D1 G5 VCO-2 at 50 ms intervals {pitch_hz:?}");
+    assert!(pitch_hz.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!((650.0..850.0).contains(&pitch_hz[11]));
+    assert!((1050.0..1350.0).contains(&pitch_hz[23]));
+}
+
+#[test]
+fn glide_chord_speaks_in_the_first_fifteen_milliseconds() {
+    let mut synth = glide();
+    let notes = [46, 70, 74, 79].map(|key| edge(0, key, true));
+    let power = |samples: &[f32]| {
+        samples.iter().map(|sample| sample * sample).sum::<f32>() / samples.len() as f32
+    };
+    for delay in [0, 512, 2048] {
+        synth.reset();
+        if delay > 0 {
+            synth.process(&[], &mut vec![0.; delay], &[], &[], delay as u32, 0, 1);
+        }
+        let mut chord = [0.; 3840];
+        synth.process(&[], &mut chord, &notes, &[], 3840, 0, 1);
+        // Compare 5–15 ms with 40–80 ms. A 100 ms average masks a slow onset.
+        let early = power(&chord[240..720]);
+        let body = power(&chord[1920..]);
+        let relative_db = 10. * (early / body).log10();
+        assert!(
+            body > 0.001 && (-10.0..3.0).contains(&relative_db),
+            "{delay}: {relative_db} dB"
+        );
+    }
+}

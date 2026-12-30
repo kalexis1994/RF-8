@@ -72,12 +72,7 @@ impl SourceMixer {
         rates.feedback.advance(&mut self.feedback_volts, target)
     }
 
-    pub fn tp4_volts(
-        &mut self,
-        input: [SelectorSample; SUBSTEPS],
-        levels: Levels,
-        rates: &Coefficients,
-    ) -> [f64; SUBSTEPS] {
+    fn paths(&self, levels: Levels, rates: &Coefficients) -> ([f64; 2], [Transfer; 2]) {
         let currents = match self.calibration.paths {
             None => levels.nominal_amps,
             Some(paths) => std::array::from_fn(|i| paths[i].amps(levels.volts[i])),
@@ -89,6 +84,41 @@ impl SourceMixer {
                 transfers[i] = rates.ports[i].transfer(offset);
             }
         }
+        (gains, transfers)
+    }
+
+    pub fn initialize_bias(
+        &mut self,
+        levels: Levels,
+        rates: &Coefficients,
+        parameters: &Parameters,
+        lfo: f32,
+    ) -> f64 {
+        let (gains, transfers) = self.paths(levels, rates);
+        let duty = crate::oscillator::pulse_duty(parameters, 0., lfo);
+        let mut mean = 0.;
+        for (index, waveform) in [OSCILLATOR_ONE_WAVEFORM, OSCILLATOR_TWO_WAVEFORM]
+            .into_iter()
+            .enumerate()
+        {
+            let width = if parameters[waveform] == 2. {
+                duty
+            } else {
+                0.5
+            };
+            mean += gains[index] * transfers[index].cycle_mean(index, width);
+        }
+        self.feedback_volts = mean.clamp(-output::SWING, output::SWING);
+        self.feedback_volts
+    }
+
+    pub fn tp4_volts(
+        &mut self,
+        input: [SelectorSample; SUBSTEPS],
+        levels: Levels,
+        rates: &Coefficients,
+    ) -> [f64; SUBSTEPS] {
+        let (gains, transfers) = self.paths(levels, rates);
         input.map(|sample| {
             let target = gains[0] * transfers[0].current_fraction(&sample, 0)
                 + gains[1] * transfers[1].current_fraction(&sample, 1);

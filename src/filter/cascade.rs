@@ -88,6 +88,11 @@ impl Loop<'_> {
 }
 
 impl Cascade {
+    pub(super) fn initialize_bias(&mut self, volts: f64) {
+        self.memory = [volts; 4];
+        self.return_memory = volts;
+    }
+
     pub fn advance(
         &mut self,
         input: f64,

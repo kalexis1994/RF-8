@@ -51,6 +51,7 @@ pub struct Voice {
     pub gate: bool,
     pub active: bool,
     damped: bool,
+    bias_initialized: bool,
     pub age: u64,
     pub(crate) oscillators: OscillatorPair,
     pub(crate) mixer: crate::mixer::SourceMixer,
@@ -104,6 +105,16 @@ impl Voice {
             for shape in &mut frame.envelopes {
                 shape.release_exponent = shape.minimum_time_release_exponent;
             }
+        }
+        if !self.bias_initialized {
+            let mean = self.mixer.initialize_bias(
+                frame.mixer,
+                &coefficients.mixer,
+                parameters,
+                modulation.pulse_width_lfo,
+            );
+            self.filter.initialize_bias(mean, filter_frame);
+            self.bias_initialized = true;
         }
         let first_envelope = self.envelopes[0].advance(self.gate, frame.envelopes[0]);
         let amplitude = self.envelopes[1].advance(self.gate, frame.envelopes[1]);
